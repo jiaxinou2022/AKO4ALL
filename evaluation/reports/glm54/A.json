@@ -1,0 +1,131 @@
+{
+  "workload": "mapping_small",
+  "baseline": 29323,
+  "best": 29323,
+  "best_run": "20261214T071802749634-49404288",
+  "best_source_sha256": {
+    "expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+    "get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+  },
+  "speedup": 1.0,
+  "evaluations": 4,
+  "compile_rate": 0.5,
+  "audit_rate": 1.0,
+  "functional_rate": 1.0,
+  "acceptance_rate": 1.0,
+  "acceptance_checks": 2,
+  "profile_rate": 0.0,
+  "model_profile_rate": 0.0,
+  "model_actions": {},
+  "model_rounds": 3,
+  "backend": "legacy",
+  "actions": {},
+  "invalid_request_rate": null,
+  "saved_timing_runs": 0,
+  "hypothesis_hit_rate": 0.0,
+  "tagged_trials": 1,
+  "clients": [
+    "qoder-cn"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "cli"
+  ],
+  "history": [
+    {
+      "run_id": "20261214T071802749634-49404288",
+      "parent_run_id": null,
+      "origin": "harness",
+      "hypothesis": "Baseline with published candidate and unchanged driver",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 29323,
+      "target_decreased": null,
+      "instructions": 2237,
+      "utilization": {
+        "effective_compute_util": 0.0028305425774988917,
+        "mem_bw_util": null,
+        "roofline_efficiency": 0.003900521774716093,
+        "bound_type": "memory_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "mem_bw_util",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ]
+      }
+    },
+    {
+      "run_id": "20261214T072221383689-91a3c65d",
+      "parent_run_id": "20261214T071802749634-49404288",
+      "origin": "model",
+      "hypothesis": "[cycles] 把分发循环里每个有效路由一次的 64 位 divui(i,k) 改成按 token 分段的两层循环（每个 warp 块只做 2 次除法，段内 i 仍按原顺序递减，token 直接由段号得到）；Minor 上 64 位除法约 65 周期停顿，51 次合计约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，输出顺序、无效路由跳过和写入值完全不变。",
+      "status": "failed",
+      "failed_stage": "build",
+      "cycles": null,
+      "target_decreased": null
+    },
+    {
+      "run_id": "20261214T072346267480-daf65e6f",
+      "parent_run_id": "20261214T071802749634-49404288",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 修复上轮编译错误（外层 scf.for 缺少末尾的 : i64 循环类型标注，归纳变量被推断成 index），内容不变：按 token 分段的两层循环取代分发循环内每条有效路由一次的 64 位 divui(i,k)，每个 warp 块只做 2 次除法；Minor 上 64 位除法约 65 周期停顿，51 次约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，写入顺序和结果不变",
+      "status": "failed",
+      "failed_stage": "build",
+      "cycles": null,
+      "target_decreased": null
+    },
+    {
+      "run_id": "20261214T072443174530-1bbbcc50",
+      "parent_run_id": "20261214T071802749634-49404288",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 完整修正版：上轮替换区 170-197 含 has_work 的右花括号而新块漏掉了它，现补回；外层 scf.for 补上 : i64。内容仍是按 token 分段的两层循环取代分发循环内每条有效路由一次的 64 位 divui(i,k)，每个 warp 块只做 2 次除法；Minor 上 64 位除法约 65 周期停顿，51 次约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，写入顺序和结果不变",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 42345,
+      "target_decreased": false,
+      "instructions": 2558,
+      "utilization": {
+        "effective_compute_util": 0.001960089739048294,
+        "mem_bw_util": null,
+        "roofline_efficiency": 0.0027010272759475733,
+        "bound_type": "memory_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "mem_bw_util",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ]
+      },
+      "before": 29323,
+      "after": 42345
+    }
+  ],
+  "delta_effective_compute_util": 0.0,
+  "delta_roofline_efficiency": 0.0,
+  "profile_trace": []
+}

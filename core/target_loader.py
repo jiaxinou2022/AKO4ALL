@@ -1,0 +1,58 @@
+import json
+import os
+import re
+from pathlib import Path
+
+import yaml
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+TARGETS = ROOT / "targets"
+
+
+def identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}", value
+    ):
+        raise ValueError("invalid identifier")
+    return value
+
+
+def list_targets(root=TARGETS):
+    return sorted(p.parent.name for p in root.glob("*/hardware_spec.yaml"))
+
+
+def load_target(target_id, root=TARGETS):
+    base = root / identifier(target_id)
+    pack = {"target_id": target_id}
+    for name in ("hardware_spec", "isa_manifest", "toolchain"):
+        schema = json.loads((root / "_schema" / f"{name}.schema.json").read_text())
+        data = yaml.safe_load((base / f"{name}.yaml").read_text())
+        Draft202012Validator(schema).validate(data)
+        pack[name] = data
+    hw = pack["hardware_spec"]
+    if hw["bandwidth_level"] not in hw["memory_hierarchy"]:
+        raise ValueError("unknown bandwidth_level")
+    for key in ("allow", "deny"):
+        for pattern in pack["isa_manifest"][key]:
+            re.compile(pattern)
+    return pack
+
+
+def read_doc(target_id, topic="INDEX", root=TARGETS):
+    return (
+        root / identifier(target_id) / "docs" / (identifier(topic) + ".md")
+    ).read_text()
+
+
+def dependencies(pack):
+    return (
+        ROOT / os.getenv("AKO_DEPS_ROOT", pack["toolchain"]["dependencies"])
+    ).resolve()
+
+
+def load_workload(workload_id):
+    path = (
+        ROOT / "evaluation/workloads" / identifier(workload_id) / "workload_spec.json"
+    )
+    return dict(json.loads(path.read_text()), workload_id=workload_id)

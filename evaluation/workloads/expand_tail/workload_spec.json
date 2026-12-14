@@ -1,0 +1,18 @@
+{
+  "op_name": "expand_to_fused",
+  "dtype": "raw8",
+  "shapes": [
+    3,
+    2,
+    63
+  ],
+  "effective_ops": 567,
+  "min_memory_bytes": 816,
+  "primary_unit": "transfer",
+  "definition": "output bytes including padding",
+  "roi": [
+    "expand"
+  ],
+  "tolerance": 0,
+  "golden_ref": "evaluation.workloads.moe:generate"
+}

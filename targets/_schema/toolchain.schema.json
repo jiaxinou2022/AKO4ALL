@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "dependencies": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "build": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "compiler": {
+      "type": "string",
+      "minLength": 1
+    },
+    "linker_script": {
+      "type": "string",
+      "minLength": 1
+    },
+    "roi_driver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "roi_header": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "objdump": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "elf": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_files": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "trusted_sha256": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "simulators": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "dependencies",
+    "project",
+    "source_dir",
+    "build",
+    "compiler",
+    "linker_script",
+    "roi_driver",
+    "roi_header",
+    "objdump",
+    "elf",
+    "source_files",
+    "trusted_sha256",
+    "simulators"
+  ]
+}

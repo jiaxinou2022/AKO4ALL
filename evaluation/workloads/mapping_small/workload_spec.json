@@ -1,0 +1,19 @@
+{
+  "op_name": "get_fused_mapping",
+  "dtype": "i64→i32",
+  "shapes": [
+    17,
+    3,
+    5,
+    4
+  ],
+  "effective_ops": 83,
+  "min_memory_bytes": 1464,
+  "primary_unit": "matrix_ame",
+  "definition": "2 updates per valid route + 1 prefix per expert",
+  "roi": [
+    "mapping"
+  ],
+  "tolerance": 0,
+  "golden_ref": "evaluation.workloads.moe:generate"
+}

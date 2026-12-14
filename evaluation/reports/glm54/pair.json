@@ -1,0 +1,181 @@
+{
+  "workload": "mapping_small",
+  "model": "glm-5.4",
+  "client": "qoder-cn",
+  "rounds": 3,
+  "baseline": 29323,
+  "source_sha256": {
+    "expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+    "get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+  },
+  "input_sha256": "75f13021cc9508f60d3b0c413c0923e744c9022b13d57d07481e52eb85ef14cd",
+  "output_sha256": "04a0810b876c500fb2d3ed1999afe7201cd997ec6c429ea701c39d7112ac95e1",
+  "A": [
+    {
+      "round": 0,
+      "run_id": "20261214T071802749634-49404288",
+      "proposal": {
+        "parent": null,
+        "edits": [],
+        "hypothesis": "Baseline with published candidate and unchanged driver"
+      },
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 29323,
+      "instructions": 2237,
+      "eval_seconds": 7.036,
+      "held_out": true
+    },
+    {
+      "round": 1,
+      "run_id": "20261214T072221383689-91a3c65d",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[cycles] 把分发循环里每个有效路由一次的 64 位 divui(i,k) 改成按 token 分段的两层循环（每个 warp 块只做 2 次除法，段内 i 仍按原顺序递减，token 直接由段号得到）；Minor 上 64 位除法约 65 周期停顿，51 次合计约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，输出顺序、无效路由跳过和写入值完全不变。",
+        "edits": [
+          [
+            170,
+            197,
+            " %last = arith.subi %end, %c1 : i64\n %tok_hi = arith.divui %last, %k : i64\n %tok_lo = arith.divui %begin, %k : i64\n %tok_span = arith.subi %tok_hi, %tok_lo : i64\n %tok_span1 = arith.addi %tok_span, %c1 : i64\n %km1 = arith.subi %k, %c1 : i64\n %tok_base0 = arith.muli %tok_hi, %k : i64\n scf.for %t = %c0 to %tok_span1 step %c1\n iter_args(%tok_base = %tok_base0, %token = %tok_hi) -> (i64, i64) {\n %t32 = arith.trunci %token : i64 to i32\n %hi_raw = arith.addi %tok_base, %km1 : i64\n %i_hi = arith.minui %hi_raw, %last : i64\n %i_lo = arith.maxui %tok_base, %begin : i64\n %cnt = arith.subi %i_hi, %i_lo : i64\n %cnt1 = arith.addi %cnt, %c1 : i64\n scf.for %j = %c0 to %cnt1 step %c1 : i64 {\n %i = arith.subi %i_hi, %j : i64\n %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64\n %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64\n %valid = arith.cmpi sge, %e, %c0 : i64\n scf.if %valid {\n %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %p32 = llvm.load %cursor : !llvm.ptr -> i32\n %p = arith.extui %p32 : i32 to i64\n %i32 = arith.trunci %i : i64 to i32\n %e32 = arith.trunci %e : i64 to i32\n %ep = llvm.getelementptr %pe[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n llvm.store %e32, %ep : i32, !llvm.ptr\n llvm.store %t32, %tp : i32, !llvm.ptr\n llvm.store %i32, %pp : i32, !llvm.ptr\n llvm.store %p32, %ip : i32, !llvm.ptr\n %next = arith.addi %p32, %one : i32\n llvm.store %next, %cursor : i32, !llvm.ptr\n }\n }\n %tok_base_next = arith.subi %tok_base, %k : i64\n %token_next = arith.subi %token, %c1 : i64\n scf.yield %tok_base_next, %token_next : i64, i64\n }"
+          ]
+        ]
+      },
+      "status": "failed",
+      "failed_stage": "build",
+      "cycles": null,
+      "instructions": null,
+      "eval_seconds": 0.2611,
+      "held_out": null
+    },
+    {
+      "round": 2,
+      "run_id": "20261214T072346267480-daf65e6f",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[roi_cycles] 修复上轮编译错误（外层 scf.for 缺少末尾的 : i64 循环类型标注，归纳变量被推断成 index），内容不变：按 token 分段的两层循环取代分发循环内每条有效路由一次的 64 位 divui(i,k)，每个 warp 块只做 2 次除法；Minor 上 64 位除法约 65 周期停顿，51 次约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，写入顺序和结果不变",
+        "edits": [
+          [
+            170,
+            197,
+            " %last = arith.subi %end, %c1 : i64\n %tok_hi = arith.divui %last, %k : i64\n %tok_lo = arith.divui %begin, %k : i64\n %tok_span = arith.subi %tok_hi, %tok_lo : i64\n %tok_span1 = arith.addi %tok_span, %c1 : i64\n %km1 = arith.subi %k, %c1 : i64\n %tok_base0 = arith.muli %tok_hi, %k : i64\n scf.for %t = %c0 to %tok_span1 step %c1\n iter_args(%tok_base = %tok_base0, %token = %tok_hi) -> (i64, i64) : i64 {\n %t32 = arith.trunci %token : i64 to i32\n %hi_raw = arith.addi %tok_base, %km1 : i64\n %i_hi = arith.minui %hi_raw, %last : i64\n %i_lo = arith.maxui %tok_base, %begin : i64\n %cnt = arith.subi %i_hi, %i_lo : i64\n %cnt1 = arith.addi %cnt, %c1 : i64\n scf.for %j = %c0 to %cnt1 step %c1 : i64 {\n %i = arith.subi %i_hi, %j : i64\n %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64\n %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64\n %valid = arith.cmpi sge, %e, %c0 : i64\n scf.if %valid {\n %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %p32 = llvm.load %cursor : !llvm.ptr -> i32\n %p = arith.extui %p32 : i32 to i64\n %i32 = arith.trunci %i : i64 to i32\n %e32 = arith.trunci %e : i64 to i32\n %ep = llvm.getelementptr %pe[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n llvm.store %e32, %ep : i32, !llvm.ptr\n llvm.store %t32, %tp : i32, !llvm.ptr\n llvm.store %i32, %pp : i32, !llvm.ptr\n llvm.store %p32, %ip : i32, !llvm.ptr\n %next = arith.addi %p32, %one : i32\n llvm.store %next, %cursor : i32, !llvm.ptr\n }\n }\n %tok_base_next = arith.subi %tok_base, %k : i64\n %token_next = arith.subi %token, %c1 : i64\n scf.yield %tok_base_next, %token_next : i64, i64\n }"
+          ]
+        ]
+      },
+      "status": "failed",
+      "failed_stage": "build",
+      "cycles": null,
+      "instructions": null,
+      "eval_seconds": 0.292,
+      "held_out": null
+    },
+    {
+      "round": 3,
+      "run_id": "20261214T072443174530-1bbbcc50",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[roi_cycles] 完整修正版：上轮替换区 170-197 含 has_work 的右花括号而新块漏掉了它，现补回；外层 scf.for 补上 : i64。内容仍是按 token 分段的两层循环取代分发循环内每条有效路由一次的 64 位 divui(i,k)，每个 warp 块只做 2 次除法；Minor 上 64 位除法约 65 周期停顿，51 次约 3000 周期，预期 ROI 周期减少约 2500-2900，指令数约增加 200，写入顺序和结果不变",
+        "edits": [
+          [
+            170,
+            197,
+            " %last = arith.subi %end, %c1 : i64\n %tok_hi = arith.divui %last, %k : i64\n %tok_lo = arith.divui %begin, %k : i64\n %tok_span = arith.subi %tok_hi, %tok_lo : i64\n %tok_span1 = arith.addi %tok_span, %c1 : i64\n %km1 = arith.subi %k, %c1 : i64\n %tok_base0 = arith.muli %tok_hi, %k : i64\n scf.for %t = %c0 to %tok_span1 step %c1\n iter_args(%tok_base = %tok_base0, %token = %tok_hi) -> (i64, i64) : i64 {\n %t32 = arith.trunci %token : i64 to i32\n %hi_raw = arith.addi %tok_base, %km1 : i64\n %i_hi = arith.minui %hi_raw, %last : i64\n %i_lo = arith.maxui %tok_base, %begin : i64\n %cnt = arith.subi %i_hi, %i_lo : i64\n %cnt1 = arith.addi %cnt, %c1 : i64\n scf.for %j = %c0 to %cnt1 step %c1 : i64 {\n %i = arith.subi %i_hi, %j : i64\n %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64\n %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64\n %valid = arith.cmpi sge, %e, %c0 : i64\n scf.if %valid {\n %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %p32 = llvm.load %cursor : !llvm.ptr -> i32\n %p = arith.extui %p32 : i32 to i64\n %i32 = arith.trunci %i : i64 to i32\n %e32 = arith.trunci %e : i64 to i32\n %ep = llvm.getelementptr %pe[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n llvm.store %e32, %ep : i32, !llvm.ptr\n llvm.store %t32, %tp : i32, !llvm.ptr\n llvm.store %i32, %pp : i32, !llvm.ptr\n llvm.store %p32, %ip : i32, !llvm.ptr\n %next = arith.addi %p32, %one : i32\n llvm.store %next, %cursor : i32, !llvm.ptr\n }\n }\n %tok_base_next = arith.subi %tok_base, %k : i64\n %token_next = arith.subi %token, %c1 : i64\n scf.yield %tok_base_next, %token_next : i64, i64\n }\n }"
+          ]
+        ]
+      },
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 42345,
+      "instructions": 2558,
+      "eval_seconds": 4.9115,
+      "held_out": true
+    }
+  ],
+  "B": [
+    {
+      "round": 0,
+      "run_id": "20261214T071656099273-5ab21886",
+      "proposal": {
+        "parent": null,
+        "edits": [],
+        "hypothesis": "Baseline with published candidate and unchanged driver"
+      },
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 29323,
+      "instructions": 2237,
+      "eval_seconds": 5.0245,
+      "held_out": true
+    },
+    {
+      "round": 1,
+      "run_id": "20261214T072147287407-27a4bfbe",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[div 强度削减] 预期减少 cycles：散布循环内每个有效 token 的 divui i,k（按运行时 k 做 64 位除法）改为循环归纳的减法/选择，只在进入循环前除一次，消除约 50 次多周期除法停顿；访存次数、无效路由处理、写入顺序与输出不变，指令数基本持平",
+        "edits": [
+          [
+            170,
+            197,
+            " %work = arith.subi %end, %begin : i64\n %last = arith.subi %end, %c1 : i64\n %tok_last = arith.divui %last, %k : i64\n %tok_prod = arith.muli %tok_last, %k : i64\n %rem_last = arith.subi %last, %tok_prod : i64\n scf.for %j = %c0 to %work step %c1\n iter_args(%token = %tok_last, %rem = %rem_last) -> (i64, i64) : i64 {\n %i = arith.subi %last, %j : i64\n %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64\n %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64\n %valid = arith.cmpi sge, %e, %c0 : i64\n scf.if %valid {\n %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %p32 = llvm.load %cursor : !llvm.ptr -> i32\n %p = arith.extui %p32 : i32 to i64\n %t32 = arith.trunci %token : i64 to i32\n %i32 = arith.trunci %i : i64 to i32\n %e32 = arith.trunci %e : i64 to i32\n %ep = llvm.getelementptr %pe[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32\n llvm.store %e32, %ep : i32, !llvm.ptr\n llvm.store %t32, %tp : i32, !llvm.ptr\n llvm.store %i32, %pp : i32, !llvm.ptr\n llvm.store %p32, %ip : i32, !llvm.ptr\n %next = arith.addi %p32, %one : i32\n llvm.store %next, %cursor : i32, !llvm.ptr\n }\n %km1 = arith.subi %k, %c1 : i64\n %at_boundary = arith.cmpi eq, %rem, %c0 : i64\n %dec_token = arith.subi %token, %c1 : i64\n %dec_rem = arith.subi %rem, %c1 : i64\n %next_token = arith.select %at_boundary, %dec_token, %token : i64\n %next_rem = arith.select %at_boundary, %km1, %dec_rem : i64\n scf.yield %next_token, %next_rem : i64, i64\n }\n }"
+          ]
+        ]
+      },
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 35715,
+      "instructions": 2469,
+      "eval_seconds": 5.1758,
+      "held_out": null
+    },
+    {
+      "round": 2,
+      "run_id": "20261214T072312272108-ac969cff",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[instructions] 预期减少指令数（进而降低 roi_cycles）：前缀和回写内层按行先判断 row_base+base 是否已超过 experts，整行越界的行直接跳过 4 次 col 迭代；experts=5 时 16 次内层迭代降为 8 次，每次约 25 条指令；行 carry 仍逐行累加，部分有效的行保留逐列判断，AME 前缀和、starts/ends/cursors 写入值与顺序不变",
+        "edits": [
+          [
+            120,
+            121,
+            " %row_base = arith.muli %row, %c4 : i64\n %row_first = arith.addi %base, %row_base : i64\n %row_valid = arith.cmpi ult, %row_first, %experts : i64\n scf.if %row_valid {\n scf.for %col = %c0 to %c4 step %c1 : i64 {"
+          ]
+        ]
+      },
+      "status": "failed",
+      "failed_stage": "build",
+      "cycles": null,
+      "instructions": null,
+      "eval_seconds": 0.1066,
+      "held_out": null
+    },
+    {
+      "round": 3,
+      "run_id": "20261214T072502172329-79351a39",
+      "proposal": {
+        "parent": 0,
+        "hypothesis": "[instructions] 第2轮修正版（补上 scf.if %row_valid 的右括号，大括号配平）：前缀和回写内层按行先判断 base+row*4 是否已超过 experts，整行越界的行跳过 4 次 col 迭代；experts=5 时 16 次内层迭代降为 8 次，每次约 25 条指令，预期减少指令数并降低 roi_cycles；行 carry 仍逐行累加，部分有效的行保留逐列判断，写出的值与顺序不变",
+        "edits": [
+          [
+            120,
+            121,
+            " %row_base = arith.muli %row, %c4 : i64\n %row_first = arith.addi %base, %row_base : i64\n %row_valid = arith.cmpi ult, %row_first, %experts : i64\n scf.if %row_valid {\n scf.for %col = %c0 to %c4 step %c1 : i64 {"
+          ],
+          [
+            143,
+            144,
+            " }\n }\n %last = arith.addi %row_base, %c3 : i64"
+          ]
+        ]
+      },
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 35289,
+      "instructions": 2269,
+      "eval_seconds": 4.064,
+      "held_out": true
+    }
+  ],
+  "best_A": 29323,
+  "best_B": 29323,
+  "speedup_B_over_A": 1.0
+}

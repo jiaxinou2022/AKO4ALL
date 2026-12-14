@@ -2,6 +2,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 trajectory/
-scripts/
+/scripts/*
+!/scripts/setup_agent.py
 _bench_output.txt
 .claude/
+
+/runs/
+/.qoder/
+/.agents/
+/.pytest_cache/
+/.venv/

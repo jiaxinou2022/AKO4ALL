@@ -1,0 +1,20 @@
+{
+  "op_name": "expand_to_fused_with_sf",
+  "dtype": "raw8+raw32",
+  "shapes": [
+    16,
+    4,
+    2048,
+    64
+  ],
+  "effective_ops": 154368,
+  "min_memory_bytes": 191756,
+  "primary_unit": "transfer",
+  "definition": "data and SF output bytes including padding",
+  "roi": [
+    "expand",
+    "sf"
+  ],
+  "tolerance": 0,
+  "golden_ref": "evaluation.workloads.moe:generate"
+}

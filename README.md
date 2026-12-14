@@ -1,3 +1,20 @@
+# AKO-Sim
+
+本分支在原 GPU 工作流旁新增可审计的算子模拟评测。入口见 [AGENTS.md](AGENTS.md) 和 [优化流程](skills/ako-sim-opt/SKILL.md)。
+
+- [运行与迁移指南](docs/MIGRATION_GUIDE.md) · [基线与完整计数器清单](docs/baseline_inventory.md)
+- [Windows Qoder CN + GLM-5.4 真实对照](evaluation/reports/glm54/pair.md) · [原始提案与逐轮结果](evaluation/reports/glm54/pair.json)
+- [三轮 CLI 试跑](evaluation/reports/mapping_small.md) · [最佳候选补丁](evaluation/reports/mapping_small.patch) · [同预算实验协议](evaluation/ab_protocol.md)
+
+```bash
+python3 -m interfaces.cli target-info
+python3 -m interfaces.cli eval --task demo --workload mapping_small --src ../ame-optimized-kernels/kernels/moe --hypothesis '建立原始算子基线'
+```
+
+## 原版 GPU 工作流
+
+下方内容与根目录 SKILL.md 仅适用于原有 GPU 工程。
+
 <h1 align="center">AKO4ALL</h1>
 <p align="center"><b>Agentic Kernel Optimization for All</b></p>
 

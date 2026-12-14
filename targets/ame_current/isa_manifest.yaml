@@ -1,0 +1,16 @@
+extensions: [RV64IMAFDC, Ztt-0.6, xame-gem5]
+allow:
+  - '(?:add|sub|mul|divu?|remu?|sll|srl|sra|neg|sext\.|zext\.)i?w?'
+  - '(?:and|or|xor|slt|sltu|sltiu?)i?|mulhu|mv|li|lui|auipc|not|nop|snez|seqz|s[lg]tz|[sz]ext\.[bhw]'
+  - 'b(?:eq|ne|ge|lt|le|gt)u?z?|j|jalr?|ret|l[bhwd]u?|s[bhwd]'
+  - 'ame\.(acquire|release)|msettyp|mls\.rm|mss\.rm|mzero\.2d\.m|mornot\.ew|mprefixadd\.row|csrr|csrw'
+deny: ['(?:e(?:break|call)|wfi|unimp|fence.*|rd.*|.*ret[mu]|[ms]ret|v.*)']
+kernel_symbol: 'ame_(?!layout_pad$)\w+'
+roi_symbols: [ame_expand_to_fused, ame_expand_sf, ame_get_fused_mapping]
+marker: [fence, amoadd.d.aqrl, rdcycle, rdinstret]
+allowed_asm:
+  - 'llvm.inline_asm has_side_effects "csrw amestatus, zero", "~{memory}" : () -> ()'
+  - 'llvm.inline_asm has_side_effects "csrr $0, amestatus", "=r,~{memory}" : () -> i64'
+inputs:
+  get_fused_mapping.mlir: [routes]
+  expand_to_fused.mlir: [x, mapping, experts, sf]

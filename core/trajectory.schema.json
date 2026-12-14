@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "step",
+    "client",
+    "model",
+    "interface_mode",
+    "tool",
+    "arguments",
+    "hypothesis",
+    "status",
+    "elapsed_s",
+    "run_id",
+    "code_diff",
+    "metrics_delta"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tool": {
+      "type": "string"
+    },
+    "client": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "interface_mode": {
+      "enum": [
+        "mcp",
+        "cli",
+        "api"
+      ]
+    },
+    "arguments": {
+      "type": "object"
+    },
+    "hypothesis": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "elapsed_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "code_diff": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "metrics_delta": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "origin": {
+      "type": "string"
+    },
+    "group": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "round": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "response": {
+      "type": "object"
+    }
+  }
+}

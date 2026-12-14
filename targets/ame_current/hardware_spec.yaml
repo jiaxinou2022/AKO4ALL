@@ -1,0 +1,17 @@
+clock_hz: 1000000000
+compute_units:
+  transfer: {peak_ops_per_cycle: 64, work_unit: output bytes}
+  matrix_ame: {peak_ops_per_cycle: 1, work_unit: i32 lane operations}
+  scalar: {peak_ops_per_cycle: 2, work_unit: integer operations}
+  vector: {peak_ops_per_cycle: null, work_unit: vector operations}
+memory_hierarchy:
+  SPM: {capacity_bytes: null, peak_bytes_per_cycle: null}
+  L1: {capacity_bytes: 0, peak_bytes_per_cycle: null}
+  L2: {capacity_bytes: 0, peak_bytes_per_cycle: null}
+  DRAM: {capacity_bytes: 134217728, peak_bytes_per_cycle: 12.8}
+bandwidth_level: DRAM
+TODO_CONFIRM:
+  - Matrix peak uses 16 i32 lanes per 16-cycle issue interval for one elementwise operation.
+  - Scalar ceiling uses executeIssueLimit=2. Peaks are model assumptions, not measured throughput.
+  - No SPM or vector peak confirmed. The guest arena is ordinary RAM.
+  - Transfer ceiling assumes one full 64-byte store per memory issue slot, including for sub-tile workloads.

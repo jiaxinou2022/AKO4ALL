@@ -1,0 +1,60 @@
+--- a/get_fused_mapping.mlir
++++ b/get_fused_mapping.mlir
+@@ -63,14 +63,6 @@
+         llvm.store %minus1, %tp : i32, !llvm.ptr
+         llvm.store %minus1, %rp : i32, !llvm.ptr
+       }
+-      scf.for %i = %c0 to %l_full step %c16 : i64 {
+-        %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-        ame.mss.rm %ones, %ip : (!m, !llvm.ptr) -> ()
+-      }
+-      scf.for %i = %l_full to %length step %c1 : i64 {
+-        %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-        llvm.store %minus1, %ip : i32, !llvm.ptr
+-      }
+       // Destructively reuse the matrix state after its last use. Keeping a
+       // separate immutable passthrough alive forces descriptor-aware COPYs.
+       %zeros = ame.mzero.2d.m %ones : (!m) -> !m
+@@ -96,8 +88,17 @@
+         %raw = arith.extui %raw32 : i32 to i64
+         %a_minus1 = arith.subi %alignment, %c1 : i64
+         %rounded = arith.addi %raw, %a_minus1 : i64
+-        %blocks = arith.divui %rounded, %alignment : i64
+-        %aligned = arith.muli %blocks, %alignment : i64
++        %mask = arith.subi %c0, %alignment : i64
++        %test = arith.andi %alignment, %a_minus1 : i64
++        %power = arith.cmpi eq, %test, %c0 : i64
++        %aligned = scf.if %power -> (i64) {
++          %v = arith.andi %rounded, %mask : i64
++          scf.yield %v : i64
++        } else {
++          %blocks = arith.divui %rounded, %alignment : i64
++          %v = arith.muli %blocks, %alignment : i64
++          scf.yield %v : i64
++        }
+         %aligned32 = arith.trunci %aligned : i64 to i32
+         llvm.store %aligned32, %cp : i32, !llvm.ptr
+         %sizep = llvm.getelementptr %sizes[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+@@ -115,7 +116,11 @@
+           %loaded = ame.mls.rm %matrix, %cp : (!m, !llvm.ptr) -> !m
+           %prefixes = ame.mprefixadd.row %loaded, %loaded : (!m, !m) -> !m
+           ame.mss.rm %prefixes, %prefix_buffer : (!m, !llvm.ptr) -> ()
+-          %rows = scf.for %row = %c0 to %c4 step %c1
++          %left = arith.subi %experts, %base : i64
++          %limit = arith.minui %left, %c16 : i64
++          %rounded_rows = arith.addi %limit, %c3 : i64
++          %needed = arith.divui %rounded_rows, %c4 : i64
++          %rows = scf.for %row = %c0 to %needed step %c1
+               iter_args(%row_carry = %carry) -> (i64) : i64 {
+             %row_base = arith.muli %row, %c4 : i64
+             scf.for %col = %c0 to %c4 step %c1 : i64 {
+@@ -192,6 +197,9 @@
+                 llvm.store %p32, %ip : i32, !llvm.ptr
+                 %next = arith.addi %p32, %one : i32
+                 llvm.store %next, %cursor : i32, !llvm.ptr
++              } else {
++                %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++                llvm.store %minus1, %ip : i32, !llvm.ptr
+               }
+             }
+           }

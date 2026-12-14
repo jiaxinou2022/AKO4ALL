@@ -1,0 +1,298 @@
+import importlib
+import json
+import os
+import re
+import signal
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+import yaml
+
+from backends.base import (
+    BackendCapabilities,
+    BuildResult,
+    SimulatorBackend,
+    SimRunResult,
+    VerifyResult,
+)
+from backends.gem5.trace_parser import events, hotspots, parse_stats
+from core.auditor import audit_disassembly, audit_source, snapshot
+from core.target_loader import dependencies
+
+HERE = Path(__file__).parent
+MAPPING = yaml.safe_load((HERE / "counter_mapping.yaml").read_text())
+
+
+def execute(cmd, log, timeout, **kwargs):
+    with log.open("wb") as stream:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=stream,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+            **kwargs,
+        )
+        try:
+            status = proc.wait(timeout)
+        except BaseException:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            raise
+    if status:
+        raise RuntimeError(
+            f"{log.name}: exit {status}: {log.read_text(errors='replace')[-700:]}"
+        )
+
+
+def compare(actual, expected):
+    if actual == expected:
+        return VerifyResult(True, 0, 0.0)
+    if len(actual) != len(expected):
+        return VerifyResult(
+            False, None, None, {"length": len(actual), "expected": len(expected)}
+        )
+    first = None
+    absolute = relative = 0
+    for i, (a, b) in enumerate(zip(actual, expected)):
+        if a != b:
+            if first is None:
+                first = {"byte_offset": i, "actual": a, "expected": b}
+            absolute = max(absolute, abs(a - b))
+            relative = max(relative, abs(a - b) / max(1, b))
+    return VerifyResult(False, absolute, relative, first)
+
+
+class Gem5Backend(SimulatorBackend):
+    def __init__(self, pack):
+        super().__init__(pack)
+        self.deps = dependencies(pack)
+        self.tc = pack["toolchain"]
+        self.config = self.tc["simulators"]["gem5"]
+        self.cpu = os.getenv("AKO_FUNCTIONAL_CPU", self.config["functional_cpu"])
+        if self.cpu not in ("atomic", "minor"):
+            raise ValueError("invalid functional CPU")
+
+    def capabilities(self):
+        metrics = {k: True if v is not None else None for k, v in MAPPING.items()}
+        metrics["memory_bytes"] = True
+        return BackendCapabilities(
+            ["summary", "detailed"],
+            [
+                "get_isa_mix",
+                "get_memory_hierarchy",
+                "get_hotspot_pcs",
+                "get_pipeline_window",
+                "diff_runs",
+            ],
+            metrics,
+            self.cpu,
+        )
+
+    def build(self, source_path, target_pack, out_dir):
+        project = self.deps / self.tc["project"]
+        src = out_dir / "source"
+        snapshot(source_path, target_pack, src, project)
+        audit_source(src, target_pack["isa_manifest"])
+        dest = out_dir / "build"
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("AME_", "BUDDY_", "LLVM_", "PYTHONOPTIMIZE"))
+        }
+        env.update(
+            AME_DEPS_ROOT=str(self.deps),
+            AME_BUILD_DIR=str(dest),
+            AME_KERNEL_SOURCE_DIR=str(src),
+            AME_DRIVER_SOURCE=str(project / self.tc["roi_driver"]),
+        )
+        execute(self.tc["build"], out_dir / "compile.log", 120, cwd=project, env=env)
+        elf = dest / self.tc["elf"]
+        dis = out_dir / "kernel.dis"
+        tool, *flags = self.tc["objdump"]
+        execute([self.deps / tool, *flags, elf], dis, 20)
+        return BuildResult(elf, dis)
+
+    def _config(self, root, where, atomic):
+        source = (self.deps / self.config["config"]).read_text()
+        if atomic:
+            source = source.replace("RiscvMinorCPU", "RiscvAtomicSimpleCPU").replace(
+                'mem_mode = "timing"', 'mem_mode = "atomic"'
+            )
+            source, n = re.subn(
+                r"    executeFuncUnits=makeMinorDefaultFUPool\(.*?    \),\n",
+                "",
+                source,
+                flags=re.S,
+            )
+            if n != 1 or 'mem_mode = "atomic"' not in source:
+                raise ValueError("incompatible Atomic configuration")
+        else:
+            pcs = audit_disassembly(root / "kernel.dis", self.pack["isa_manifest"])
+            setup, marker, _ = source.partition("root = Root(")
+            if not marker:
+                raise ValueError("incompatible timing configuration")
+            source = setup + f"roi_pcs = {pcs!r}\n" + (HERE / "probe.inc").read_text()
+        path = where / "config.py"
+        path.write_text(source)
+        return path
+
+    def _simulate(self, elf, spec, where, timeout, atomic=False, debug=(), seed=42):
+        where.mkdir(parents=True, exist_ok=True)
+        module, fn = spec["golden_ref"].split(":")
+        payload, expected = getattr(importlib.import_module(module), fn)(spec, seed)
+        (where / "input.bin").write_bytes(payload)
+        cfg = self._config(elf.parent.parent, where, atomic)
+        # A fixed guest argv length keeps semihosting from shifting DRAM state.
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="ako-") as tmp:
+            d = Path(tmp)
+            case = spec["workload_id"]
+            (d / "build").symlink_to(elf.parent)
+            (d / case).symlink_to(where)
+            req = d / f"{case}.bin"
+            req.symlink_to(where / "input.bin")
+            output = d / case / "output.bin"
+            output.unlink(missing_ok=True)
+            cmd = [
+                self.deps / self.config["executable"],
+                "-d",
+                where,
+                *debug,
+                cfg,
+                "--cmd",
+                f"{d / 'build' / elf.name} {req} {output}",
+            ]
+            execute(cmd, where / "gem5.log", timeout)
+            return compare(output.read_bytes(), expected)
+
+    def verify_functional(self, elf_path, workload_spec):
+        check = self._simulate(
+            elf_path,
+            workload_spec,
+            elf_path.parent.parent / "functional",
+            60,
+            atomic=self.cpu == "atomic",
+        )
+        if not check.passed:
+            return check
+        # Challenge fixed-answer kernels before any timing run.
+        return self._simulate(
+            elf_path,
+            workload_spec,
+            elf_path.parent.parent / "challenge",
+            60,
+            atomic=self.cpu == "atomic",
+            seed=73,
+        )
+
+    def accept(self, elf_path, workload_spec, seed):
+        return self._simulate(
+            elf_path,
+            workload_spec,
+            elf_path.parent.parent / "acceptance",
+            60,
+            atomic=self.cpu == "atomic",
+            seed=seed,
+        )
+
+    def run_perf(
+        self,
+        elf_path,
+        workload_spec,
+        trace_level="summary",
+        timeout_s=120,
+        *,
+        window=None,
+    ):
+        where = elf_path.parent.parent / "perf"
+        debug = []
+        if trace_level == "detailed" and window:
+            start, end = window
+            where = where / f"trace-{start}-{end}"
+            debug = [
+                "--debug-flags=Exec,-ExecSymbol",
+                "--debug-file=exec.log",
+                f"--debug-start={start}",
+                f"--debug-end={end}",
+            ]
+        elif trace_level != "summary":
+            raise ValueError("a bounded trace window is required")
+        now = time.monotonic()
+        check = self._simulate(elf_path, workload_spec, where, timeout_s, debug=debug)
+        if not check.passed:
+            raise ValueError(f"timing output differs: {check.first_error}")
+        text = (where / "gem5.log").read_text()
+        rois = re.findall(r"AME_ROI name=(\w+) cycles=(\d+) instructions=(\d+)", text)
+        ticks = list(map(int, re.findall(r"^ROI_TICK (\d+)", text, re.M)))
+        if [r[0] for r in rois] != workload_spec["roi"] or len(ticks) != 2 * len(rois):
+            raise ValueError("incomplete ROI")
+        (where / "roi.json").write_text(json.dumps({"rois": rois, "ticks": ticks}))
+        return SimRunResult(where, time.monotonic() - now)
+
+    def parse_summary_metrics(self, run_artifacts, target_pack):
+        folder = run_artifacts.directory
+        roi = json.loads((folder / "roi.json").read_text())
+        return parse_stats(folder / "stats.txt", MAPPING, roi["rois"])
+
+    def parse_detailed_trace(self, run_artifacts, query_req, target_pack):
+        root = run_artifacts.directory.parent
+        roi = json.loads((root / "perf/roi.json").read_text())
+        spec = json.loads((root / "workload_spec.json").read_text())
+        index = spec["roi"].index(query_req.get("roi", spec["roi"][0]))
+        begin, limit = roi["ticks"][2 * index : 2 * index + 2]
+        period = (limit - begin) // int(roi["rois"][index][1])
+        start = begin + query_req.get("start_cycle", 0) * period
+        end = min(limit, start + query_req.get("cycles", 4096) * period)
+        if not begin <= start < end:
+            raise ValueError("outside ROI")
+        path = root / f"perf/trace-{start}-{end}/exec.log"
+        cached = path.exists() and (path.parent / "roi.json").exists()
+        if not cached:
+            if not query_req.get("auto_reprofile_if_missing", False):
+                return {
+                    "status": "trace_required",
+                    "reason": "set auto_reprofile_if_missing=true",
+                }
+            self.run_perf(
+                root / "build" / self.tc["elf"], spec, "detailed", window=(start, end)
+            )
+        if json.loads((path.parent / "roi.json").read_text()) != roi:
+            raise ValueError("detailed timing does not match summary")
+        rows = events(path, begin, period)
+        if query_req["action"] == "get_hotspot_pcs":
+            rows = hotspots(rows, root / "kernel.dis")
+            resolver = (self.deps / self.tc["objdump"][0]).with_name("llvm-addr2line")
+            if resolver.exists() and rows:
+                top = rows[: query_req.get("top_k", 20)]
+                locations = subprocess.check_output(
+                    [
+                        resolver,
+                        "-e",
+                        root / "build" / self.tc["elf"],
+                        *(row["pc"] for row in top),
+                    ],
+                    text=True,
+                    timeout=10,
+                ).splitlines()
+                for row, location in zip(top, locations):
+                    row["source"] = (
+                        location
+                        if not location.startswith("??")
+                        else (
+                            f"kernel.dis:{row['disassembly_line']}"
+                            if row["disassembly_line"]
+                            else None
+                        )
+                    )
+        else:
+            for prev, cur in zip(rows, rows[1:]):
+                cur["gap_cycles"] = cur["cycle"] - prev["cycle"]
+        return {
+            "status": "ok",
+            "cached": cached,
+            "roi": spec["roi"][index],
+            "start_cycle": (start - begin) // period,
+            "cycles": (end - start) // period,
+            "items": rows,
+        }

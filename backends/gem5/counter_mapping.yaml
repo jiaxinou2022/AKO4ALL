@@ -1,0 +1,15 @@
+roi_cycles: system.cpu.numCycles
+instructions: system.cpu.commitStats0.numInsts
+isa_mix: "system.cpu.commitStats0.committedInstType::"
+memory:
+  read_bytes: system.mem_ctrl.dram.bytesRead::total
+  write_bytes: system.mem_ctrl.dram.bytesWritten::total
+  instruction_bytes: system.mem_ctrl.dram.bytesInstRead::total
+  read_bursts: system.mem_ctrl.dram.readBursts
+  write_bursts: system.mem_ctrl.dram.writeBursts
+  read_row_hits: system.mem_ctrl.dram.readRowHits
+  write_row_hits: system.mem_ctrl.dram.writeRowHits
+active_cycles: null
+overlap_cycles: null
+stalls: null
+cache_hits: null

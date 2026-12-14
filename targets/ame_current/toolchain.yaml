@@ -1,0 +1,22 @@
+dependencies: ..
+project: ame-optimized-kernels
+source_dir: kernels/moe
+source_files: [get_fused_mapping.mlir, expand_to_fused.mlir]
+build: [bash, scripts/build.sh, candidate]
+compiler: toolchains/llvm-24.0.0git-v0.1.7/bin/clang
+linker_script: kernels/moe/link.ld
+roi_driver: kernels/moe/driver.c
+roi_header: null
+objdump: [toolchains/llvm-24.0.0git-v0.1.7/bin/llvm-objdump, -d, '--mattr=+m,+a,+f,+d,+c,+xame,+xame-gem5']
+elf: moe_ame.elf
+trusted_sha256:
+  kernels/moe/driver.c: f21658403ef1bfe0a65fe4b1c2c92b11f554b24cdb9665e89e51a02da1729ea2
+  kernels/moe/link.ld: 74fd8437b7cac2a8775b83e5042dbc75dd06af3cd4f937ba1ee1f73d5d723617
+  kernels/moe/check_codegen.py: da45c1dbca6e349cb4a09a369e7c631a4eb462aa55406442cb6954b3631b65ee
+  scripts/build.sh: d8eb3745498dcec02e04370d8fbc14cdb66170ea1e6d37f1d84b42e41e658e96
+  scripts/env.sh: 4fc06e34a05ac6e795f0e4b342794c86648cdee99839ebaaf8a1b2babbe7a665
+simulators:
+  gem5:
+    executable: AME_gem5/build/RISCV/gem5.opt
+    config: AME_gem5/example/ame_config.py
+    functional_cpu: atomic
