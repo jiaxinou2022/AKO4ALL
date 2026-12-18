@@ -1,0 +1,12 @@
+{
+  "op_name": "RMSNormFwdOp",
+  "dtype": "fp32",
+  "shapes": [33],
+  "effective_ops": 135,
+  "min_memory_bytes": 396,
+  "primary_unit": "scalar",
+  "definition": "single contiguous FP32 row, epsilon=1e-5, 4N+3 scalar operations",
+  "roi": ["rmsnorm"],
+  "tolerance": {"atol": 0.000002, "rtol": 0.00001},
+  "golden_ref": "evaluation.workloads.rms:generate"
+}

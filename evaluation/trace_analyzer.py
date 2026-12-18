@@ -1,68 +1,22 @@
-"""Analyze a single task, optionally checking the winner on held-out input."""
+"""Analyze search feedback or require the full signed suite for adoption."""
 
 import argparse
 import json
 import re
 import sys
 from collections import Counter
-from dataclasses import asdict
 from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from backends.registry import get_backend
-from core.auditor import audit_disassembly, audit_source, digest
-from core.run_store import boundary_failure, read, save, task_dir
-from core.target_loader import load_target, load_workload
+from evaluation.benchmark.gate import status, validate
+from core.auditor import audit_source, digest
+from core.run_store import read, save, task_dir
 
 
 def rate(n, d):
     return n / d if d else None
-
-
-def validate(folder, summary, check_boundaries=False):
-    pack = load_target(summary["target_id"])
-    spec = load_workload(summary["workload_id"])
-    if (
-        read(folder / "target.json") != pack
-        or read(folder / "workload_spec.json") != spec
-    ):
-        raise ValueError("configuration changed since evaluation")
-    for name, value in read(folder / "artifacts.json").items():
-        if digest(folder / name) != value:
-            raise ValueError(f"changed artifact {name}")
-    audit_disassembly(folder / "kernel.dis", pack["isa_manifest"])
-    sim = get_backend(summary["backend"], pack)
-    elf = folder / "build" / pack["toolchain"]["elf"]
-    result = sim.accept(elf, spec, seed=97)
-    save(
-        folder / "acceptance.json",
-        dict(asdict(result), seed=97, elf_sha256=digest(elf)),
-    )
-
-    if check_boundaries and result.passed:
-        dimensions = {"mapping_small": [17, 33], "expand_tail": [7, 67]}
-        widths = dimensions[spec["workload_id"]]
-        checks = []
-        for width in widths:
-            shapes = spec["shapes"].copy()
-            shapes[2] = width
-            detail = dict(shapes=shapes, seed=113)
-            try:
-                check = sim.check_boundary(elf, dict(spec, shapes=shapes), seed=113)
-                detail.update(asdict(check))
-            except RuntimeError as exc:
-                detail.update(passed=False, reason=str(exc))
-            checks.append(detail)
-        save(
-            folder / "boundary.json",
-            dict(
-                elf_sha256=digest(elf),
-                checks=checks,
-                passed=all(c["passed"] for c in checks),
-            ),
-        )
 
 
 def autonomous(row):
@@ -223,18 +177,17 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
     if not successes or len({r["summary"]["config_sha256"] for r in trials}) != 1:
         raise ValueError("need a single configuration and at least one passing run")
     first = successes[0]
+    formal = accept or check_boundaries or final_source is not None
+    if formal and not validate(root / first["run_id"], first["summary"]):
+        raise ValueError("no verified baseline")
     for best in sorted(
         successes, key=lambda r: r["summary"]["performance"]["roi_cycles"]
     ):
         folder = root / best["run_id"]
-        verdict = folder / "acceptance.json"
-        if boundary_failure(folder) and not check_boundaries:
-            continue
-        if accept or check_boundaries:
-            validate(folder, best["summary"], check_boundaries)
-        if not boundary_failure(folder) and (
-            not verdict.exists() or read(verdict)["passed"]
-        ):
+        if formal:
+            validate(folder, best["summary"])
+        search, verdict, reason = status(folder, best["summary"])
+        if verdict == "passed" or (not formal and search):
             break
     else:
         raise ValueError("no eligible candidate after independent checks")
@@ -258,16 +211,9 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
             raise ValueError("final source differs from best run")
     checks = []
     for trial in successes:
-        path = root / trial["run_id"] / "acceptance.json"
-        if path.exists():
-            verdict = read(path)
-            artifact = root / trial["run_id"]
-            elf = (
-                artifact / "build" / read(artifact / "target.json")["toolchain"]["elf"]
-            )
-            if verdict["elf_sha256"] != digest(elf):
-                raise ValueError("held-out result belongs to a different binary")
-            checks.append(verdict["passed"])
+        outcome = status(root / trial["run_id"], trial["summary"])[1]
+        if outcome != "unverified":
+            checks.append(outcome == "passed")
     actions = Counter()
     invalid = 0
     profiled = set()
@@ -347,8 +293,13 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
         baseline=p["roi_cycles"],
         best=q["roi_cycles"],
         best_run=best["run_id"],
+        ranking="accepted_best" if formal else "trial_best",
+        validation=verdict,
+        validation_reason=reason,
         boundary_rejected=[
-            r["run_id"] for r in successes if boundary_failure(root / r["run_id"])
+            r["run_id"]
+            for r in successes
+            if status(root / r["run_id"], r["summary"])[1] == "failed"
         ],
         best_source_sha256=hashes,
         speedup=p["roi_cycles"] / q["roi_cycles"],
@@ -386,7 +337,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
 
 def markdown(r):
     lines = [
-        f"# AKO-Sim · {r['workload']}",
+        f"# AKO-Sim · {r['workload']} · {r['ranking']}",
         "",
         f"**{r['baseline']:,} → {r['best']:,} ROI cycles** · {r['speedup']:.4f}×",
         "",
@@ -445,7 +396,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--check-boundaries",
         action="store_true",
-        help="also verify mapping_small/expand_tail on extra shapes before ranking",
+        help="alias for --accept-best (all mandatory checks)",
     )
     args = parser.parse_args()
     root = task_dir(args.task)

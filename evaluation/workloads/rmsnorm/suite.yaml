@@ -1,0 +1,82 @@
+schema: 1
+operator: tileops.norm.RMSNormFwdOp
+workload: rmsnorm
+contract: rmsnorm_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only:
+  - x
+  - weight
+  in_place_buffers: []
+  multi_output_rules:
+    outputs:
+    - y
+    joint: true
+    atomic_reduction: false
+  domain:
+    length:
+    - 1
+    - 4096
+  constraints: finite FP32, epsilon=1e-5, finite squares and sum
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/norm/rms_norm.py
+  symbol: RMSNormFwdOp
+  coverage: A
+input:
+  adapter: rmsnorm_v1
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: rmsnorm_oracle_v1
+compare: fp32
+roi:
+- rmsnorm
+base:
+  length: 33
+suites:
+  fast:
+  - seed: 42
+  - seed: 73
+  perf:
+  - seed: 42
+  regression:
+  - id: original_l1
+    seed: 113
+    length: 1
+    sha256: 98e63d6a18123d6676ae761fcf876bd9c09f100b6875a3d01aee4575a8d7954f
+  boundary:
+    axis: length
+    values:
+    - 1
+    - 15
+    - 16
+    - 17
+    - 31
+    - 32
+    - 33
+    distributions:
+    - zero
+    - constant
+    - mixed
+    priority_order:
+    - 17
+    - 33
+    - 15
+    - 16
+    - 31
+    - 32
+    - 1
+  holdout:
+    manifest: rmsnorm_private_v1
+checks:
+- oracle
+- finite
+- shape
+- input_unchanged
+- bounds

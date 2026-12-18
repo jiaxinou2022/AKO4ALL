@@ -1,0 +1,90 @@
+schema: 1
+operator: tilekernels.moe.expand_to_fused_kernel
+workload: sf_row
+contract: moe_expand_v1
+rules:
+  version: 1
+  dtype: raw8+raw32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only:
+  - x
+  - positions
+  - experts
+  - sf
+  in_place_buffers: []
+  multi_output_rules:
+    outputs:
+    - expanded
+    - scale
+    joint: true
+    atomic_reduction: false
+  domain:
+    tokens:
+    - 1
+    - 256
+    topk:
+    - 1
+    - 8
+    width:
+    - 1
+    - 4096
+    columns:
+    - 1
+    - 64
+  constraints: capacity=N*K+3, unique valid slots, padding zero
+source_ref:
+  source: TileKernels
+  path: TileKernels/tile_kernels/moe/expand_to_fused_kernel.py
+  symbol: expand_to_fused_kernel
+  coverage: A/B
+input:
+  adapter: moe_expand_v1
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: moe_expand_oracle_v1
+compare: exact_all_defined_bytes
+roi:
+- expand
+- sf
+base:
+  tokens: 16
+  topk: 4
+  width: 2048
+  columns: 64
+suites:
+  fast:
+  - seed: 42
+  - seed: 73
+  perf:
+  - seed: 42
+  regression:
+  - id: original_w7
+    seed: 113
+    width: 7
+    sha256: 6ba6a37bcac468621885b15dc0a6821b9e9b12ae7d735026303a64dc487d7658
+  boundary:
+    axis: width
+    values:
+    - 63
+    - 64
+    - 65
+    distributions:
+    - shuffled
+    - front_pad
+    priority_order:
+    - 63
+    - 65
+    - 64
+  holdout:
+    manifest: sf_row_private_v1
+checks:
+- oracle
+- padding
+- unique_positions
+- scale
+- input_unchanged
+- bounds

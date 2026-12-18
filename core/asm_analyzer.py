@@ -10,6 +10,7 @@ INST = re.compile(r"^\s*([\da-f]+):\s+([\da-f]{4}(?:[\da-f]{4})?)\s+(\S+)(.*)")
 
 def analyze_ame(build, disassembly, rois):
     groups = {
+        "rmsnorm": ["ame_rmsnorm"],
         "mapping": ["ame_get_fused_mapping"],
         "expand": ["ame_expand_to_fused", "ame_expand_generic", "ame_expand_fast"],
         "sf": ["ame_expand_sf", "ame_expand_sf_fast"],

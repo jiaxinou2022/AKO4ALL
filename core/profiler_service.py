@@ -5,7 +5,8 @@ from backends.registry import get_backend
 from core.asm_analyzer import asm_diff
 from core.auditor import digest
 from core.run_store import comparable, read, successful
-from core.target_loader import load_target, load_workload
+from core.target_loader import workload_target
+from evaluation.benchmark.suite import Suite
 
 ACTIONS = {
     "get_isa_mix",
@@ -132,8 +133,8 @@ def query(task_id, request_json):
             asm_diff=asm_diff(asm(base_root), asm(root), req.get("top_k", 5)),
         )
     elif action in ("get_hotspot_pcs", "get_pipeline_window"):
-        if pack != load_target(summary["target_id"]) or (
-            read(root / "workload_spec.json") != load_workload(summary["workload_id"])
+        if pack != workload_target(summary["target_id"], summary["workload_id"]) or (
+            read(root / "workload_spec.json") != Suite(summary["workload_id"]).spec
         ):
             raise ValueError("target or workload changed since evaluation")
         for path, expected in read(root / "artifacts.json").items():

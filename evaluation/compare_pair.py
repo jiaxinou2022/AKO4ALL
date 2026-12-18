@@ -7,6 +7,7 @@ from pathlib import Path
 from core.auditor import digest
 from core.run_store import read, save, task_dir
 from evaluation.trace_analyzer import analyze, markdown, validate
+from evaluation.benchmark.gate import status
 
 
 def arm(task, group, accept):
@@ -71,11 +72,13 @@ def arm(task, group, accept):
         if candidate["summary"]["performance"]["roi_cycles"] >= identity["cycles"]:
             validate(root / candidate["run_id"], candidate["summary"])
     report = analyze(root, accept)
-    for entry in entries:
-        verdict = root / entry["run_id"] / "acceptance.json"
-        entry["held_out"] = read(verdict)["passed"] if verdict.exists() else None
-    if accept and not read(root / report["best_run"] / "acceptance.json")["passed"]:
-        raise ValueError("winner did not pass independent validation")
+    for entry, trial in zip(entries, trials, strict=True):
+        result = status(root / entry["run_id"], trial["summary"])[1]
+        entry["held_out"] = {"passed": True, "failed": False, "unverified": None}[
+            result
+        ]
+    if report["validation"] != "passed":
+        raise ValueError("formal export requires full acceptance")
     return identity, report, entries
 
 
@@ -136,11 +139,11 @@ def compare(a, b, out, accept=False):
         lines.append("| " + " | ".join(cells) + " |")
     lines.extend(["", "## 候选验收", ""])
     for group, entries, report in (("A", ea, ra), ("B", eb, rb)):
-        accepted = sum(item["status"] == "ok" for item in entries[1:])
+        accepted = sum(item["held_out"] is True for item in entries[1:])
         eligible = [
             item["cycles"]
             for item in entries[1:]
-            if item["status"] == "ok" and item["held_out"] is not False
+            if item["status"] == "ok" and item["held_out"] is True
         ]
         best = f"{min(eligible):,}" if eligible else "无"
         checks = report["acceptance_checks"]

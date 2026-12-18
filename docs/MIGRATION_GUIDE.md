@@ -15,7 +15,7 @@ python3 evaluation/trace_analyzer.py --task demo --accept-best
 python3 -m pytest -q
 ```
 
-一项任务固定一个 target、backend 和 workload。现有 workload 为 mapping_small、expand_tail、sf_row。可传包含两个 MLIR 文件的目录，或单独传 get_fused_mapping.mlir 或 expand_to_fused.mlir，另一文件从受信任工程补齐。请在自己的副本里修改。复现[最佳候选](../evaluation/reports/mapping_small.patch)可执行以下命令。
+一项任务固定一个 target、backend 和 workload。现有 workload 为 mapping_small、expand_tail、sf_row、rmsnorm。RMSNorm 使用 evaluation/workloads/rmsnorm 中的独立 MLIR。MoE 可传包含两个 MLIR 文件的目录，或单独传 get_fused_mapping.mlir 或 expand_to_fused.mlir，另一文件从受信任工程补齐。请在自己的副本里修改。复现[最佳候选](../evaluation/reports/mapping_small.patch)可执行以下命令。
 
 ```bash
 mkdir -p runs/repro
@@ -64,7 +64,7 @@ Windows Qoder CN 桌面端实测需用户级连接器和技能副本。对专用
 
 ## 独立边界复验
 
-对 mapping_small 和 expand_tail，可在 trace_analyzer 命令加 --check-boundaries。它包括留出输入，并额外在专家数 17、33 或行宽 7、67 上做功能复验，结果保存为 boundary.json，不修改定时用例。分析器和 restore_run 排除已知边界失败的版本。
+见[通用验收协议](BENCHMARK_V2.md)。--check-boundaries 与 --accept-best 都会验收基线和按周期排序的候选，包含留出、回归、优先边界和保护构建。正式恢复使用 accepted_best，best 只供搜索。
 
 复现本轮选定的两份补丁可在仓库根目录执行以下命令，使用新的任务名。
 

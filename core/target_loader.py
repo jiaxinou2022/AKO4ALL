@@ -56,3 +56,18 @@ def load_workload(workload_id):
         ROOT / "evaluation/workloads" / identifier(workload_id) / "workload_spec.json"
     )
     return dict(json.loads(path.read_text()), workload_id=workload_id)
+
+
+def workload_target(target_id, workload_id):
+    pack = load_target(target_id)
+    if workload_id == "rmsnorm":
+        pack["toolchain"].update(source_files=["rmsnorm.mlir"], elf="rmsnorm.elf")
+        isa = pack["isa_manifest"]
+        isa.update(
+            inputs={"rmsnorm.mlir": ["x", "weight"]},
+            roi_symbols=["ame_rmsnorm"],
+            kernel_symbol="ame_rmsnorm",
+        )
+        isa["allow"].append(r"flw|fsw|fmv\.w\.x|fcvt\.s\.l|f(?:div|mul|add|sqrt)\.s")
+        pack["hardware_spec"]["compute_units"]["scalar"]["peak_ops_per_cycle"] = None
+    return pack

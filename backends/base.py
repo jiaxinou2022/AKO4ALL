@@ -20,7 +20,7 @@ class BuildResult:
 @dataclass
 class VerifyResult:
     passed: bool
-    max_abs_err: int | None
+    max_abs_err: int | float | None
     max_rel_err: float | None
     first_error: dict | None = None
 

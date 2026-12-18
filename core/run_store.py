@@ -85,21 +85,10 @@ def budget(task, kind=None):
     )
 
 
-def boundary_failure(root):
-    record = root / "boundary.json"
-    return record.exists() and not read(record)["passed"]
+def eligible(task, formal=False):
+    from evaluation.benchmark.gate import status
 
-
-def eligible(task):
     for row in reversed(list(runs(task))):
-        if (
-            row["status"] != "ok"
-            or not (row.get("audit") or {}).get("pass")
-            or not (row.get("correctness") or {}).get("pass")
-        ):
-            continue
-        verdict = task_dir(task) / row["run_id"] / "acceptance.json"
-        if not boundary_failure(verdict.parent) and (
-            not verdict.exists() or read(verdict)["passed"]
-        ):
+        search, verdict, _ = status(task_dir(task) / row["run_id"], row)
+        if search and (not formal or verdict == "passed"):
             yield row

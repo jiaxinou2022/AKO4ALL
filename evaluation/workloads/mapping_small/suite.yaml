@@ -1,0 +1,102 @@
+schema: 1
+operator: tilekernels.moe.get_fused_mapping_kernel
+workload: mapping_small
+contract: moe_mapping_v1
+rules:
+  version: 1
+  dtype: "i64\u2192i32"
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only:
+  - routes
+  in_place_buffers: []
+  multi_output_rules:
+    outputs:
+    - pe
+    - pt
+    - pr
+    - inverse
+    - starts
+    - ends
+    - sizes
+    joint: true
+    atomic_reduction: false
+  domain:
+    tokens:
+    - 1
+    - 256
+    topk:
+    - 1
+    - 8
+    experts:
+    - 1
+    - 1024
+    alignment:
+    - 1
+    - 16
+  constraints: capacity=N*K+(alignment-1)*experts, routes in [-1,experts)
+source_ref:
+  source: TileKernels
+  path: TileKernels/tile_kernels/moe/get_fused_mapping_kernel.py
+  symbol: get_fused_mapping_kernel
+  coverage: A/B
+input:
+  adapter: moe_mapping_v1
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: mapping_oracle_v1
+compare: exact_all_defined_bytes
+roi:
+- mapping
+base:
+  tokens: 17
+  topk: 3
+  experts: 5
+  alignment: 4
+suites:
+  fast:
+  - seed: 42
+  - seed: 73
+  perf:
+  - seed: 42
+  regression:
+  - id: original_e17
+    seed: 113
+    experts: 17
+    sha256: eab57c5521e3c669b73d40a2ce01c7b25ef2758b0848adcd917f0d55dd13eb45
+  - id: original_e33
+    seed: 113
+    experts: 33
+    sha256: 4f2f5fb02cf008f89228f8709359a4d74902b81ff3c2224f6259387fd45555d9
+  boundary:
+    axis: experts
+    values:
+    - 15
+    - 16
+    - 17
+    - 31
+    - 32
+    - 33
+    distributions:
+    - balanced
+    - hot_expert
+    - empty_expert
+    - all_invalid
+    priority_order:
+    - 33
+    - 17
+    - 32
+    - 16
+    - 31
+    - 15
+  holdout:
+    manifest: mapping_small_private_v1
+checks:
+- oracle
+- route_inverse
+- aligned_offsets
+- input_unchanged
+- bounds

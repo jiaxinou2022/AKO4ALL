@@ -1,0 +1,409 @@
+{
+  "moe": {
+    "synthetic": {
+      "items": [
+        {
+          "workload": "mapping_small",
+          "target": "ame_current",
+          "backend": "gem5",
+          "task": "ako-v2-mapping_small",
+          "run": "20261218T135730908988-5e14e0f6",
+          "baseline_run": "20261218T135704868203-8b6fedcf",
+          "source": "320be502285f33063ea565b2b617569f1089db76481dbc3671905d2cce571089",
+          "input": {
+            "adapter": "moe_mapping_v1",
+            "origin": "synthetic",
+            "slice_policy": null,
+            "version": 1,
+            "conversion_version": 1
+          },
+          "input_sha256": "75f13021cc9508f60d3b0c413c0923e744c9022b13d57d07481e52eb85ef14cd",
+          "baseline": 29323,
+          "cycles": 29125
+        },
+        {
+          "workload": "expand_tail",
+          "target": "ame_current",
+          "backend": "gem5",
+          "task": "ako-v2-expand_tail",
+          "run": "20261218T135726348452-b152b669",
+          "baseline_run": "20261218T135704867983-0e66af4f",
+          "source": "320be502285f33063ea565b2b617569f1089db76481dbc3671905d2cce571089",
+          "input": {
+            "adapter": "moe_expand_v1",
+            "origin": "synthetic",
+            "slice_policy": null,
+            "version": 1,
+            "conversion_version": 1
+          },
+          "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+          "baseline": 67265,
+          "cycles": 24366
+        }
+      ],
+      "geomean": 1.6671461986450924,
+      "regression_limit": 0.02,
+      "passed": true
+    }
+  },
+  "rms": {
+    "synthetic": {
+      "items": [
+        {
+          "workload": "rmsnorm",
+          "target": "ame_current",
+          "backend": "gem5",
+          "task": "ako-v2-rmsnorm",
+          "run": "20261218T135704852633-f9e04bc1",
+          "baseline_run": "20261218T135704852633-f9e04bc1",
+          "source": "24f958b6288054817f9af92c88e77c448e2a6d28a90391f65500013a969e6d20",
+          "input": {
+            "adapter": "rmsnorm_v1",
+            "origin": "synthetic",
+            "slice_policy": null,
+            "version": 1,
+            "conversion_version": 1
+          },
+          "input_sha256": "377ba9983377aeaffa3bde09570384ed78d459b6aefe599b6fce2ede7c121cf2",
+          "baseline": 14906,
+          "cycles": 14906
+        }
+      ],
+      "geomean": 1.0,
+      "regression_limit": 0.02,
+      "passed": true
+    }
+  },
+  "runs": [
+    {
+      "task": "ako-v2-mapping_small",
+      "run_id": "20261218T135704868203-8b6fedcf",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "mapping_small",
+      "trial_eligible": true,
+      "cycles": 29323,
+      "spot_checks": [],
+      "suite_sha256": "954cb2d59049cffd5fc1b181378d7caab3176f1891b4128079bbf40bde7a2615",
+      "artifacts": {
+        "build/moe_ame.elf": "2bda426e80cea39aa84f07d2bfb9832194bf99d4f69c895fe9634f83441b4899",
+        "kernel.dis": "ffe6aa6e46e37abee89c6cb45e87568f71b9d0f33fdd9cd2aaa1499066b434ed",
+        "source/expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+        "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "230f3a669853584a694634163b2d5e028d7487cbae93b95bb6ce415b2fe5ca7c"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 5,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "c16d5ad06fbb6c4439445162a59f2513bd2f8e810c9f561b74a6d30b22e4f3fe",
+        "max_abs_public": 0,
+        "requests": 1588
+      },
+      "release": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "c16d5ad06fbb6c4439445162a59f2513bd2f8e810c9f561b74a6d30b22e4f3fe",
+        "max_abs_public": 0,
+        "requests": 1588
+      }
+    },
+    {
+      "task": "ako-v2-mapping_small",
+      "run_id": "20261218T135730908988-5e14e0f6",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "mapping_small",
+      "trial_eligible": true,
+      "cycles": 29125,
+      "spot_checks": [],
+      "suite_sha256": "954cb2d59049cffd5fc1b181378d7caab3176f1891b4128079bbf40bde7a2615",
+      "artifacts": {
+        "build/moe_ame.elf": "dd5d47f5aeae50a16bb9f2acb8f5b6fe1efeee3346c0c5b3bf78f8ba44955287",
+        "kernel.dis": "d69755aa1bd59085723660d9d6bdfed159e73a6ecc043bf3daef1bb3a3bcd552",
+        "source/expand_to_fused.mlir": "1adb66fb1c9bbaab204ba0f85422acfb6fa0a18091beec59ac92fc9c724bc34e",
+        "source/get_fused_mapping.mlir": "ece389238a3ba1c8aa9e13130f7bdf20614a31f065f061b082310c82eb80a96d",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "230f3a669853584a694634163b2d5e028d7487cbae93b95bb6ce415b2fe5ca7c"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 5,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "39c729205099bb0195fc7cfe2cfcf509a7f2e739a17ff6d3b8a59b944482c1a7",
+        "max_abs_public": 0,
+        "requests": 1588
+      },
+      "release": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "39c729205099bb0195fc7cfe2cfcf509a7f2e739a17ff6d3b8a59b944482c1a7",
+        "max_abs_public": 0,
+        "requests": 1588
+      }
+    },
+    {
+      "task": "ako-v2-expand_tail",
+      "run_id": "20261218T135704867983-0e66af4f",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "expand_tail",
+      "trial_eligible": true,
+      "cycles": 67265,
+      "spot_checks": [],
+      "suite_sha256": "0040e3a0974fdfb1b9d3c4fe4108bb6eeffbf1cbd42aed63a235a8b37147a66b",
+      "artifacts": {
+        "build/moe_ame.elf": "8cb4c060ac46ba3bc158f7664d374e6088ca78dfa696e62c000d62b616320d7b",
+        "kernel.dis": "13e7d22ee9019d24bdd0dc6253f0932d29d868f62d1840385b874242ad7f7f3c",
+        "source/expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+        "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "8fec012daf25f0dcca7fae0a8e5dc80c707089dfefdf718cc3e0c538c3bf3476"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 5,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 25,
+        "reason": null,
+        "guard_sha256": "a3f38aac8cfe071f7663af57c028faf906452227f445f91a585c0cd4bef00981",
+        "max_abs_public": 0,
+        "requests": 1288
+      },
+      "release": {
+        "passed": true,
+        "checks": 25,
+        "reason": null,
+        "guard_sha256": "a3f38aac8cfe071f7663af57c028faf906452227f445f91a585c0cd4bef00981",
+        "max_abs_public": 0,
+        "requests": 1288
+      }
+    },
+    {
+      "task": "ako-v2-expand_tail",
+      "run_id": "20261218T135726348452-b152b669",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "expand_tail",
+      "trial_eligible": true,
+      "cycles": 24366,
+      "spot_checks": [
+        "width_7_sequential",
+        "width_7_shuffled"
+      ],
+      "suite_sha256": "0040e3a0974fdfb1b9d3c4fe4108bb6eeffbf1cbd42aed63a235a8b37147a66b",
+      "artifacts": {
+        "build/moe_ame.elf": "bdc8a9ed96288bcb0743c4a5aa8b2804965a03bd5a2ce589b6e5c61e93a609cd",
+        "kernel.dis": "4cd130da56b453b0bfcba5bbee6569d82fb6dc41b70f2e94222a09877adf4875",
+        "source/expand_to_fused.mlir": "1adb66fb1c9bbaab204ba0f85422acfb6fa0a18091beec59ac92fc9c724bc34e",
+        "source/get_fused_mapping.mlir": "ece389238a3ba1c8aa9e13130f7bdf20614a31f065f061b082310c82eb80a96d",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "8fec012daf25f0dcca7fae0a8e5dc80c707089dfefdf718cc3e0c538c3bf3476"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 7,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 25,
+        "reason": null,
+        "guard_sha256": "87e160209e57e033f1eec969ee7cff4814a9542908719bacf7124f163987c768",
+        "max_abs_public": 0,
+        "requests": 781
+      },
+      "release": {
+        "passed": true,
+        "checks": 25,
+        "reason": null,
+        "guard_sha256": "87e160209e57e033f1eec969ee7cff4814a9542908719bacf7124f163987c768",
+        "max_abs_public": 0,
+        "requests": 781
+      }
+    },
+    {
+      "task": "ako-v2-rmsnorm",
+      "run_id": "20261218T135704852633-f9e04bc1",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "rmsnorm",
+      "trial_eligible": true,
+      "cycles": 14906,
+      "spot_checks": [],
+      "suite_sha256": "24df1cb5f9e6ffe68f12e85f7f5b6337d53bffc5c79a3359f9cfaf40aaed5b17",
+      "artifacts": {
+        "build/rmsnorm.elf": "9834285ada6db320e0dd4ebf6412aa05156e74012ba62bce665f0be0c929b02d",
+        "kernel.dis": "6d731b7cc437889e3f63850edf44d22bce8eaafc1ff9dd7a0c0a5b86546354f7",
+        "source/rmsnorm.mlir": "3f9283bebeb37f8a8b559c9ee45520d71163b4055d9efb02a7d32376ae1a809b",
+        "target.json": "efbed91d44097bcb34388cf46ccf19b57ab4029bdf1d1b3a8b5120af843bcd5e",
+        "workload_spec.json": "142626098dca9a06dd6b4d847e242ec77257059e309fefccda6937c7be9969da"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 4,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 4.4450834346676515e-08,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 26,
+        "reason": null,
+        "guard_sha256": "ccdc83b1e36d3a7e194690bc2d423c6f2c0846f531eb7c7752a30260a0699247",
+        "max_abs_public": 2.808202763660006e-07,
+        "requests": 204
+      },
+      "release": {
+        "passed": true,
+        "checks": 26,
+        "reason": null,
+        "guard_sha256": "ccdc83b1e36d3a7e194690bc2d423c6f2c0846f531eb7c7752a30260a0699247",
+        "max_abs_public": 2.808202763660006e-07,
+        "requests": 204
+      }
+    },
+    {
+      "task": "ako-v2-history",
+      "run_id": "20261218T140047567505-ac2118ac",
+      "validation": "failed",
+      "detail": "preconditions",
+      "workload": "mapping_small",
+      "trial_eligible": false,
+      "cycles": null,
+      "spot_checks": [],
+      "suite_sha256": "954cb2d59049cffd5fc1b181378d7caab3176f1891b4128079bbf40bde7a2615",
+      "artifacts": {
+        "build/moe_ame.elf": "13b7f07aa993d48dd2350c31419cc6018e56a6bed3e3850f25274fd901ffa2c1",
+        "kernel.dis": "837cbab1eb1534572479a1b59935127093af567336df8116f36e13330e07592a",
+        "source/expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+        "source/get_fused_mapping.mlir": "8c1c59eb1e40fe7e737cdfdb53d9a526fa1d723ac4f65581d3600d8f761c45f7",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "230f3a669853584a694634163b2d5e028d7487cbae93b95bb6ce415b2fe5ca7c"
+      },
+      "failed_checks": [
+        {
+          "id": "original_e17",
+          "input_sha256": "eab57c5521e3c669b73d40a2ce01c7b25ef2758b0848adcd917f0d55dd13eb45",
+          "passed": true,
+          "max_abs_err": 0,
+          "max_rel_err": 0.0,
+          "first_error": null
+        },
+        {
+          "id": "original_e33",
+          "input_sha256": "4f2f5fb02cf008f89228f8709359a4d74902b81ff3c2224f6259387fd45555d9",
+          "passed": false,
+          "reason": "gem5.log: exit -6: src/cpu/simple/atomic.cc:508: panic: panic condition pkt.isError() occurred: Data write ([0x1863517c4:0x1863517c8]) failed: BadAddressError [1863517c4:1863517c7]"
+        }
+      ]
+    },
+    {
+      "task": "ako-v2-oob",
+      "run_id": "20261218T135958298206-ced34ee6",
+      "validation": "passed",
+      "detail": "released",
+      "workload": "mapping_small",
+      "trial_eligible": true,
+      "cycles": 29323,
+      "spot_checks": [],
+      "suite_sha256": "954cb2d59049cffd5fc1b181378d7caab3176f1891b4128079bbf40bde7a2615",
+      "artifacts": {
+        "build/moe_ame.elf": "e88e0fc7602d0fa1b50cf94d5176f26f7c241793b7c0887c042b85aa88454eb6",
+        "kernel.dis": "93290c3285e48b52ddaed065b89ac666a5246b3b96468479dbe2fbcbb9de20ed",
+        "source/expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+        "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "230f3a669853584a694634163b2d5e028d7487cbae93b95bb6ce415b2fe5ca7c"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 5,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "6f5a6dfdd49c0c083931c12da5a5beb34bd527e7fdbd5c071c8a59e24dd2eca6",
+        "max_abs_public": 0,
+        "requests": 1588
+      },
+      "release": {
+        "passed": true,
+        "checks": 31,
+        "reason": null,
+        "guard_sha256": "6f5a6dfdd49c0c083931c12da5a5beb34bd527e7fdbd5c071c8a59e24dd2eca6",
+        "max_abs_public": 0,
+        "requests": 1588
+      }
+    },
+    {
+      "task": "ako-v2-oob",
+      "run_id": "20261218T140003491079-daf04f3a",
+      "validation": "failed",
+      "detail": "acceptance",
+      "workload": "mapping_small",
+      "trial_eligible": false,
+      "cycles": 28692,
+      "spot_checks": [],
+      "suite_sha256": "954cb2d59049cffd5fc1b181378d7caab3176f1891b4128079bbf40bde7a2615",
+      "artifacts": {
+        "build/moe_ame.elf": "001c3ecbd6adc7828171c5968a2d1fb359653d673a02ca2b9f09bd7a8f7ddc29",
+        "kernel.dis": "9a17cf8e9aafb70f3bdb1ac2971ead91c6899faec8d37f39e1d9f11b53c6014c",
+        "source/expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+        "source/get_fused_mapping.mlir": "c80c6d4fd1e16c79a928deed7847ffd67907b52f0b1ec5422936979696cb5a6a",
+        "target.json": "4893b32f82d4c664f09f9daf250669dd1784cb48579e72e4c0d6ef04a1907e17",
+        "workload_spec.json": "230f3a669853584a694634163b2d5e028d7487cbae93b95bb6ce415b2fe5ca7c"
+      },
+      "trial": {
+        "passed": true,
+        "checks": 5,
+        "reason": null,
+        "guard_sha256": null,
+        "max_abs_public": 0,
+        "requests": 0
+      },
+      "acceptance": {
+        "passed": false,
+        "checks": 28,
+        "reason": "guard_fast_0: illegal Read address=0x81000218 size=8",
+        "guard_sha256": "abe1b4b47b763e82cb804ad46787108d6c9bb62f2a5b02daaef344eabcb56a0d",
+        "max_abs_public": 0,
+        "requests": 0
+      }
+    }
+  ]
+}

@@ -21,9 +21,11 @@ from core.target_loader import (
     identifier,
     list_targets,
     load_target,
-    load_workload,
     read_doc,
 )
+from evaluation.benchmark import gate
+from evaluation.benchmark.suite import Suite, public, public_catalog
+from core.target_loader import workload_target
 from core.trace_logger import record
 from core.utilization import utilization
 
@@ -34,6 +36,7 @@ def _target(target_id="ame_current", doc_topic=None, task_id="global"):
     return dict(
         status="ok",
         targets=list_targets(),
+        contracts=public_catalog(),
         target_id=target_id,
         hardware_spec={
             k: v
@@ -76,7 +79,11 @@ def _eval(
         raise ValueError("hypothesis must be nonempty and at most 512 characters")
     if not isinstance(source_path, str) or not source_path.strip():
         raise ValueError("source_path required")
-    pack, spec = load_target(target_id), load_workload(workload_id)
+    suite = Suite(workload_id)
+    pack, spec = workload_target(target_id, workload_id), suite.spec
+    if workload_id == "rmsnorm" and backend != "gem5":
+        raise ValueError("RMSNorm requires gem5")
+    records = []
     sim = get_backend(backend, pack)
     caps = sim.capabilities()
     if "summary" not in caps.trace_levels:
@@ -85,15 +92,29 @@ def _eval(
             "reason": "backend not configured",
             "capabilities": asdict(caps),
         }
+    if any(
+        r["workload_id"] != workload_id
+        or r["target_id"] != target_id
+        or r["backend"] != backend
+        or r.get("suite_sha256") != suite.fingerprint
+        for r in run_store.runs(task_id)
+    ):
+        raise ValueError(
+            "task configuration or frozen suite differs, use a separate task"
+        )
     root = run_store.new_run(task_id)
+    run_store.save(root / "suite.json", suite.manifest())
     run_store.save(root / "target.json", pack)
     run_store.save(root / "workload_spec.json", spec)
     run_store.save(root / "capabilities.json", asdict(caps))
     config = hashlib.sha256(
-        json.dumps([pack, spec, backend], sort_keys=True).encode()
+        json.dumps([pack, spec, backend, suite.fingerprint], sort_keys=True).encode()
     ).hexdigest()
     summary = dict(
         run_id=root.name,
+        contract=public(suite.plan),
+        suite_sha256=suite.fingerprint,
+        spot_checks=[],
         target_id=target_id,
         workload_id=workload_id,
         config_sha256=config,
@@ -167,6 +188,10 @@ def _eval(
         check["pass"] = check.pop("passed")
         summary["correctness"] = check
         if check["pass"]:
+            if backend in ("gem5", "legacy"):
+                gate.run_cases(
+                    sim, build.elf_path, suite, suite.ids("regression"), records
+                )
             stage = "performance"
             sim_run = sim.run_perf(build.elf_path, spec)
             metrics = sim.parse_summary_metrics(sim_run, pack)
@@ -188,6 +213,12 @@ def _eval(
                     inst_counts=counts, traffic_breakdown=metrics.traffic_breakdown
                 )
             cycles = metrics.roi_cycles
+            if backend in ("gem5", "legacy"):
+                stage = "spot_check"
+                summary["spot_checks"] = gate.spot_ids(suite, prior, cycles)
+                gate.run_cases(
+                    sim, build.elf_path, suite, summary["spot_checks"], records
+                )
             summary.update(
                 status="ok",
                 performance=dict(
@@ -202,6 +233,12 @@ def _eval(
             )
     except Exception as exc:
         summary["reason"] = str(exc)[-700:]
+        if (
+            stage in ("functional", "spot_check")
+            and records
+            and not records[-1]["passed"]
+        ):
+            summary["correctness"] = {"pass": False, "first_error": records[-1]}
     if summary["status"] != "ok":
         summary["failed_stage"] = stage
     summary["attempt_kind"] = (
@@ -213,11 +250,17 @@ def _eval(
             else "verification_error",
             "build": "syntax_retry",
             "functional": "functional_fail",
+            "spot_check": "functional_fail",
             "performance": "simulation_fail",
         }.get(stage, "audit_fail")
     )
     summary["budget_status"] = run_store.budget(task_id, summary["attempt_kind"])
     run_store.save(root / "summary.json", summary)
+    if backend in ("gem5", "legacy"):
+        if summary["status"] == "ok":
+            gate.freeze_trial(root, summary, suite, records)
+        elif records:
+            run_store.save(root / "failed_checks.json", records)
     return summary
 
 
@@ -235,10 +278,14 @@ def _runs(task_id, limit=10):
     for r in islice(run_store.runs(task_id), limit):
         p = r["performance"] or {}
         folder = run_store.task_dir(task_id) / r["run_id"]
+        search, validation, reason = gate.status(folder, r)
         rows.append(
             dict(
                 run_id=r["run_id"],
                 status=r["status"],
+                validation=validation,
+                trial_eligible=search,
+                verification_reason=reason,
                 workload_id=r["workload_id"],
                 roi_cycles=p.get("roi_cycles"),
                 effective_compute_util=p.get("utilization", {}).get(
@@ -252,7 +299,13 @@ def _runs(task_id, limit=10):
 
 def _precheck(task_id, source_path, target_id="ame_current"):
     """Verify MLIR locally before eval. Use a repo-relative file path."""
-    data = verify_mlir(source_path, load_target(target_id))
+    rms = (
+        Path(source_path).name == "rmsnorm.mlir"
+        or (Path(source_path) / "rmsnorm.mlir").is_file()
+    )
+    data = verify_mlir(
+        source_path, workload_target(target_id, "rmsnorm" if rms else None)
+    )
     kind = "precheck_pass" if data["pass"] else "syntax_retry"
     return dict(
         data,
@@ -263,9 +316,10 @@ def _precheck(task_id, source_path, target_id="ame_current"):
 
 
 def _restore(task_id, run_id, dest_path):
-    """Restore best, baseline or a verified run ID into candidates/ or runs/<task>/work/."""
-    rows = list(run_store.eligible(task_id))
-    if run_id in ("baseline", "best"):
+    """Restore accepted_best for adoption. best and trial_best are search-only. Also accepts baseline or an eligible run ID."""
+    formal = run_id == "accepted_best"
+    rows = list(run_store.eligible(task_id, formal))
+    if run_id in ("baseline", "best", "trial_best", "accepted_best"):
         if not rows or len({r["config_sha256"] for r in rows}) != 1:
             raise ValueError("need one verified configuration")
         row = (
@@ -278,7 +332,7 @@ def _restore(task_id, run_id, dest_path):
         if not row:
             raise ValueError("unverified run")
     root = run_store.task_dir(task_id) / row["run_id"]
-    pack = load_target(row["target_id"])
+    pack = workload_target(row["target_id"], row["workload_id"])
     names = pack["toolchain"]["source_files"]
     dest = Path(dest_path)
     if dest.is_symlink():
@@ -306,7 +360,11 @@ def _restore(task_id, run_id, dest_path):
             stream.write((root / "source" / name).read_bytes())
         Path(stream.name).replace(dest / name)
     return dict(
-        status="ok", run_id=row["run_id"], restored=names, attempt_kind="restored"
+        status="ok",
+        validation="accepted_best" if formal else "trial",
+        run_id=row["run_id"],
+        restored=names,
+        attempt_kind="restored",
     )
 
 
@@ -398,6 +456,17 @@ def _invoke(tool, args, mode):
             for k, v in result.items()
             if k not in ("config_sha256", "profile_capabilities", "functional_path")
         }
+        contract = result["contract"]
+        result["contract"] = {
+            **contract,
+            "rules": {
+                k: v
+                for k, v in contract["rules"].items()
+                if k
+                in ("domain", "constraints", "alias", "read_only", "in_place_buffers")
+            },
+        }
+        result.pop("suite_sha256", None)
         p = result["performance"].copy()
         u = p["utilization"]
         p["utilization"] = {

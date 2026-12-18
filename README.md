@@ -2,16 +2,31 @@
 
 本分支在原 GPU 工作流旁新增可审计的算子模拟评测。入口见 [AGENTS.md](AGENTS.md) 和 [优化流程](skills/ako-sim-opt/SKILL.md)。
 
+- [通用测试接入与验收](docs/BENCHMARK_V2.md) · [三算子复验](evaluation/reports/benchmark_v2/README.md)
 - [运行与迁移指南](docs/MIGRATION_GUIDE.md) · [基线与完整计数器清单](docs/baseline_inventory.md)
 - [优化轨迹简报](evaluation/reports/optimization_brief.md) · [联测通过的 MLIR 源码](candidates/accepted/) · [联测数据](evaluation/reports/glm54_p0p1/joint.json)
 - [P0 单因子验证](evaluation/reports/p0_single_factor_check.md) · [GLM-5.4 自治实测](evaluation/reports/glm54_p0p1_autonomous.md)
 - [Windows Qoder CN + GLM-5.4 真实对照](evaluation/reports/glm54/pair.md) · [原始提案与逐轮结果](evaluation/reports/glm54/pair.json)
 - [三轮 CLI 试跑](evaluation/reports/mapping_small.md) · [最佳候选补丁](evaluation/reports/mapping_small.patch) · [同预算实验协议](evaluation/ab_protocol.md)
 
+## 接入新算子
+
+先按[运行与迁移指南](docs/MIGRATION_GUIDE.md)配置工具链和 gem5，再根据算子的调用接口选择接入方式。完整步骤、输入来源和发布命令见[算子接入与验收指南](docs/BENCHMARK_V2.md)。
+
+1. **建立用例目录。** 在 `evaluation/workloads/<workload_id>/` 下创建 `workload_spec.json` 和 `suite.yaml`。前者定义计时形状、数据类型和 ROI，后者声明算子来源、合法输入、比较规则、边界、历史回归和留出用例。
+2. **选择适配器。** 沿用已有 ABI 时，可复制 [Mapping](evaluation/workloads/mapping_small/) 或 [Expand](evaluation/workloads/expand_tail/) 的配置，更新工作负载 ID、维度和回归输入摘要。新增 ABI 时，参考 [RMSNorm 的驱动与 MLIR](evaluation/workloads/rmsnorm/) 和[宿主参考实现](evaluation/workloads/rms.py)，补齐编解码、构建和目标审计，并在[测试注册表](evaluation/benchmark/suite.py)登记适配器。
+3. **验证基线和候选。** 每个 workload 使用独立任务。先测原始实现，再在同一任务中评测候选。搜索期间可用 `trial_best`，正式采用前运行 `--accept-best`，只恢复 `accepted_best`。
+
+以下示例从仓库根目录运行，使用现有 `mapping_small` 验证接入流程。更换算子时相应更新任务名、源码路径和工作负载 ID。
+
 ```bash
-python3 -m interfaces.cli target-info --task demo
-python3 -m interfaces.cli precheck --task demo --src ../ame-optimized-kernels/kernels/moe
-python3 -m interfaces.cli eval --task demo --workload mapping_small --src ../ame-optimized-kernels/kernels/moe --hypothesis '建立原始算子基线'
+task=demo-mapping-01
+src=../ame-optimized-kernels/kernels/moe
+python3 -m interfaces.cli target-info --task "$task"
+python3 -m interfaces.cli precheck --task "$task" --src "$src"
+python3 -m interfaces.cli eval --task "$task" --workload mapping_small --src "$src" --hypothesis baseline
+python3 -m evaluation.trace_analyzer --task "$task" --accept-best
+python3 -m interfaces.cli runs --task "$task"
 ```
 
 ## 原版 GPU 工作流

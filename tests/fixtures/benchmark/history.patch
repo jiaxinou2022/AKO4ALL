@@ -1,0 +1,90 @@
+--- a/get_fused_mapping.mlir
++++ b/get_fused_mapping.mlir
+@@ -13,4 +13,5 @@
+     %c0 = arith.constant 0 : i64
+     %c1 = arith.constant 1 : i64
++    %neg1 = arith.constant -1 : i64
+     %c3 = arith.constant 3 : i64
+     %c4 = arith.constant 4 : i64
+@@ -116,29 +117,31 @@
+           %prefixes = ame.mprefixadd.row %loaded, %loaded : (!m, !m) -> !m
+           ame.mss.rm %prefixes, %prefix_buffer : (!m, !llvm.ptr) -> ()
+-          %rows = scf.for %row = %c0 to %c4 step %c1
++          %remain = arith.subi %experts, %base : i64
++          %remain_up = arith.addi %remain, %c3 : i64
++          %row_end = arith.divui %remain_up, %c4 : i64
++          %rows = scf.for %row = %c0 to %row_end step %c1
+               iter_args(%row_carry = %carry) -> (i64) : i64 {
+             %row_base = arith.muli %row, %c4 : i64
+-            scf.for %col = %c0 to %c4 step %c1 : i64 {
++            %rem_row = arith.subi %remain, %row_base : i64
++            %col_end = arith.minui %rem_row, %c4 : i64
++            scf.for %col = %c0 to %col_end step %c1 : i64 {
+               %j = arith.addi %row_base, %col : i64
+               %e = arith.addi %base, %j : i64
+-              %valid = arith.cmpi ult, %e, %experts : i64
+-              scf.if %valid {
+-                %pp = llvm.getelementptr %prefix_buffer[%j] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %local32 = llvm.load %pp : !llvm.ptr -> i32
+-                %local = arith.extui %local32 : i32 to i64
+-                %end = arith.addi %row_carry, %local : i64
+-                %ap = llvm.getelementptr %counts[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %aligned32 = llvm.load %ap : !llvm.ptr -> i32
+-                %aligned = arith.extui %aligned32 : i32 to i64
+-                %start = arith.subi %end, %aligned : i64
+-                %start32 = arith.trunci %start : i64 to i32
+-                %end32 = arith.trunci %end : i64 to i32
+-                %sp = llvm.getelementptr %starts[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %ep = llvm.getelementptr %ends[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                llvm.store %start32, %sp : i32, !llvm.ptr
+-                llvm.store %end32, %ep : i32, !llvm.ptr
+-                llvm.store %start32, %cursor : i32, !llvm.ptr
+-              }
++              %pp = llvm.getelementptr %prefix_buffer[%j] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              %local32 = llvm.load %pp : !llvm.ptr -> i32
++              %local = arith.extui %local32 : i32 to i64
++              %end = arith.addi %row_carry, %local : i64
++              %ap = llvm.getelementptr %counts[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              %aligned32 = llvm.load %ap : !llvm.ptr -> i32
++              %aligned = arith.extui %aligned32 : i32 to i64
++              %start = arith.subi %end, %aligned : i64
++              %start32 = arith.trunci %start : i64 to i32
++              %end32 = arith.trunci %end : i64 to i32
++              %sp = llvm.getelementptr %starts[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              %ep = llvm.getelementptr %ends[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              %cursor = llvm.getelementptr %cursors[%e] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              llvm.store %start32, %sp : i32, !llvm.ptr
++              llvm.store %end32, %ep : i32, !llvm.ptr
++              llvm.store %start32, %cursor : i32, !llvm.ptr
+             }
+             %last = arith.addi %row_base, %c3 : i64
+@@ -169,8 +172,9 @@
+           scf.if %has_work {
+             %work = arith.subi %end, %begin : i64
+-            scf.for %j = %c0 to %work step %c1 : i64 {
+-              %last = arith.subi %end, %c1 : i64
+-              %i = arith.subi %last, %j : i64
+-              %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++            %last = arith.subi %end, %c1 : i64
++            %rp0 = llvm.getelementptr %routes[%last] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++            %ip0 = llvm.getelementptr %inverse[%last] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++            scf.for %j = %c0 to %work step %c1
++                iter_args(%i = %last, %rp = %rp0, %ip = %ip0) -> (i64, !llvm.ptr, !llvm.ptr) : i64 {
+               %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64
+               %valid = arith.cmpi sge, %e, %c0 : i64
+@@ -186,5 +190,4 @@
+                 %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                 %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                 llvm.store %e32, %ep : i32, !llvm.ptr
+                 llvm.store %t32, %tp : i32, !llvm.ptr
+@@ -194,4 +197,8 @@
+                 llvm.store %next, %cursor : i32, !llvm.ptr
+               }
++              %i_next = arith.subi %i, %c1 : i64
++              %rp_next = llvm.getelementptr %rp[%neg1] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++              %ip_next = llvm.getelementptr %ip[%neg1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              scf.yield %i_next, %rp_next, %ip_next : i64, !llvm.ptr, !llvm.ptr
+             }
+           }

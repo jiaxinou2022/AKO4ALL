@@ -1,0 +1,9 @@
+--- a/get_fused_mapping.mlir
++++ b/get_fused_mapping.mlir
+@@ -30,4 +30,6 @@
+     %dtype = arith.constant 1073741856 : i64
+     %length = arith.muli %n, %k : i64
++    %past = llvm.getelementptr %routes[%length] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++    %unused = llvm.load volatile %past : !llvm.ptr -> i64
+     %e_round = arith.addi %experts, %c15 : i64
+     %e_blocks = arith.divui %e_round, %c16 : i64

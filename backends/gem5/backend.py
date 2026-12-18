@@ -1,4 +1,4 @@
-import importlib
+from evaluation.workloads import moe, rms
 import json
 import os
 import re
@@ -48,6 +48,13 @@ def execute(cmd, log, timeout, **kwargs):
         )
         detail = diagnostic[0][:510] if diagnostic else output[-510:]
         raise RuntimeError(f"{log.name}: exit {status}: {detail}")
+
+
+def generate(spec, seed):
+    return {
+        "evaluation.workloads.moe:generate": moe.generate,
+        "evaluation.workloads.rms:generate": rms.generate,
+    }[spec["golden_ref"]](spec, seed)
 
 
 def compare(actual, expected):
@@ -129,12 +136,91 @@ class Gem5Backend(SimulatorBackend):
             AME_KERNEL_SOURCE_DIR=str(src),
             AME_DRIVER_SOURCE=str(project / self.tc["roi_driver"]),
         )
-        execute(self.tc["build"], out_dir / "compile.log", 120, cwd=project, env=env)
+        command = self.tc["build"]
+        if self.tc["elf"] == "rmsnorm.elf":
+            env.update(
+                AME_DRIVER_SOURCE=str(self.driver(out_dir)), AME_ELF=self.tc["elf"]
+            )
+            command = ["bash", HERE / "special.sh", "rmsnorm"]
+        execute(command, out_dir / "compile.log", 120, cwd=project, env=env)
         elf = dest / self.tc["elf"]
         dis = out_dir / "kernel.dis"
         tool, *flags = self.tc["objdump"]
         execute([self.deps / tool, *flags, elf], dis, 20)
         return BuildResult(elf, dis)
+
+    def driver(self, root, guard=False):
+        project = self.deps / self.tc["project"]
+        code = (project / self.tc["roi_driver"]).read_text()
+        if self.tc["elf"] == "rmsnorm.elf":
+            code = (
+                code[: code.index("int main(")]
+                + (HERE.parents[1] / "evaluation/workloads/rmsnorm/main.c").read_text()
+            )
+        if guard:
+            code = (
+                code[: code.index("static void *allocate")]
+                + (HERE / "guard.inc").read_text()
+                + code[code.index("static void *read_buffer") :]
+            )
+            code = code.replace(
+                "  return result;\n}\n\nstatic void *output_buffer",
+                "  snapshot_input(result, size);\n  return result;\n}\n\nstatic void *output_buffer",
+            )
+            code = code.replace("0xa5, size", "0x5a, size").replace(
+                "  close_file(input);",
+                "  if (!guards_ok()) return 42;\n  close_file(input);",
+            )
+            code = (
+                code.replace(
+                    "    struct measurement begin = begin_measurement();",
+                    "    stamp=1; struct measurement begin = begin_measurement();",
+                )
+                .replace(
+                    "  struct measurement begin = begin_measurement();",
+                    "  stamp=1; struct measurement begin = begin_measurement();",
+                )
+                .replace(
+                    "      begin = begin_measurement();",
+                    "      stamp=1; begin = begin_measurement();",
+                )
+                .replace(
+                    "= end_measurement(begin);", "= end_measurement(begin); stamp=2;"
+                )
+            )
+            if (
+                "snapshot_input(result, size)" not in code
+                or "if (!guards_ok())" not in code
+            ):
+                raise ValueError("guard insertion failed")
+        path = root / "driver.c"
+        path.write_text(code)
+        return path
+
+    def guarded_elf(self, root):
+        dest = root / "guard"
+        dest.mkdir(exist_ok=True)
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if not k.startswith(("AME_", "BUDDY_", "LLVM_"))
+        }
+        env.update(
+            AME_DEPS_ROOT=str(self.deps),
+            AME_BUILD_DIR=str(dest),
+            AME_DRIVER_SOURCE=str(self.driver(dest, True)),
+            AME_ELF=self.tc["elf"],
+        )
+        base = root / "build"
+        objects = [base / Path(f).with_suffix(".o") for f in self.tc["source_files"]]
+        execute(
+            ["bash", HERE / "special.sh", "guard", base, *objects],
+            dest / "compile.log",
+            60,
+            cwd=self.deps / self.tc["project"],
+            env=env,
+        )
+        return dest / self.tc["elf"]
 
     def _config(self, root, where, atomic):
         source = (self.deps / self.config["config"]).read_text()
@@ -162,8 +248,7 @@ class Gem5Backend(SimulatorBackend):
 
     def _simulate(self, elf, spec, where, timeout, atomic=False, debug=(), seed=42):
         where.mkdir(parents=True, exist_ok=True)
-        module, fn = spec["golden_ref"].split(":")
-        payload, expected = getattr(importlib.import_module(module), fn)(spec, seed)
+        payload, expected = generate(spec, seed)
         (where / "input.bin").write_bytes(payload)
         cfg = self._config(elf.parent.parent, where, atomic)
         # A fixed guest argv length keeps semihosting from shifting DRAM state.
@@ -186,6 +271,8 @@ class Gem5Backend(SimulatorBackend):
                 f"{d / 'build' / elf.name} {req} {output}",
             ]
             execute(cmd, where / "gem5.log", timeout)
+            if spec["golden_ref"] == "evaluation.workloads.rms:generate":
+                return rms.compare(output.read_bytes(), expected, spec["tolerance"])
             return compare(output.read_bytes(), expected)
 
     def verify_functional(self, elf_path, workload_spec):

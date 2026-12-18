@@ -57,3 +57,7 @@ Status values: improved / no-change / regression / failed.
 - [单因子](evaluation/reports/p0_single_factor_check.md)两种跳空行写法分别多用 344 和 5,966 周期，原始版本保留。
 - [Qoder 自治轨迹](evaluation/reports/glm54_p0p1_autonomous.md)两项各完成 8 次有效计时。mapping 行列收缩组合版 27,639 周期，在 33 专家时非法写入。假设增加每块 16 元素上限可安全保留收益，修正版实测 29,896 周期，故选择第 4 个指针递推候选。
 - 预计指针递推和对齐尾部搬运共同构建可保留两项收益。联测分别为 29,125 和 24,366 周期，留出及额外边界逐字节通过。使用报告中两份补丁，原始算子工程保持不变。
+
+## 2026-12-18 · 通用验收 v2
+
+复核已有 MoE 联合构建，增加本地 RMSNorm 前向 ABI。历史 33 专家非法写在快筛被拒，故障注入的额外读取虽通过输出比较，仍被保护构建拒绝。MemRead 总量减少 15，额外访问由地址日志确认。见[记录](evaluation/reports/benchmark_v2/README.md)。

@@ -14,7 +14,11 @@ def test_original_line_edits():
             render("a\nb\nc\n", edits)
 
 
-def test_parent_and_query_attribution(tmp_path):
+def test_parent_and_query_attribution(tmp_path, monkeypatch):
+    # Synthetic rows exercise attribution only, not signed simulator evidence.
+    monkeypatch.setattr(
+        "evaluation.trace_analyzer.status", lambda *_: (True, "unverified", "mock")
+    )
     rows = []
     for name, cycles, parent in [
         ("baseline", 100, None),
