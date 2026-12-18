@@ -24,12 +24,22 @@ def record(task, mode, tool, args, result, duration):
     row = dict(
         timestamp=datetime.now(timezone.utc).isoformat(),
         client=os.getenv("AKO_CLIENT", "local"),
+        mcp_peer=os.getenv("AKO_MCP_PEER") if mode == "mcp" else None,
         model=os.getenv("AKO_MODEL", "unspecified"),
         interface_mode=mode,
+        invocation_source=(
+            "agent_autonomous"
+            if mode in ("mcp", "cli")
+            and os.getenv("AKO_INVOCATION_SOURCE") == "agent_autonomous"
+            and os.getenv("AKO_CLIENT") != "offline-replay"
+            else "script_replay"
+        ),
+        attempt_kind=result.get("attempt_kind"),
+        budget_status=result.get("budget_status"),
         origin=os.getenv("AKO_ORIGIN", "unspecified"),
         group=os.getenv("AKO_GROUP"),
         round=os.getenv("AKO_ROUND"),
-        parent_run_id=os.getenv("AKO_PARENT_RUN"),
+        parent_run_id=result.get("parent_run_id") or os.getenv("AKO_PARENT_RUN"),
         tool=tool,
         arguments=args,
         hypothesis=args.get("hypothesis"),
@@ -72,7 +82,10 @@ def record(task, mode, tool, args, result, duration):
             for k in ("effective_compute_util", "mem_bw_util", "roofline_efficiency"):
                 a, b = p["utilization"][k], q["utilization"][k]
                 row["metrics_delta"][k] = a - b if None not in (a, b) else None
-    if tool == "query_profile":
+    if (
+        tool in ("precheck_kernel", "restore_run", "query_profile")
+        or result.get("status") == "error"
+    ):
         row["response"] = result
     with (root / "trajectory.jsonl").open("a+") as stream:
         fcntl.flock(stream, fcntl.LOCK_EX)

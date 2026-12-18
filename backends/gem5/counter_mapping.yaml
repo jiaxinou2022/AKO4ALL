@@ -1,5 +1,8 @@
 roi_cycles: system.cpu.numCycles
 instructions: system.cpu.commitStats0.numInsts
+committed_insts: system.cpu.commitStats0.numInsts
+op_classes: [IntAlu, IntMult, IntDiv, MemRead, MemWrite]
+matrix_classes: [Matrix, MatrixMov, MatrixOP]
 isa_mix: "system.cpu.commitStats0.committedInstType::"
 memory:
   read_bytes: system.mem_ctrl.dram.bytesRead::total

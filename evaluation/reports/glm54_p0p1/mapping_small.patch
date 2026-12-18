@@ -1,0 +1,45 @@
+--- a/get_fused_mapping.mlir
++++ b/get_fused_mapping.mlir
+@@ -12,6 +12,7 @@
+       %alignment: i64) -> i32 {
+     %c0 = arith.constant 0 : i64
+     %c1 = arith.constant 1 : i64
++    %neg1 = arith.constant -1 : i64
+     %c3 = arith.constant 3 : i64
+     %c4 = arith.constant 4 : i64
+     %c15 = arith.constant 15 : i64
+@@ -168,10 +169,11 @@
+           %has_work = arith.cmpi ult, %begin, %end : i64
+           scf.if %has_work {
+             %work = arith.subi %end, %begin : i64
+-            scf.for %j = %c0 to %work step %c1 : i64 {
+-              %last = arith.subi %end, %c1 : i64
+-              %i = arith.subi %last, %j : i64
+-              %rp = llvm.getelementptr %routes[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++            %last = arith.subi %end, %c1 : i64
++            %rp0 = llvm.getelementptr %routes[%last] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++            %ip0 = llvm.getelementptr %inverse[%last] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++            scf.for %j = %c0 to %work step %c1
++                iter_args(%i = %last, %rp = %rp0, %ip = %ip0) -> (i64, !llvm.ptr, !llvm.ptr) : i64 {
+               %e = llvm.load %rp <{alignment = 8 : i64}> : !llvm.ptr -> i64
+               %valid = arith.cmpi sge, %e, %c0 : i64
+               scf.if %valid {
+@@ -185,7 +187,6 @@
+                 %ep = llvm.getelementptr %pe[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                 %tp = llvm.getelementptr %pt[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                 %pp = llvm.getelementptr %pr[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-                %ip = llvm.getelementptr %inverse[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                 llvm.store %e32, %ep : i32, !llvm.ptr
+                 llvm.store %t32, %tp : i32, !llvm.ptr
+                 llvm.store %i32, %pp : i32, !llvm.ptr
+@@ -193,6 +194,10 @@
+                 %next = arith.addi %p32, %one : i32
+                 llvm.store %next, %cursor : i32, !llvm.ptr
+               }
++              %i_next = arith.subi %i, %c1 : i64
++              %rp_next = llvm.getelementptr %rp[%neg1] : (!llvm.ptr, i64) -> !llvm.ptr, i64
++              %ip_next = llvm.getelementptr %ip[%neg1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++              scf.yield %i_next, %rp_next, %ip_next : i64, !llvm.ptr, !llvm.ptr
+             }
+           }
+         }

@@ -12,3 +12,11 @@ _bench_output.txt
 /.agents/
 /.pytest_cache/
 /.venv/
+!/scripts/check_qoder_mcp.py
+!/scripts/sync_gem5_constraints.py
+
+/candidates/*
+!/candidates/accepted/
+/candidates/accepted/*
+!/candidates/accepted/get_fused_mapping.mlir
+!/candidates/accepted/expand_to_fused.mlir

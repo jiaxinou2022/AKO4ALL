@@ -41,6 +41,14 @@ class CanonicalMetrics:
     isa_mix: dict = field(default_factory=dict)
     memory: dict = field(default_factory=dict)
     stalls: dict | None = None
+    ifetch_bytes: int | None = None
+    data_read_bytes: int | None = None
+    data_write_bytes: int | None = None
+    total_dram_bytes: int | None = None
+    ifetch_share: float | None = None
+    committed_insts: int | None = None
+    inst_counts: dict = field(default_factory=dict)
+    traffic_breakdown: dict = field(default_factory=dict)
 
 
 class SimulatorBackend(ABC):

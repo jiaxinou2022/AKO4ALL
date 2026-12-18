@@ -98,6 +98,38 @@
     },
     "response": {
       "type": "object"
+    },
+    "invocation_source": {
+      "enum": [
+        "agent_autonomous",
+        "script_replay"
+      ]
+    },
+    "attempt_kind": {
+      "enum": [
+        null,
+        "precheck_pass",
+        "syntax_retry",
+        "effective_perf_eval",
+        "functional_fail",
+        "audit_fail",
+        "simulation_fail",
+        "verification_error",
+        "rejected",
+        "restored"
+      ]
+    },
+    "budget_status": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "mcp_peer": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   }
 }

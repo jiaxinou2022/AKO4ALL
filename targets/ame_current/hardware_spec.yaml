@@ -15,3 +15,77 @@ TODO_CONFIRM:
   - Scalar ceiling uses executeIssueLimit=2. Peaks are model assumptions, not measured throughput.
   - No SPM or vector peak confirmed. The guest arena is ordinary RAM.
   - Transfer ceiling assumes one full 64-byte store per memory issue slot, including for sub-tile workloads.
+microarch_constraints:
+  verified_from_config:
+    has_l1_cache: false
+    has_l2_cache: false
+    execute_issue_limit: 2
+    fetch1_fetch_limit: 1
+    fetch1_line_width_config: 0
+    cache_line_bytes: 64
+    membus_width_bytes: 16
+    dram_interfaces: 1
+    dram: {burst_length: 8, device_bus_width: 8, devices_per_rank: 8, ranks_per_channel: 2}
+    dram_ticks: {tCK: 1250, tCL: 13750, tRCD: 13750, tRP: 13750, tBURST: 5000}
+    int_alu_op_lat: 3
+    int_alu_issue_lat: 1
+    int_mul_op_lat: 3
+    int_mul_issue_lat: 1
+    int_div_op_lat: 9
+    int_div_issue_lat: 9
+    matrix_op_lat: 16
+    matrix_issue_lat: 16
+    mem_read_op_lat: 1
+    mem_read_issue_lat: 1
+    mem_write_op_lat: 1
+    mem_write_issue_lat: 1
+    functional_units:
+      funcUnits0:
+        op_lat: 3
+        issue_lat: 1
+        classes: [IntAlu]
+      funcUnits1:
+        op_lat: 3
+        issue_lat: 1
+        classes: [IntAlu]
+      funcUnits2:
+        op_lat: 3
+        issue_lat: 1
+        classes: [IntMult]
+      funcUnits3:
+        op_lat: 9
+        issue_lat: 9
+        classes: [IntDiv]
+      funcUnits4:
+        op_lat: 6
+        issue_lat: 1
+        classes: [FloatAdd, FloatCmp, FloatCvt, FloatMisc, FloatMult, FloatMultAcc, FloatDiv, FloatSqrt,
+          Bf16Cvt]
+      funcUnits5:
+        op_lat: 6
+        issue_lat: 1
+        classes: [SimdPredAlu, SimdAdd, SimdAddAcc, SimdAlu, SimdCmp, SimdCvt, SimdMisc, SimdMult, SimdMultAcc,
+          SimdMatMultAcc, SimdShift, SimdShiftAcc, SimdDiv, SimdSqrt, SimdFloatAdd, SimdFloatAlu, SimdFloatCmp,
+          SimdFloatCvt, SimdFloatDiv, SimdFloatMisc, SimdFloatMult, SimdFloatMultAcc, SimdFloatMatMultAcc,
+          SimdFloatSqrt, SimdReduceAdd, SimdReduceAlu, SimdReduceCmp, SimdFloatReduceAdd, SimdFloatReduceCmp,
+          SimdAes, SimdAesMix, SimdSha1Hash, SimdSha1Hash2, SimdSha256Hash, SimdSha256Hash2, SimdShaSigma2,
+          SimdShaSigma3, SimdSha512Hash, SimdSha3, SimdSm3, SimdSm4e, SimdCrc, SimdExt, SimdFloatExt,
+          SimdConfig, SimdDotProd, SimdBf16Add, SimdBf16Cmp, SimdBf16Cvt, SimdBf16DotProd, SimdBf16MatMultAcc,
+          SimdBf16Mult, SimdBf16MultAcc]
+      funcUnits6:
+        op_lat: 16
+        issue_lat: 16
+        classes: [Matrix, MatrixMov, MatrixOP]
+      funcUnits7:
+        op_lat: 1
+        issue_lat: 1
+        classes: [MemRead, MemWrite, FloatMemRead, FloatMemWrite, SimdUnitStrideLoad, SimdUnitStrideStore,
+          SimdUnitStrideMaskLoad, SimdUnitStrideMaskStore, SimdStridedLoad, SimdStridedStore, SimdIndexedLoad,
+          SimdIndexedStore, SimdUnitStrideFaultOnlyFirstLoad, SimdUnitStrideSegmentedLoad, SimdUnitStrideSegmentedStore,
+          SimdUnitStrideSegmentedFaultOnlyFirstLoad, SimdStrideSegmentedLoad, SimdStrideSegmentedStore,
+          SimdWholeRegisterLoad, SimdWholeRegisterStore]
+      funcUnits8:
+        op_lat: 1
+        issue_lat: 1
+        classes: [InstPrefetch, System]
+  assumed: {bandwidth_util_threshold: 0.3, ifetch_share_threshold: 0.5}

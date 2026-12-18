@@ -79,6 +79,35 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "microarch_constraints": {
+      "type": "object",
+      "required": [
+        "verified_from_config",
+        "assumed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verified_from_config": {
+          "type": "object",
+          "properties": {
+            "has_l1_cache": {
+              "type": "boolean"
+            },
+            "has_l2_cache": {
+              "type": "boolean"
+            }
+          }
+        },
+        "assumed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
     }
   },
   "additionalProperties": false,

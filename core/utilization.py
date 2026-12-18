@@ -45,4 +45,23 @@ def utilization(metrics, hardware, workload):
     result["missing_metrics"] = [k for k, v in result.items() if v is None] + [
         "unit_active_ratio." + k for k, v in active.items() if v is None
     ]
+    result["roofline_basis"] = "theoretical_data_only"
+    constraints = hardware.get("microarch_constraints", {})
+    knobs = constraints.get("assumed", {})
+    no_cache = constraints.get("verified_from_config", {}).get("has_l1_cache") is False
+    share = metrics.ifetch_share
+    used = result["mem_bw_util"]
+    if (
+        (
+            no_cache
+            or (share is not None and share >= knobs.get("ifetch_share_threshold", 0.5))
+        )
+        and used is not None
+        and used < knobs.get("bandwidth_util_threshold", 0.30)
+    ):
+        result["bound_type"] = "ifetch_and_latency_bound"
+        label = f"{share:.1%}" if share is not None else "unknown"
+        result["bottleneck_hint"] = (
+            f"IFetch {label} of DRAM, BW {used:.1%}. Check dynamic instructions, code size and stack reloads."
+        )
     return result

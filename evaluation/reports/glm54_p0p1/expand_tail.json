@@ -1,0 +1,397 @@
+{
+  "workload": "expand_tail",
+  "baseline": 67265,
+  "best": 24366,
+  "best_run": "20261218T103308435084-abdd55ca",
+  "best_source_sha256": {
+    "expand_to_fused.mlir": "1adb66fb1c9bbaab204ba0f85422acfb6fa0a18091beec59ac92fc9c724bc34e",
+    "get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+  },
+  "speedup": 2.760609045391119,
+  "evaluations": 10,
+  "compile_rate": 0.9,
+  "audit_rate": 1.0,
+  "functional_rate": 0.8888888888888888,
+  "acceptance_rate": 1.0,
+  "acceptance_checks": 1,
+  "profile_rate": 1.0,
+  "model_profile_rate": 0.7,
+  "model_actions": {
+    "get_hotspot_pcs": 7,
+    "diff_runs": 7
+  },
+  "model_rounds": 10,
+  "backend": "gem5",
+  "actions": {
+    "get_hotspot_pcs": 7,
+    "diff_runs": 7
+  },
+  "invalid_request_rate": 0.07142857142857142,
+  "saved_timing_runs": 1,
+  "hypothesis_hit_rate": 0.5714285714285714,
+  "tagged_trials": 7,
+  "clients": [
+    "qoder"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "mcp"
+  ],
+  "history": [
+    {
+      "run_id": "20261218T101510503153-644fdb66",
+      "parent_run_id": null,
+      "origin": "model",
+      "hypothesis": "baseline",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 67265,
+      "target_decreased": null,
+      "instructions": 3312,
+      "utilization": {
+        "effective_compute_util": 0.00013170854084590798,
+        "mem_bw_util": 0.09463154129190515,
+        "roofline_efficiency": 0.0009477439976213484,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 98.5% of DRAM, BW 9.5%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    {
+      "run_id": "20261218T102133155729-1204b8df",
+      "parent_run_id": "20261218T101510503153-644fdb66",
+      "origin": "model",
+      "hypothesis": "[committed_insts] 尾声按 16 位成对处理：补零尾声 189->~95、复制尾声 234->~117 次迭代（窗口内），预计指令约 -1000、取指约 -13 KB，ROI 周期预计减少 15-25k（每次迭代约 100 周期）。风险：i16 访存代码生成/对齐。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 68550,
+      "target_decreased": false,
+      "instructions": 3343,
+      "utilization": {
+        "effective_compute_util": 0.00012923960612691465,
+        "mem_bw_util": 0.09477229212253829,
+        "roofline_efficiency": 0.0009299781181619256,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 98.4% of DRAM, BW 9.5%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 3312,
+      "after": 3343
+    },
+    {
+      "run_id": "20261218T102326749332-d4052cda",
+      "parent_run_id": "20261218T101510503153-644fdb66",
+      "origin": "model",
+      "hypothesis": "[committed_insts] 去掉奇偶保护，尾声循环每次处理 2 字节（alignment=1）：补零 189->~95、复制 223->~112 次迭代（窗口内），预计指令约 -1000、取指约 -12 KB，周期预计减少 15-20k。风险：奇数地址的 16 位非对齐访问是否被目标支持。",
+      "status": "failed",
+      "failed_stage": "functional",
+      "cycles": null,
+      "target_decreased": null
+    },
+    {
+      "run_id": "20261218T102516839750-82ceaf74",
+      "parent_run_id": "20261218T101510503153-644fdb66",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 两个字节尾声循环 2 路展开，迭代次数减半（窗口内补零 189->~95、复制 234->~117），访问次数不变；预计周期减少 10-20k（若代价来自每次访存则收益接近 0），取指约 -8 KB，指令约 -400。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 46735,
+      "target_decreased": true,
+      "instructions": 2538,
+      "utilization": {
+        "effective_compute_util": 0.00018956617096394564,
+        "mem_bw_util": 0.09501377447309296,
+        "roofline_efficiency": 0.0013640740344495561,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 97.6% of DRAM, BW 9.5%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 67265,
+      "after": 46735
+    },
+    {
+      "run_id": "20261218T102631586076-3392dc01",
+      "parent_run_id": "20261218T102516839750-82ceaf74",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 尾声循环 4 路展开（剩余 2 字节对和奇数字节单独处理），迭代次数再减半：复制 117->~59、补零 95->~48，预计周期再减 8-10k；循环体增大约 1 行取指，单次迭代成本可能略增。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 34191,
+      "target_decreased": true,
+      "instructions": 2098,
+      "utilization": {
+        "effective_compute_util": 0.00025911424058962885,
+        "mem_bw_util": 0.07877849799654879,
+        "roofline_efficiency": 0.0018645257523909802,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 95.2% of DRAM, BW 7.9%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 46735,
+      "after": 34191
+    },
+    {
+      "run_id": "20261218T102931576438-2322c628",
+      "parent_run_id": "20261218T102631586076-3392dc01",
+      "origin": "model",
+      "hypothesis": "[MemRead] 复制尾声改为对齐 8 字节加载：头部按源地址对齐（<=7 次字节访问），中间每次迭代 1 次 alignment=8 的 i64 加载替代 4 次 lbu，尾部不足 8 字节按字节复制；读取范围严格在行内。预计加载次数约降至 1/4，复制尾声周期约从 20k 降到 8-10k。",
+      "status": "failed",
+      "failed_stage": "audit_source",
+      "cycles": null,
+      "target_decreased": null
+    },
+    {
+      "run_id": "20261218T103016808047-cd82ee65",
+      "parent_run_id": "20261218T102631586076-3392dc01",
+      "origin": "model",
+      "hypothesis": "[MemRead] 复制尾声改为对齐 8 字节加载：头部按源地址对齐（<=7 次字节访问），中间每次迭代 1 次 alignment=8 的 i64 加载替代 4 次 lbu，尾部不足 8 字节按字节复制；读取范围严格在行内。预计加载次数约降至 1/4，复制尾声周期约从 20k 降到 8-10k。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 27847,
+      "target_decreased": true,
+      "instructions": 1980,
+      "utilization": {
+        "effective_compute_util": 0.0003181446834488455,
+        "mem_bw_util": 0.09710707167737996,
+        "roofline_efficiency": 0.002289295076668941,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 95.8% of DRAM, BW 9.7%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 60,
+      "after": 52
+    },
+    {
+      "run_id": "20261218T103138648203-5379fdfa",
+      "parent_run_id": "20261218T103016808047-cd82ee65",
+      "origin": "model",
+      "hypothesis": "[MemWrite] 补零尾声改为按目标地址对齐的 8 字节零存储：头部 <=7 字节逐字节，中间每次迭代 1 次 alignment=8 的 i64 存储，尾部不足 8 字节逐字节；写入范围严格在行内。预计补零循环迭代 45->~8，周期减少 2.5-3k。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 26661,
+      "target_decreased": true,
+      "instructions": 1756,
+      "utilization": {
+        "effective_compute_util": 0.0003322971756498256,
+        "mem_bw_util": 0.096761772814223,
+        "roofline_efficiency": 0.002391133115787105,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 95.6% of DRAM, BW 9.7%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 63,
+      "after": 59
+    },
+    {
+      "run_id": "20261218T103308435084-abdd55ca",
+      "parent_run_id": "20261218T103138648203-5379fdfa",
+      "origin": "model",
+      "hypothesis": "[MemRead] 复制尾声剩余字节（<8 字节，源地址已 8 字节对齐）改为对齐的 i32/i16 加载加逐字节存储，串行加载次数最多从 7 次降到 3 次；预计窗口内剩余字节循环 36 次迭代降到约 20 次，周期减少 1-1.5k。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 24366,
+      "target_decreased": false,
+      "instructions": 1802,
+      "utilization": {
+        "effective_compute_util": 0.0003635957892144792,
+        "mem_bw_util": 0.09628234527620455,
+        "roofline_efficiency": 0.0026163506525486335,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 94.6% of DRAM, BW 9.6%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 52,
+      "after": 57
+    },
+    {
+      "run_id": "20261218T103421392797-4d316161",
+      "parent_run_id": "20261218T103308435084-abdd55ca",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 复制字循环 2 路展开（每次迭代 16 字节，奇数个字用单字循环收尾），迭代 42->~21，每次迭代节省一次回分支取指（约 58 周期），预计周期减少 1-1.5k；循环体增大约 2 行，取指略增。",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 24370,
+      "target_decreased": false,
+      "instructions": 1829,
+      "utilization": {
+        "effective_compute_util": 0.00036353610997127614,
+        "mem_bw_util": 0.09113728457119409,
+        "roofline_efficiency": 0.002615921214608125,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 93.0% of DRAM, BW 9.1%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 24366,
+      "after": 24370
+    }
+  ],
+  "delta_effective_compute_util": 0.0002318872483685712,
+  "delta_roofline_efficiency": 0.0016686066549272851,
+  "effective_eval_count": 8,
+  "precheck_calls": 18,
+  "precheck_caught_errors": 8,
+  "syntax_retry_count": 8,
+  "compile_fail_rate": 0.0,
+  "compile_fail_count": 0,
+  "source_audit_rejections": 1,
+  "functional_fail_count": 1,
+  "time_spent_on_syntax_vs_perf": {
+    "syntax_s": 1.443,
+    "evaluation_s": 48.277
+  },
+  "autonomy_check": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 47,
+    "logged_calls": 47,
+    "agent_prechecks": 18,
+    "agent_profiles": 14,
+    "agent_restores": 2,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 0.5714285714285714,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  },
+  "final_source_matches": true,
+  "acceptance": {
+    "passed": true,
+    "max_abs_err": 0,
+    "max_rel_err": 0.0,
+    "first_error": null,
+    "seed": 97,
+    "elf_sha256": "df7fd1d83b21fc2d5861c05963aff95961acee9ec093e93f85d629c436a0f12e"
+  },
+  "trajectory_sha256": "efe723b224ba66676bd487122dd310ab4d67ae493f60cab4762b7d431ed38c0c"
+}

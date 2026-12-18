@@ -12,8 +12,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from backends.registry import get_backend
-from core.auditor import audit_disassembly, digest
-from core.run_store import read, save, task_dir
+from core.auditor import audit_disassembly, audit_source, digest
+from core.run_store import boundary_failure, read, save, task_dir
 from core.target_loader import load_target, load_workload
 
 
@@ -21,7 +21,7 @@ def rate(n, d):
     return n / d if d else None
 
 
-def validate(folder, summary):
+def validate(folder, summary, check_boundaries=False):
     pack = load_target(summary["target_id"])
     spec = load_workload(summary["workload_id"])
     if (
@@ -41,8 +41,179 @@ def validate(folder, summary):
         dict(asdict(result), seed=97, elf_sha256=digest(elf)),
     )
 
+    if check_boundaries and result.passed:
+        dimensions = {"mapping_small": [17, 33], "expand_tail": [7, 67]}
+        widths = dimensions[spec["workload_id"]]
+        checks = []
+        for width in widths:
+            shapes = spec["shapes"].copy()
+            shapes[2] = width
+            detail = dict(shapes=shapes, seed=113)
+            try:
+                check = sim.check_boundary(elf, dict(spec, shapes=shapes), seed=113)
+                detail.update(asdict(check))
+            except RuntimeError as exc:
+                detail.update(passed=False, reason=str(exc))
+            checks.append(detail)
+        save(
+            folder / "boundary.json",
+            dict(
+                elf_sha256=digest(elf),
+                checks=checks,
+                passed=all(c["passed"] for c in checks),
+            ),
+        )
 
-def analyze(root, accept=False, final_source=None):
+
+def autonomous(row):
+    return (
+        row.get("invocation_source") == "agent_autonomous"
+        and row.get("interface_mode") in ("cli", "mcp")
+        and row.get("client") != "offline-replay"
+    )
+
+
+def failure_stage(root, row):
+    """Older servers grouped source policy failures into the build stage."""
+    summary = row["summary"]
+    stage = summary.get("failed_stage")
+    if stage == "build":
+        folder = root / row["run_id"]
+        if (
+            (folder / "target.json").exists()
+            and (folder / "source").is_dir()
+            and not (folder / "compile.log").exists()
+        ):
+            try:
+                audit_source(
+                    folder / "source", read(folder / "target.json")["isa_manifest"]
+                )
+            except ValueError as exc:
+                if str(exc) == summary.get("reason"):
+                    return "audit_source"
+    return stage
+
+
+def requested_by_model(row):
+    # Historical desktop proposals predate invocation_source. Keep their
+    # original attribution, but never count offline repeats as live requests.
+    if "invocation_source" in row:
+        return autonomous(row)
+    return row.get("origin") == "model" and row.get("client") != "offline-replay"
+
+
+def audit_loop(rows, root, history):
+    live = Counter()
+    checked = {}
+    validated = set()
+    measured = {}
+    compared = set()
+    first = None
+    syntax_s = perf_s = 0
+    prechecks = errors = 0
+    failures = 0
+    build_attempts = 0
+    source_rejections = 0
+    trials = 0
+    stages = Counter()
+    for row in rows:
+        tool = row["tool"]
+        kind = row.get("attempt_kind")
+        args = row.get("arguments", {})
+        path = args.get("source_path")
+        run = row.get("run_id")
+        ok = row["status"] == "ok"
+        agent = autonomous(row)
+        if agent:
+            live[tool] += 1
+        if tool == "precheck_kernel":
+            prechecks += 1
+            errors += kind == "syntax_retry"
+            checked[path] = (
+                row.get("response", {}).get("source_sha256") if agent and ok else None
+            )
+        if tool == "eval_kernel" and "summary" in row:
+            trials += 1
+            stage = failure_stage(root, row)
+            if stage == "audit_source":
+                source_rejections += 1
+                kind = "audit_fail"
+            if stage not in ("precheck", "audit_source"):
+                build_attempts += 1
+            if not kind and stage in ("precheck", "build"):
+                kind = "syntax_retry"
+            if stage == "build":
+                failures += 1
+            if ok:
+                kind = "effective_perf_eval"
+                first = first or run
+                measured[run] = row.get("parent_run_id")
+            hashes = checked.pop(path, None)
+            if agent and hashes:
+                folder = root / run / "source"
+                if all(
+                    (folder / name).is_file() and digest(folder / name) == sha
+                    for name, sha in hashes.items()
+                ):
+                    validated.add(run)
+        stages[kind] += 1
+        if tool == "precheck_kernel" or kind == "syntax_retry":
+            syntax_s += row.get("elapsed_s", 0)
+        elif tool == "eval_kernel":
+            perf_s += row.get("elapsed_s", 0)
+        if (
+            tool == "query_profile"
+            and agent
+            and ok
+            and "cycles_delta" in row.get("response", {})
+        ):
+            req = args.get("request_json", {})
+            if isinstance(req, dict) and req.get("action") == "diff_runs":
+                candidate = req.get("run_id")
+                if (
+                    candidate in measured
+                    and measured[candidate]
+                    and req.get("base_run_id") == measured[candidate]
+                ):
+                    compared.add(candidate)
+    candidates = set(measured) - {first}
+    hits = {r["run_id"] for r in history if r["target_decreased"]}
+    all_live = bool(measured) and all(autonomous(r) for r in rows)
+    return dict(
+        effective_eval_count=len(measured),
+        precheck_calls=prechecks,
+        precheck_caught_errors=errors,
+        syntax_retry_count=stages["syntax_retry"],
+        compile_fail_rate=rate(failures, build_attempts),
+        compile_fail_count=failures,
+        source_audit_rejections=source_rejections,
+        functional_fail_count=stages["functional_fail"],
+        time_spent_on_syntax_vs_perf=dict(
+            syntax_s=round(syntax_s, 3), evaluation_s=round(perf_s, 3)
+        ),
+        autonomy_check=dict(
+            all_calls_autonomous=all_live,
+            autonomous_calls=sum(live.values()),
+            logged_calls=len(rows),
+            agent_prechecks=live["precheck_kernel"],
+            agent_profiles=live["query_profile"],
+            agent_restores=live["restore_run"],
+            precheck_usage_rate=rate(len(validated), trials),
+            parent_diff_rate=rate(len(compared & candidates), len(candidates)),
+            hypothesis_profile_hit_rate=rate(
+                len(hits & compared & candidates), len(candidates)
+            ),
+            complete_loop=all_live
+            and bool(candidates)
+            and rows[0]["tool"] == "get_target_info"
+            and len(validated) == trials
+            and candidates <= compared,
+            mcp_peers=sorted({r["mcp_peer"] for r in rows if r.get("mcp_peer")}),
+        ),
+    )
+
+
+def analyze(root, accept=False, final_source=None, check_boundaries=False):
     rows = [
         json.loads(line)
         for line in (root / "trajectory.jsonl").read_text().splitlines()
@@ -57,9 +228,13 @@ def analyze(root, accept=False, final_source=None):
     ):
         folder = root / best["run_id"]
         verdict = folder / "acceptance.json"
-        if accept:
-            validate(folder, best["summary"])
-        if not verdict.exists() or read(verdict)["passed"]:
+        if boundary_failure(folder) and not check_boundaries:
+            continue
+        if accept or check_boundaries:
+            validate(folder, best["summary"], check_boundaries)
+        if not boundary_failure(folder) and (
+            not verdict.exists() or read(verdict)["passed"]
+        ):
             break
     else:
         raise ValueError("no eligible candidate after independent checks")
@@ -98,7 +273,7 @@ def analyze(root, accept=False, final_source=None):
     profiled = set()
     active = set()
     model_actions = Counter()
-    submitted = sum(r.get("origin") == "model" for r in trials)
+    submitted = sum(requested_by_model(r) for r in trials)
     fields_by_run = {}
     previous = None
     history = []
@@ -115,7 +290,7 @@ def analyze(root, accept=False, final_source=None):
             if not isinstance(action, str):
                 action = "invalid"
             actions[action] += 1
-            if row.get("origin") == "model":
+            if requested_by_model(row):
                 model_actions[action] += 1
                 active.add(len(history))
             invalid += row["status"] == "error"
@@ -129,7 +304,7 @@ def analyze(root, accept=False, final_source=None):
             origin=row.get("origin", "unspecified"),
             hypothesis=row["hypothesis"],
             status=row["status"],
-            failed_stage=row["summary"].get("failed_stage"),
+            failed_stage=failure_stage(root, row),
             cycles=None,
             target_decreased=None,
         )
@@ -144,6 +319,9 @@ def analyze(root, accept=False, final_source=None):
             **metrics,
             **metrics["memory"],
             **metrics["isa_mix"],
+            **metrics.get("inst_counts", {}),
+            **metrics.get("traffic_breakdown", {}),
+            **row["summary"].get("asm_summary", {}),
             **(metrics["stalls"] or {}),
         }
         tag = re.match(r"\[([\w.]+)\]", row["hypothesis"])
@@ -169,6 +347,9 @@ def analyze(root, accept=False, final_source=None):
         baseline=p["roi_cycles"],
         best=q["roi_cycles"],
         best_run=best["run_id"],
+        boundary_rejected=[
+            r["run_id"] for r in successes if boundary_failure(root / r["run_id"])
+        ],
         best_source_sha256=hashes,
         speedup=p["roi_cycles"] / q["roi_cycles"],
         evaluations=len(trials),
@@ -199,6 +380,7 @@ def analyze(root, accept=False, final_source=None):
     for key in ("effective_compute_util", "roofline_efficiency"):
         a, b = p["utilization"][key], q["utilization"][key]
         result["delta_" + key] = b - a if None not in (a, b) else None
+    result.update(audit_loop(rows, root, history))
     return result
 
 
@@ -233,6 +415,9 @@ def markdown(r):
         elif isinstance(value, float):
             value = f"{value:.2%}" if key.endswith("rate") else f"{value * 100:+.5f} pp"
         lines.append(f"| {key} | {value} |")
+    lines.extend(["", "## Autonomy audit", "", "| Metric | Value |", "|---|---|"])
+    for k, v in {**r["autonomy_check"], **r["time_spent_on_syntax_vs_perf"]}.items():
+        lines.append(f"| {k} | {v} |")
     lines.extend(["", "## Profile calls", ""])
     lines.extend(
         f"- {k} × {v} (model requests {r['model_actions'].get(k, 0)})"
@@ -257,9 +442,14 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path)
     parser.add_argument("--final-source", type=Path)
     parser.add_argument("--accept-best", action="store_true")
+    parser.add_argument(
+        "--check-boundaries",
+        action="store_true",
+        help="also verify mapping_small/expand_tail on extra shapes before ranking",
+    )
     args = parser.parse_args()
     root = task_dir(args.task)
-    report = analyze(root, args.accept_best, args.final_source)
+    report = analyze(root, args.accept_best, args.final_source, args.check_boundaries)
     out = args.out or root / "report"
     out.parent.mkdir(parents=True, exist_ok=True)
     save(out.with_suffix(".json"), report)

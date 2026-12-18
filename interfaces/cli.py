@@ -19,19 +19,26 @@ def main():
     commands = parser.add_subparsers(required=True)
     for cmd, tool in (
         ("target-info", "get_target_info"),
+        ("restore", "restore_run"),
+        ("precheck", "precheck_kernel"),
         ("eval", "eval_kernel"),
         ("profile", "query_profile"),
         ("runs", "list_runs"),
     ):
         sub = commands.add_parser(cmd, argument_default=argparse.SUPPRESS)
         sub.set_defaults(tool=tool)
-        if cmd != "target-info":
-            sub.add_argument("--task", "--task-id", dest="task_id")
-        if cmd in ("target-info", "eval"):
+        sub.add_argument("--task", "--task-id", dest="task_id")
+        if cmd in ("target-info", "eval", "precheck"):
             sub.add_argument("--target", "--target-id", dest="target_id")
         if cmd == "target-info":
             sub.add_argument("--topic", dest="doc_topic")
+        elif cmd == "restore":
+            sub.add_argument("--run", dest="run_id")
+            sub.add_argument("--dest", dest="dest_path")
+        elif cmd == "precheck":
+            sub.add_argument("--src", dest="source_path")
         elif cmd == "eval":
+            sub.add_argument("--parent", dest="parent_run_id")
             sub.add_argument("--src", "--source-path", dest="source_path")
             sub.add_argument("--workload", "--workload-id", dest="workload_id")
             sub.add_argument("--hypothesis")

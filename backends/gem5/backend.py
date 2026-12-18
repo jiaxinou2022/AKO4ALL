@@ -13,8 +13,8 @@ import yaml
 from backends.base import (
     BackendCapabilities,
     BuildResult,
-    SimulatorBackend,
     SimRunResult,
+    SimulatorBackend,
     VerifyResult,
 )
 from backends.gem5.trace_parser import events, hotspots, parse_stats
@@ -41,9 +41,13 @@ def execute(cmd, log, timeout, **kwargs):
             proc.wait()
             raise
     if status:
-        raise RuntimeError(
-            f"{log.name}: exit {status}: {log.read_text(errors='replace')[-700:]}"
+        output = log.read_text(errors="replace")
+        # gem5 appends a native backtrace after the actionable error.
+        diagnostic = re.search(
+            r"^.*?(?:panic:|fatal:|error:|assertion .*failed).*$", output, re.M | re.I
         )
+        detail = diagnostic[0][:510] if diagnostic else output[-510:]
+        raise RuntimeError(f"{log.name}: exit {status}: {detail}")
 
 
 def compare(actual, expected):
@@ -76,7 +80,19 @@ class Gem5Backend(SimulatorBackend):
 
     def capabilities(self):
         metrics = {k: True if v is not None else None for k, v in MAPPING.items()}
-        metrics["memory_bytes"] = True
+        for key in (
+            "memory_bytes",
+            "ifetch_bytes",
+            "data_read_bytes",
+            "data_write_bytes",
+            "total_dram_bytes",
+            "ifetch_share",
+            "inst_counts",
+            "traffic_breakdown",
+        ):
+            metrics[key] = True
+        for key in ("matrix_classes", "op_classes"):
+            metrics.pop(key, None)
         return BackendCapabilities(
             ["summary", "detailed"],
             [
@@ -95,6 +111,12 @@ class Gem5Backend(SimulatorBackend):
         src = out_dir / "source"
         snapshot(source_path, target_pack, src, project)
         audit_source(src, target_pack["isa_manifest"])
+        return self.build_prepared(out_dir)
+
+    def build_prepared(self, out_dir):
+        """Compile the already snapshotted, prechecked and audited source."""
+        project = self.deps / self.tc["project"]
+        src = out_dir / "source"
         dest = out_dir / "build"
         env = {
             k: v
@@ -196,6 +218,13 @@ class Gem5Backend(SimulatorBackend):
             seed=seed,
         )
 
+    def check_boundary(self, elf_path, workload_spec, seed):
+        # Extra correctness cases never replace the timed input or its ROI.
+        folder = elf_path.parent.parent / f"boundary-{workload_spec['shapes'][2]}"
+        return self._simulate(
+            elf_path, workload_spec, folder, 60, atomic=self.cpu == "atomic", seed=seed
+        )
+
     def run_perf(
         self,
         elf_path,
@@ -261,7 +290,13 @@ class Gem5Backend(SimulatorBackend):
             raise ValueError("detailed timing does not match summary")
         rows = events(path, begin, period)
         if query_req["action"] == "get_hotspot_pcs":
-            rows = hotspots(rows, root / "kernel.dis")
+            asm_path = root / "asm.json"
+            sites = (
+                json.loads(asm_path.read_text())["sites"] if asm_path.exists() else []
+            )
+            rows = hotspots(
+                rows, root / "kernel.dis", {s["pc"] for s in sites if s["reload"]}
+            )
             resolver = (self.deps / self.tc["objdump"][0]).with_name("llvm-addr2line")
             if resolver.exists() and rows:
                 top = rows[: query_req.get("top_k", 20)]

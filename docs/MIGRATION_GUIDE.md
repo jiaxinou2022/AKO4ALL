@@ -49,7 +49,34 @@ get_hotspot_pcs 和 get_pipeline_window 共享局部缓存。例如 `{"action":"
 ```bash
 python3 scripts/setup_agent.py --client all --dry-run
 python3 scripts/setup_agent.py --client qoder
-python3 -m interfaces.mcp_server
+python3 scripts/check_qoder_mcp.py
 ```
 
-qoder、codex、claude 分别使用 .qoder/skills、.agents/skills、.claude/skills。脚本只建立项目软链并打印 MCP 片段。将片段合并到客户端的 MCP 配置，建议工具超时 300 秒，按客户端单位换算。从 Windows 启动 WSL 服务时可用 wsl.exe 加参数 -d Ubuntu --cd 仓库绝对路径 -- python3 -m interfaces.mcp_server。MCP 返回的 structuredContent 与 CLI 同构。无头调用可导入 interfaces.service 的 get_target_info、eval_kernel、query_profile、list_runs。使用 AKO_CLIENT、AKO_MODEL 记录真实来源，模型选择仍由客户端负责。A/B 说明见 [实验协议](../evaluation/ab_protocol.md)。
+默认只改项目内的技能链接和 Qoder 的 .qoder/settings.local.json。脚本实测 Python 导入，WSL 中自动检查 wslpath 往返映射并使用 wsl.exe 桥接，超时设为 300000 ms。若客户端就在 Linux 内，使用 --no-windows。自检走配置中的真实命令，握手、列出六个工具并调用目标信息和预检。独立运行服务可用 python3 -m interfaces.mcp_server。
+
+Windows Qoder CN 桌面端实测需用户级连接器和技能副本。对专用会话，可在上述 setup 命令追加 --desktop-home /mnt/c/Users/你的用户名/.qoder-cn --model glm-5.4，在同一个工作区新建会话。只在已选定该模型的实验中设置 --model。完成后同一命令追加 --remove-desktop 可撤回匹配的桌面端连接器与技能副本。用户级变更作用于所有工作区，无此参数时只写项目。不同名的现有配置保留。技能真值源为 skills/ako-sim-opt/SKILL.md。
+
+六个工具为 get_target_info、precheck_kernel、eval_kernel、query_profile、list_runs、restore_run。用相同 task_id 归档全程，候选放在 candidates/ 或 runs/任务/work/，仅操作声明的 MLIR 文件。每次编辑后先 precheck --task T --src F，再 eval 并指定 --parent 父编号。restore --task T --run best --dest F 也支持 baseline 或成功编号。默认 8 次有效计时包含基线，AKO_EFFECTIVE_EVALS_LIMIT 可在启动前设置。语法及构建失败单独计数，连续 5 次失败后先恢复。分析命令可加 --final-source F 核验最终文件。
+
+取指占比过半或无 L1 且总带宽利用率低于 30% 时，结合取指与延迟检查实际瓶颈。参见 [硬件说明](../targets/ame_current/docs/hardware_constraints.md)。用 python3 scripts/sync_gem5_constraints.py 路径/perf/config.ini 检查差异，确认后加 --write 同步。diff_runs 的 pct_change 为百分数，负数代表周期下降。asm.json 保存各函数内存访问位置，静态大小按链接后机器码统计，栈帧取各函数最大值。expand 包括分发和两条静态路径。热点次数仅覆盖选定窗口。
+
+轨迹的 invocation_source 由实验启动环境声明，MCP 另记握手客户端。命令行自治客户端应仅在实际模型调用进程中设置 AKO_INVOCATION_SOURCE=agent_autonomous、AKO_CLIENT、AKO_MODEL 和 AKO_ORIGIN=model。离线回放、工具自检独立记录。precheck_usage_rate 要求同一路径和源码哈希一致，parent_diff_rate 要求实际父版本与查询一致，hypothesis_profile_hit_rate 还要求假设标签对应的计数下降。审计记录无法独立认证模型身份。A/B 说明见 [实验协议](../evaluation/ab_protocol.md)。
+
+## 独立边界复验
+
+对 mapping_small 和 expand_tail，可在 trace_analyzer 命令加 --check-boundaries。它包括留出输入，并额外在专家数 17、33 或行宽 7、67 上做功能复验，结果保存为 boundary.json，不修改定时用例。分析器和 restore_run 排除已知边界失败的版本。
+
+复现本轮选定的两份补丁可在仓库根目录执行以下命令，使用新的任务名。
+
+```bash
+mkdir -p candidates/reproduce
+for pair in mapping_small:get_fused_mapping expand_tail:expand_to_fused; do
+    case_id=${pair%:*}
+    file=${pair#*:}.mlir
+    patch -o "candidates/reproduce/$file" "../ame-optimized-kernels/kernels/moe/$file" < "evaluation/reports/glm54_p0p1/$case_id.patch"
+done
+for case_id in mapping_small expand_tail; do
+    python3 -m interfaces.cli eval --task "repro-$case_id" --workload "$case_id" --src candidates/reproduce --hypothesis '复核联合版本的周期与输出'
+    python3 -m evaluation.trace_analyzer --task "repro-$case_id" --check-boundaries --final-source candidates/reproduce
+done
+```

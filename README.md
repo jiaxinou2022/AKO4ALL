@@ -3,11 +3,14 @@
 本分支在原 GPU 工作流旁新增可审计的算子模拟评测。入口见 [AGENTS.md](AGENTS.md) 和 [优化流程](skills/ako-sim-opt/SKILL.md)。
 
 - [运行与迁移指南](docs/MIGRATION_GUIDE.md) · [基线与完整计数器清单](docs/baseline_inventory.md)
+- [优化轨迹简报](evaluation/reports/optimization_brief.md) · [联测通过的 MLIR 源码](candidates/accepted/) · [联测数据](evaluation/reports/glm54_p0p1/joint.json)
+- [P0 单因子验证](evaluation/reports/p0_single_factor_check.md) · [GLM-5.4 自治实测](evaluation/reports/glm54_p0p1_autonomous.md)
 - [Windows Qoder CN + GLM-5.4 真实对照](evaluation/reports/glm54/pair.md) · [原始提案与逐轮结果](evaluation/reports/glm54/pair.json)
 - [三轮 CLI 试跑](evaluation/reports/mapping_small.md) · [最佳候选补丁](evaluation/reports/mapping_small.patch) · [同预算实验协议](evaluation/ab_protocol.md)
 
 ```bash
-python3 -m interfaces.cli target-info
+python3 -m interfaces.cli target-info --task demo
+python3 -m interfaces.cli precheck --task demo --src ../ame-optimized-kernels/kernels/moe
 python3 -m interfaces.cli eval --task demo --workload mapping_small --src ../ame-optimized-kernels/kernels/moe --hypothesis '建立原始算子基线'
 ```
 

@@ -6,8 +6,8 @@ import os
 import shlex
 import signal
 import subprocess
-import time
 import sys
+import time
 from pathlib import Path
 
 
@@ -37,6 +37,7 @@ def replay(pair_path, out, dry):
             AKO_RUNS=str(out.resolve()),
             AKO_MODEL=pair["model"],
             AKO_CLIENT="offline-replay",
+            AKO_INVOCATION_SOURCE="script_replay",
         )
     for i in range(pair["rounds"] + 1):
         for group in "AB" if i == 0 or i % 2 else "BA":
@@ -48,7 +49,14 @@ def replay(pair_path, out, dry):
                 continue
             actual = turn(group, case, group, i, expected["proposal"])
             cycles = (actual.get("performance") or {}).get("roi_cycles")
-            if (actual["status"], actual.get("failed_stage"), cycles) != (
+            if (
+                actual["status"],
+                "build"
+                if actual.get("failed_stage") == "precheck"
+                and expected["failed_stage"] == "build"
+                else actual.get("failed_stage"),
+                cycles,
+            ) != (
                 expected["status"],
                 expected["failed_stage"],
                 expected["cycles"],

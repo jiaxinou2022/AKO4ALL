@@ -2,6 +2,7 @@
 
 import inspect
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +19,7 @@ def describe(name, fn):
     required = [k for k, v in params.items() if v.default is inspect.Parameter.empty]
     return dict(
         name=name,
-        description=name.replace("_", " "),
+        description=fn.__doc__ or name.replace("_", " "),
         inputSchema=dict(
             type="object",
             properties=props,
@@ -35,6 +36,15 @@ def handle(msg):
     method = msg.get("method")
     params = msg.get("params", {})
     if method == "initialize":
+        client = params.get("clientInfo", {}).get("name", "unknown")
+        os.environ["AKO_MCP_PEER"] = client
+        if client == "ako-selftest":
+            os.environ.update(
+                AKO_INVOCATION_SOURCE="script_replay",
+                AKO_CLIENT="selftest",
+                AKO_MODEL="unspecified",
+                AKO_ORIGIN="harness",
+            )
         version = params.get("protocolVersion")
         result["result"] = dict(
             protocolVersion=version
@@ -50,7 +60,12 @@ def handle(msg):
     elif method == "tools/call":
         data = invoke(params["name"], params.get("arguments", {}), "mcp")
         result["result"] = dict(
-            content=[{"type": "text", "text": json.dumps(data, ensure_ascii=False)}],
+            content=[
+                {
+                    "type": "text",
+                    "text": json.dumps(data, ensure_ascii=False, separators=(",", ":")),
+                }
+            ],
             structuredContent=data,
             isError=data["status"] in ("error", "failed"),
         )

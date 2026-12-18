@@ -2,6 +2,7 @@ import json
 
 from backends.base import SimRunResult
 from backends.registry import get_backend
+from core.asm_analyzer import asm_diff
 from core.auditor import digest
 from core.run_store import comparable, read, successful
 from core.target_loader import load_target, load_workload
@@ -24,9 +25,20 @@ def bounded(result, top, budget):
         result["truncated"] = True
         if result.get("items"):
             result["items"].pop()
+        elif (result.get("asm_diff") or {}).get("new_stack_reloads_top_k"):
+            result["asm_diff"]["new_stack_reloads_top_k"].pop()
+        elif "delta" in result and "cycles_delta" in result:
+            result.pop("delta")
         else:
             return {"status": result["status"], "truncated": True}
     return result
+
+
+def diff_counts(a, b):
+    return {
+        k: b[k] - a[k] if a.get(k) is not None and b.get(k) is not None else None
+        for k in sorted(a.keys() | b.keys())
+    }
 
 
 def diff(a, b):
@@ -35,9 +47,15 @@ def diff(a, b):
             return {
                 k: delta(x.get(k), y.get(k))
                 for k in sorted(x.keys() | y.keys())
-                if k not in ("bound_type", "missing_metrics")
+                if k
+                not in (
+                    "bound_type",
+                    "missing_metrics",
+                    "roofline_basis",
+                    "bottleneck_hint",
+                )
             }
-        if None not in (x, y):
+        if isinstance(x, (int, float)) and isinstance(y, (int, float)):
             return y - x
         return None
 
@@ -93,10 +111,26 @@ def query(task_id, request_json):
             "supported_actions": actions,
         }
     elif action == "diff_runs":
-        _, base, previous = successful(task_id, req.get("base_run_id"))
+        base_root, base, previous = successful(task_id, req.get("base_run_id"))
         if not comparable(base, summary):
             raise ValueError("cannot compare different configurations")
-        result["delta"] = diff(previous, data)
+        change = result["delta"] = diff(previous, data)
+
+        def asm(folder):
+            path = folder / "asm.json"
+            return read(path) if path.exists() else None
+
+        result.update(
+            cycles_delta=change["roi_cycles"],
+            pct_change=100 * change["roi_cycles"] / previous["roi_cycles"],
+            inst_counts_delta=diff_counts(
+                previous.get("inst_counts", {}), data.get("inst_counts", {})
+            ),
+            traffic_delta=diff_counts(
+                previous.get("traffic_breakdown", {}), data.get("traffic_breakdown", {})
+            ),
+            asm_diff=asm_diff(asm(base_root), asm(root), req.get("top_k", 5)),
+        )
     elif action in ("get_hotspot_pcs", "get_pipeline_window"):
         if pack != load_target(summary["target_id"]) or (
             read(root / "workload_spec.json") != load_workload(summary["workload_id"])
