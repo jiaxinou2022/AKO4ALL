@@ -48,6 +48,26 @@ def comparable(a, b):
     )
 
 
+def attempt(row, root):
+    """Classify old builds from retained evidence without rewriting the trace."""
+    kind = row.get("attempt_kind")
+    summary = row.get("summary") or {}
+    if (
+        row["tool"] == "eval_kernel"
+        and not row.get("diagnostic")
+        and summary.get("failed_stage") in ("build", "audit")
+        and row.get("run_id")
+    ):
+        from core.diagnostics import archived_transfer
+
+        diagnostic = archived_transfer(root / identifier(row["run_id"]), summary)
+        if diagnostic:
+            row["diagnostic"] = diagnostic
+            row["attempt_kind"] = "ame_register_transfer"
+            return "ame_register_transfer"
+    return kind
+
+
 def budget(task, kind=None):
     path = task_dir(task) / "trajectory.jsonl"
     kinds = []
@@ -55,7 +75,7 @@ def budget(task, kind=None):
         with path.open() as stream:
             for line in stream:
                 row = json.loads(line)
-                previous = row.get("attempt_kind")
+                previous = attempt(row, path.parent)
                 if (
                     not previous
                     and row["tool"] == "eval_kernel"
@@ -72,6 +92,8 @@ def budget(task, kind=None):
             "effective_perf_eval",
             "functional_fail",
             "precheck_pass",
+            "codegen_warning",
+            "ame_register_transfer",
             "audit_fail",
             "simulation_fail",
             "restored",
@@ -80,6 +102,16 @@ def budget(task, kind=None):
     return dict(
         effective_evals_used=kinds.count("effective_perf_eval"),
         effective_evals_limit=int(os.getenv("AKO_EFFECTIVE_EVALS_LIMIT", "8")),
+        **(
+            {"ame_register_transfers": kinds.count("ame_register_transfer")}
+            if "ame_register_transfer" in kinds
+            else {}
+        ),
+        **(
+            {"codegen_warnings": kinds.count("codegen_warning")}
+            if "codegen_warning" in kinds
+            else {}
+        ),
         syntax_retries_used=kinds.count("syntax_retry"),
         consecutive_syntax_failures=consecutive,
     )

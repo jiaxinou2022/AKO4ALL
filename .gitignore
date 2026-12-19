@@ -20,3 +20,4 @@ _bench_output.txt
 /candidates/accepted/*
 !/candidates/accepted/get_fused_mapping.mlir
 !/candidates/accepted/expand_to_fused.mlir
+!/candidates/accepted_v2/

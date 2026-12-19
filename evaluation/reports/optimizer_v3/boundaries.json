@@ -1,0 +1,148 @@
+{
+  "M22": {
+    "tiles_8_random": {
+      "passed": false,
+      "error": "timeout after 12 s, no complete output"
+    },
+    "tiles_8_diagonal": {
+      "passed": false,
+      "error": "timeout after 12 s, no complete output"
+    },
+    "tiles_9_random": {
+      "passed": false,
+      "error": "timeout after 12 s, no complete output"
+    },
+    "tiles_9_diagonal": {
+      "passed": false,
+      "error": "timeout after 12 s, no complete output"
+    },
+    "tiles_7_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "tiles_7_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "fast_0": {
+      "passed": false,
+      "max_abs_err": 165,
+      "max_rel_err": 165.0,
+      "first_error": {
+        "byte_offset": 512,
+        "actual": 165,
+        "expected": 56
+      },
+      "bytes": 1024,
+      "untouched_suffix_bytes": 512
+    }
+  },
+  "b_only": {
+    "tiles_8_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 512
+    },
+    "tiles_8_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 512
+    },
+    "tiles_9_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 576
+    },
+    "tiles_9_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 576
+    },
+    "tiles_7_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "tiles_7_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "fast_0": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 1024
+    }
+  },
+  "M24": {
+    "tiles_8_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 512
+    },
+    "tiles_8_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 512
+    },
+    "tiles_9_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 576
+    },
+    "tiles_9_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 576
+    },
+    "tiles_7_random": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "tiles_7_diagonal": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 448
+    },
+    "fast_0": {
+      "passed": true,
+      "max_abs_err": 0,
+      "max_rel_err": 0.0,
+      "first_error": null,
+      "bytes": 1024
+    }
+  }
+}

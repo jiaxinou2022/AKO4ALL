@@ -1,0 +1,7 @@
+PYTHONPATH=/usr/lib/python3/dist-packages ~/micromamba/envs/ml-py312/bin/python -m pytest -q tests --tb=short
+ruff check core interfaces evaluation tests backends
+bash -n backends/gem5/special.sh && git diff --check
+...............................................                          [100%]
+47 passed in 21.52s
+All checks passed!
+bash -n and git diff --check passed

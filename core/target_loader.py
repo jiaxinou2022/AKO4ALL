@@ -36,6 +36,9 @@ def load_target(target_id, root=TARGETS):
     for key in ("allow", "deny"):
         for pattern in pack["isa_manifest"][key]:
             re.compile(pattern)
+    for patterns in pack["isa_manifest"].get("workload_allow", {}).values():
+        for pattern in patterns:
+            re.compile(pattern)
     return pack
 
 
@@ -60,6 +63,26 @@ def load_workload(workload_id):
 
 def workload_target(target_id, workload_id):
     pack = load_target(target_id)
+    if workload_id == "sf_row":
+        from core.auditor import digest
+
+        # Freeze the extra guard trace policy with this workload's target.
+        pack["toolchain"]["simulators"]["gem5"].update(
+            guard_trace_end_tick="4000000000",
+            guard_adapter_sha256=digest(ROOT / "backends/gem5/long_trace.py"),
+        )
+    if workload_id == "ame_matmul":
+        pack["toolchain"].update(source_files=["matmul.mlir"], elf="matmul.elf")
+        isa = pack["isa_manifest"]
+        isa.update(
+            inputs={"matmul.mlir": ["a", "b"]},
+            roi_symbols=["ame_matmul"],
+            kernel_symbol="ame_matmul",
+        )
+        isa["allow"].extend(isa["workload_allow"][workload_id])
+        pack["hardware_spec"]["compute_units"]["matrix_ame"].update(
+            peak_ops_per_cycle=8, work_unit="4x4 i32 MAC, 128 operations per 16 cycles"
+        )
     if workload_id == "rmsnorm":
         pack["toolchain"].update(source_files=["rmsnorm.mlir"], elf="rmsnorm.elf")
         isa = pack["isa_manifest"]

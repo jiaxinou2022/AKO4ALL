@@ -1,0 +1,242 @@
+[
+  {
+    "run_id": "20261218T145907762566-bea3db92",
+    "metrics": {
+      "roi_cycles": 19747,
+      "instructions": 247,
+      "memory_bytes": 28696,
+      "active_cycles": {
+        "matrix_ame": 2304
+      },
+      "overlap_cycles": 49,
+      "isa_mix": {
+        "No_OpClass": 0.028112449799196786,
+        "IntAlu": 0.321285140562249,
+        "Matrix": 0.4497991967871486,
+        "MemRead": 0.13654618473895583,
+        "MemWrite": 0.0642570281124498
+      },
+      "memory": {
+        "read_bytes": 27672,
+        "write_bytes": 1024,
+        "instruction_bytes": 23552,
+        "read_bursts": 435,
+        "write_bursts": 0,
+        "read_row_hits": 398,
+        "write_row_hits": 0
+      },
+      "stalls": {
+        "fetch_starved_cycles": 828,
+        "mem_wait_cycles": 239,
+        "ame_busy_cycles": 2304,
+        "dep_stall_cycles": 17,
+        "other_or_active_cycles": 16359
+      },
+      "ifetch_bytes": 23552,
+      "data_read_bytes": 4120,
+      "data_write_bytes": 1024,
+      "total_dram_bytes": 28696,
+      "ifetch_share": 0.8207415667688877,
+      "committed_insts": 247,
+      "inst_counts": {
+        "IntAlu": 80,
+        "IntMult": 0,
+        "IntDiv": 0,
+        "MemRead": 34,
+        "MemWrite": 16,
+        "AME": 112,
+        "committed_insts": 247,
+        "op_class_total": 249
+      },
+      "traffic_breakdown": {
+        "ifetch_bytes": 23552,
+        "data_read_bytes": 4120,
+        "data_write_bytes": 1024,
+        "data_bytes": 5144,
+        "total_dram_bytes": 28696,
+        "ifetch_share": 0.8207415667688877
+      },
+      "utilization": {
+        "effective_compute_util": 0.012963994530814807,
+        "mem_bw_util": 0.11352990327644705,
+        "roofline_efficiency": 0.012963994530814807,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.11667595077733327,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.1111111111111111,
+        "hybrid_overlap_ratio": 0.0024813895781637717,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 82.1% of DRAM, BW 11.4%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    "artifacts": {
+      "build/matmul.elf": "c6eba5ee9ef9b3258c4011c480e573533b7f76c19e3809cacc2e07d4451e3ddd",
+      "kernel.dis": "6f85f598e67f7f7994c250d465431e815eacb257667c451d88634d29a6b708ab",
+      "source/matmul.mlir": "82fdb8c884cb926f829492dc83f45aa5de0aeb9a13aa0b0c7b1e5416c5571cb9",
+      "target.json": "ed19426f44cd4df32b7380132959f934c8f9ce0d982fb12014f1e1ae3842e170",
+      "workload_spec.json": "21a8afb72aa3c5852d1a2be6e0f919f7a23ed5a788080d186f463ad08d6f335f"
+    },
+    "symbol_addr": {
+      "ame_matmul": 2147680256
+    },
+    "asm_hash": "90dbb18545d9aa3875f9792487cefe57db8e8b594d28912b132b3aece9ff9a24",
+    "trial": {
+      "passed": true,
+      "checks": 4,
+      "binding": "896857090be94df1524b7065d27b2dc69367ef246c0b43eaf159735c25a4f7cb",
+      "guard_scope": null,
+      "access_trace": null
+    },
+    "acceptance": {
+      "passed": true,
+      "checks": 13,
+      "binding": "896857090be94df1524b7065d27b2dc69367ef246c0b43eaf159735c25a4f7cb",
+      "guard_scope": [
+        "fast_0",
+        "singleton",
+        "tiles_17_random"
+      ],
+      "access_trace": "guarded buffers only"
+    },
+    "release": {
+      "passed": true,
+      "checks": 13,
+      "binding": "896857090be94df1524b7065d27b2dc69367ef246c0b43eaf159735c25a4f7cb",
+      "guard_scope": [
+        "fast_0",
+        "singleton",
+        "tiles_17_random"
+      ],
+      "access_trace": "guarded buffers only"
+    }
+  },
+  {
+    "run_id": "20261218T150912219695-ba0c33db",
+    "metrics": {
+      "roi_cycles": 18764,
+      "instructions": 223,
+      "memory_bytes": 27224,
+      "active_cycles": {
+        "matrix_ame": 2304
+      },
+      "overlap_cycles": 182,
+      "isa_mix": {
+        "No_OpClass": 0.03111111111111111,
+        "IntAlu": 0.24888888888888888,
+        "Matrix": 0.49777777777777776,
+        "MemRead": 0.1511111111111111,
+        "MemWrite": 0.07111111111111111
+      },
+      "memory": {
+        "read_bytes": 26200,
+        "write_bytes": 1024,
+        "instruction_bytes": 22336,
+        "read_bursts": 412,
+        "write_bursts": 0,
+        "read_row_hits": 376,
+        "write_row_hits": 0
+      },
+      "stalls": {
+        "fetch_starved_cycles": 782,
+        "mem_wait_cycles": 310,
+        "ame_busy_cycles": 2304,
+        "dep_stall_cycles": 18,
+        "other_or_active_cycles": 15350
+      },
+      "ifetch_bytes": 22336,
+      "data_read_bytes": 3864,
+      "data_write_bytes": 1024,
+      "total_dram_bytes": 27224,
+      "ifetch_share": 0.8204525418748163,
+      "committed_insts": 223,
+      "inst_counts": {
+        "IntAlu": 56,
+        "IntMult": 0,
+        "IntDiv": 0,
+        "MemRead": 34,
+        "MemWrite": 16,
+        "AME": 112,
+        "committed_insts": 223,
+        "op_class_total": 225
+      },
+      "traffic_breakdown": {
+        "ifetch_bytes": 22336,
+        "data_read_bytes": 3864,
+        "data_write_bytes": 1024,
+        "data_bytes": 4888,
+        "total_dram_bytes": 27224,
+        "ifetch_share": 0.8204525418748163
+      },
+      "utilization": {
+        "effective_compute_util": 0.01364314645065018,
+        "mem_bw_util": 0.11334869963760391,
+        "roofline_efficiency": 0.01364314645065018,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.12278831805585164,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.1111111111111111,
+        "hybrid_overlap_ratio": 0.009699424429759114,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 82.0% of DRAM, BW 11.3%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    "artifacts": {
+      "build/matmul.elf": "d41172f1f8b2a237cf524d5311c9fd309d21554789e7706eec22c43de54c0e9d",
+      "kernel.dis": "c82a4335d3a804b64a17dde9e11575be27a805405b1d8007b7d14cfb40af9dc4",
+      "source/matmul.mlir": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32",
+      "target.json": "ed19426f44cd4df32b7380132959f934c8f9ce0d982fb12014f1e1ae3842e170",
+      "workload_spec.json": "21a8afb72aa3c5852d1a2be6e0f919f7a23ed5a788080d186f463ad08d6f335f"
+    },
+    "symbol_addr": {
+      "ame_matmul": 2147680256
+    },
+    "asm_hash": "41ac99d63f0b03c5b6db910e0f3d9dad3d40c07ded2325f7a73d8298470986a7",
+    "trial": {
+      "passed": true,
+      "checks": 4,
+      "binding": "18fcbe367465be7040836737ec42c50d7316e4af90e5b8d3b204b971946b1d58",
+      "guard_scope": null,
+      "access_trace": null
+    },
+    "acceptance": {
+      "passed": true,
+      "checks": 13,
+      "binding": "18fcbe367465be7040836737ec42c50d7316e4af90e5b8d3b204b971946b1d58",
+      "guard_scope": [
+        "fast_0",
+        "singleton",
+        "tiles_17_random"
+      ],
+      "access_trace": "guarded buffers only"
+    },
+    "release": {
+      "passed": true,
+      "checks": 13,
+      "binding": "18fcbe367465be7040836737ec42c50d7316e4af90e5b8d3b204b971946b1d58",
+      "guard_scope": [
+        "fast_0",
+        "singleton",
+        "tiles_17_random"
+      ],
+      "access_trace": "guarded buffers only"
+    }
+  }
+]

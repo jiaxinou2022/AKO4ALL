@@ -1,0 +1,378 @@
+--- a/expand_to_fused.mlir
++++ b/expand_to_fused.mlir
+@@ -37,13 +37,21 @@
+       %row_bytes: i64) -> i32 {
+     %c0 = arith.constant 0 : i64
+     %c1 = arith.constant 1 : i64
++    %c2 = arith.constant 2 : i64
++    %c3 = arith.constant 3 : i64
+     %c4 = arith.constant 4 : i64
+     %c7 = arith.constant 7 : i64
+     %c8 = arith.constant 8 : i64
++    %c16 = arith.constant 16 : i64
+     %c64 = arith.constant 64 : i64
++    %c240 = arith.constant 240 : i64
++    %c252 = arith.constant 252 : i64
++    %c56 = arith.constant 56 : i64
+     %false = arith.constant false
+     %zero8 = arith.constant 0 : i8
++    %zero16 = arith.constant 0 : i16
+     %zero32 = arith.constant 0 : i32
++    %zero64 = arith.constant 0 : i64
+     %unavailable = arith.constant 77 : i32
+     %unsupported = arith.constant 78 : i32
+     %dtype = arith.constant 8 : i64
+@@ -61,24 +69,12 @@
+       %seed = llvm.mlir.undef : !bytes
+       %config = ame.msettyp %seed, %dtype : (!bytes, i64) -> !bytes
+       %zero_matrix = ame.mzero.2d.m %config : (!bytes) -> !bytes
+-      scf.for %p = %c0 to %m step %c1 : i64 {
+-        %ep = llvm.getelementptr %experts[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+-        %e = llvm.load %ep : !llvm.ptr -> i32
+-        %padding = arith.cmpi slt, %e, %zero32 : i32
+-        scf.if %padding {
+-          %row = arith.muli %p, %row_bytes : i64
+-          scf.for %b = %c0 to %full_bytes step %c64 : i64 {
+-            %offset = arith.addi %row, %b : i64
+-            %dst = llvm.getelementptr %out[%offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-            ame.mss.rm %zero_matrix, %dst : (!bytes, !llvm.ptr) -> ()
+-          }
+-          scf.for %b = %full_bytes to %row_bytes step %c1 : i64 {
+-            %offset = arith.addi %row, %b : i64
+-            %dst = llvm.getelementptr %out[%offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-            llvm.store %zero8, %dst : i8, !llvm.ptr
+-          }
+-        }
+-      }
++      %m1 = arith.subi %m, %c1 : i64
++      %n1 = arith.subi %n, %c1 : i64
++      %tail_len0 = arith.subi %row_bytes, %full_bytes : i64
++      %tail_big = arith.cmpi uge, %tail_len0, %c56 : i64
++      %fix_bytes = arith.subi %c64, %tail_len0 : i64
++      %fix_ok = arith.cmpi ule, %fix_bytes, %c8 : i64
+ 
+         %tokens_state = scf.for %t = %c0 to %n step %c1
+             iter_args(%token_state = %zero_matrix) -> (!bytes) : i64 {
+@@ -103,37 +99,193 @@
+                 ame.mss.rm %tile, %dst : (!bytes, !llvm.ptr) -> ()
+                 scf.yield %tile : !bytes
+               }
+-              scf.if %aligned8 {
+-                scf.for %b = %full_bytes to %row_bytes step %c8 : i64 {
++              // A tail of at least 56 bytes fits one AME block whose overrun
++              // (at most 8 bytes) lands in the next logical row; the fix-up
++              // pass below restores the first bytes of copied rows and the
++              // zero pass follows all copies.
++              %dst_has_next = arith.cmpi ult, %p, %m1 : i64
++              %src_has_next = arith.cmpi ult, %t, %n1 : i64
++              %copy_ok0 = arith.andi %tail_big, %dst_has_next : i1
++              %copy_ok = arith.andi %copy_ok0, %src_has_next : i1
++              %copy_state = scf.if %copy_ok -> (!bytes) {
++                %src_off = arith.addi %src_row, %full_bytes : i64
++                %dst_off = arith.addi %dst_row, %full_bytes : i64
++                %src = llvm.getelementptr %x[%src_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %dst = llvm.getelementptr %out[%dst_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %tail_tile = ame.mls.rm %blocks_state, %src : (!bytes, !llvm.ptr) -> !bytes
++                ame.mss.rm %tail_tile, %dst : (!bytes, !llvm.ptr) -> ()
++                scf.yield %tail_tile : !bytes
++              } else {
++              // Copy the tail with stores aligned to the destination address:
++              // leading bytes, 8-byte words (source read byte-wise, never past
++              // the row), then overlapping 4/2/1 stores.
++              %small = arith.cmpi ult, %row_bytes, %c8 : i64
++              scf.if %small {
++                scf.for %b = %full_bytes to %row_bytes step %c1 : i64 {
+                   %src_offset = arith.addi %src_row, %b : i64
+                   %dst_offset = arith.addi %dst_row, %b : i64
+                   %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+                   %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-                  %value = llvm.load %src <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                  %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i8
++                  llvm.store %value, %dst <{alignment = 1 : i64}> : i8, !llvm.ptr
++                }
++              } else {
++                %tail_len = arith.subi %row_bytes, %full_bytes : i64
++                %dst_row_ptr = llvm.getelementptr %out[%dst_row] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %dst_int = llvm.ptrtoint %dst_row_ptr : !llvm.ptr to i64
++                %neg_dst = arith.subi %c0, %dst_int : i64
++                %align_lead = arith.andi %neg_dst, %c7 : i64
++                %lead = arith.minui %align_lead, %tail_len : i64
++                scf.for %b = %c0 to %lead step %c1 : i64 {
++                  %off = arith.addi %full_bytes, %b : i64
++                  %src_offset = arith.addi %src_row, %off : i64
++                  %dst_offset = arith.addi %dst_row, %off : i64
++                  %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                  %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                  %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i8
++                  llvm.store %value, %dst <{alignment = 1 : i64}> : i8, !llvm.ptr
++                }
++                %body = arith.subi %tail_len, %lead : i64
++                %words = arith.shrui %body, %c3 : i64
++                %full_words = arith.shli %words, %c3 : i64
++                %lead_total = arith.addi %full_bytes, %lead : i64
++                // Source words are read with two aligned loads and a funnel
++                // shift; the final word uses byte loads so no read leaves the
++                // row, and a source base before the row start falls back too.
++                %src_base = arith.addi %src_row, %lead_total : i64
++                %src_base_ptr = llvm.getelementptr %x[%src_base] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %src_base_int = llvm.ptrtoint %src_base_ptr : !llvm.ptr to i64
++                %x_int = llvm.ptrtoint %x : !llvm.ptr to i64
++                %misalign = arith.andi %src_base_int, %c7 : i64
++                %aligned_int = arith.subi %src_base_int, %misalign : i64
++                %aligned_ok = arith.cmpi uge, %aligned_int, %x_int : i64
++                %two_words = arith.cmpi ugt, %full_words, %c8 : i64
++                %funnel_ok = arith.andi %aligned_ok, %two_words : i1
++                scf.if %funnel_ok {
++                  %funnel_end = arith.subi %full_words, %c8 : i64
++                  %a_zero = arith.cmpi eq, %misalign, %c0 : i64
++                  scf.if %a_zero {
++                    scf.for %w = %c0 to %full_words step %c8 : i64 {
++                      %off = arith.addi %lead_total, %w : i64
++                      %src_offset = arith.addi %src_row, %off : i64
++                      %dst_offset = arith.addi %dst_row, %off : i64
++                      %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %value = llvm.load %src <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      llvm.store %value, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
++                    }
++                  } else {
++                    %shift_lo = arith.shli %misalign, %c3 : i64
++                    %shift_hi = arith.subi %c64, %shift_lo : i64
++                    %aligned_off = arith.subi %src_base, %misalign : i64
++                    %aligned_src = llvm.getelementptr %x[%aligned_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    // Two funnel words per iteration; a trailing single word
++                    // is handled separately so the second load never reads
++                    // past the row.
++                    %pair_end = arith.andi %funnel_end, %c240 : i64
++                    scf.for %w = %c0 to %pair_end step %c16 : i64 {
++                      %next_w = arith.addi %w, %c8 : i64
++                      %src0 = llvm.getelementptr %aligned_src[%w] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %src1 = llvm.getelementptr %aligned_src[%next_w] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %word0 = llvm.load %src0 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %word1 = llvm.load %src1 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %low = arith.shrui %word0, %shift_lo : i64
++                      %high = arith.shli %word1, %shift_hi : i64
++                      %value = arith.ori %low, %high : i64
++                      %off = arith.addi %lead_total, %w : i64
++                      %dst_offset = arith.addi %dst_row, %off : i64
++                      %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      llvm.store %value, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
++                      %next2_w = arith.addi %next_w, %c8 : i64
++                      %src2 = llvm.getelementptr %aligned_src[%next_w] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %src3 = llvm.getelementptr %aligned_src[%next2_w] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %word2 = llvm.load %src2 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %word3 = llvm.load %src3 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %low2 = arith.shrui %word2, %shift_lo : i64
++                      %high2 = arith.shli %word3, %shift_hi : i64
++                      %value2 = arith.ori %low2, %high2 : i64
++                      %off2 = arith.addi %off, %c8 : i64
++                      %dst_offset2 = arith.addi %dst_row, %off2 : i64
++                      %dst2 = llvm.getelementptr %out[%dst_offset2] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      llvm.store %value2, %dst2 <{alignment = 8 : i64}> : i64, !llvm.ptr
++                    }
++                    %singles = arith.andi %funnel_end, %c8 : i64
++                    %has_single = arith.cmpi ne, %singles, %c0 : i64
++                    scf.if %has_single {
++                      %src0 = llvm.getelementptr %aligned_src[%pair_end] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %next_w = arith.addi %pair_end, %c8 : i64
++                      %src1 = llvm.getelementptr %aligned_src[%next_w] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      %word0 = llvm.load %src0 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %word1 = llvm.load %src1 <{alignment = 8 : i64}> : !llvm.ptr -> i64
++                      %low = arith.shrui %word0, %shift_lo : i64
++                      %high = arith.shli %word1, %shift_hi : i64
++                      %value = arith.ori %low, %high : i64
++                      %off = arith.addi %lead_total, %pair_end : i64
++                      %dst_offset = arith.addi %dst_row, %off : i64
++                      %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                      llvm.store %value, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
++                    }
++                    // Final word: byte gather, since the next aligned word
++                    // may extend past the end of the row.
++                    %last_off = arith.addi %lead_total, %funnel_end : i64
++                    %last_src = arith.addi %src_row, %last_off : i64
++                    %last_dst = arith.addi %dst_row, %last_off : i64
++                    %src = llvm.getelementptr %x[%last_src] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %dst = llvm.getelementptr %out[%last_dst] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i64
++                    llvm.store %value, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
++                  }
++                } else {
++                scf.for %w = %c0 to %full_words step %c8 : i64 {
++                  %off = arith.addi %lead_total, %w : i64
++                  %src_offset = arith.addi %src_row, %off : i64
++                  %dst_offset = arith.addi %dst_row, %off : i64
++                  %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                  %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                  %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i64
+                   llvm.store %value, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
+                 }
+-              } else {
+-                scf.if %aligned4 {
+-                  scf.for %b = %full_bytes to %row_bytes step %c4 : i64 {
+-                    %src_offset = arith.addi %src_row, %b : i64
+-                    %dst_offset = arith.addi %dst_row, %b : i64
+-                    %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-                    %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-                    %value = llvm.load %src <{alignment = 4 : i64}> : !llvm.ptr -> i32
++                }
++                %rem = arith.andi %body, %c7 : i64
++                %has_rem = arith.cmpi ne, %rem, %c0 : i64
++                scf.if %has_rem {
++                  %rem_off = arith.addi %lead_total, %full_words : i64
++                  %src_rem = arith.addi %src_row, %rem_off : i64
++                  %dst_rem = arith.addi %dst_row, %rem_off : i64
++                  %q = arith.andi %rem, %c252 : i64
++                  %r4 = arith.subi %rem, %q : i64
++                  %ge4 = arith.cmpi uge, %rem, %c4 : i64
++                  scf.if %ge4 {
++                    %src = llvm.getelementptr %x[%src_rem] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %dst = llvm.getelementptr %out[%dst_rem] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i32
+                     llvm.store %value, %dst <{alignment = 4 : i64}> : i32, !llvm.ptr
+                   }
+-                } else {
+-                  scf.for %b = %full_bytes to %row_bytes step %c1 : i64 {
+-                    %src_offset = arith.addi %src_row, %b : i64
+-                    %dst_offset = arith.addi %dst_row, %b : i64
+-                    %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+-                    %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                  %ge2 = arith.cmpi uge, %r4, %c2 : i64
++                  scf.if %ge2 {
++                    %src_off = arith.addi %src_rem, %q : i64
++                    %dst_off = arith.addi %dst_rem, %q : i64
++                    %src = llvm.getelementptr %x[%src_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %dst = llvm.getelementptr %out[%dst_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i16
++                    llvm.store %value, %dst <{alignment = 2 : i64}> : i16, !llvm.ptr
++                  }
++                  %odd_bit = arith.andi %rem, %c1 : i64
++            %odd = arith.cmpi ne, %odd_bit, %c0 : i64
++                  scf.if %odd {
++                    %last = arith.subi %rem, %c1 : i64
++                    %src_off = arith.addi %src_rem, %last : i64
++                    %dst_off = arith.addi %dst_rem, %last : i64
++                    %src = llvm.getelementptr %x[%src_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                    %dst = llvm.getelementptr %out[%dst_off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
+                     %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i8
+                     llvm.store %value, %dst <{alignment = 1 : i64}> : i8, !llvm.ptr
+                   }
+                 }
+               }
+-              scf.yield %blocks_state : !bytes
++                scf.yield %blocks_state : !bytes
++              }
++              scf.yield %copy_state : !bytes
+             } else {
+               scf.yield %route_state : !bytes
+             }
+@@ -141,6 +293,110 @@
+           }
+           scf.yield %routes_state : !bytes
+         }
++      // Padding rows are zeroed after the copies, in increasing row order,
++      // so an AME tail overrun into the next row is overwritten here or by
++      // the fix-up below.  The zero matrix is rebuilt here so no matrix
++      // value stays live across the token loop.
++      %late_config = ame.msettyp %seed, %dtype : (!bytes, i64) -> !bytes
++      %late_zero = ame.mzero.2d.m %late_config : (!bytes) -> !bytes
++      scf.for %p = %c0 to %m step %c1 : i64 {
++        %ep = llvm.getelementptr %experts[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++        %e = llvm.load %ep : !llvm.ptr -> i32
++        %padding = arith.cmpi slt, %e, %zero32 : i32
++        scf.if %padding {
++          %row = arith.muli %p, %row_bytes : i64
++          scf.for %b = %c0 to %full_bytes step %c64 : i64 {
++            %offset = arith.addi %row, %b : i64
++            %dst = llvm.getelementptr %out[%offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++            ame.mss.rm %late_zero, %dst : (!bytes, !llvm.ptr) -> ()
++          }
++          %dst_has_next = arith.cmpi ult, %p, %m1 : i64
++          %zero_ok = arith.andi %tail_big, %dst_has_next : i1
++          scf.if %zero_ok {
++            %offset = arith.addi %row, %full_bytes : i64
++            %dst = llvm.getelementptr %out[%offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++            ame.mss.rm %late_zero, %dst : (!bytes, !llvm.ptr) -> ()
++          } else {
++          // Zero the tail with stores aligned to the destination address:
++          // leading bytes, 8-byte words, then overlapping 4/2/1 stores.
++          %tail_len = arith.subi %row_bytes, %full_bytes : i64
++          %row_ptr = llvm.getelementptr %out[%row] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++          %row_int = llvm.ptrtoint %row_ptr : !llvm.ptr to i64
++          %neg_row = arith.subi %c0, %row_int : i64
++          %align_lead = arith.andi %neg_row, %c7 : i64
++          %lead = arith.minui %align_lead, %tail_len : i64
++          scf.for %b = %c0 to %lead step %c1 : i64 {
++            %offset = arith.addi %full_bytes, %b : i64
++            %byte = arith.addi %row, %offset : i64
++            %dst = llvm.getelementptr %out[%byte] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++            llvm.store %zero8, %dst : i8, !llvm.ptr
++          }
++          %body = arith.subi %tail_len, %lead : i64
++          %words = arith.shrui %body, %c3 : i64
++          %full_words = arith.shli %words, %c3 : i64
++          %lead_total = arith.addi %full_bytes, %lead : i64
++          scf.for %w = %c0 to %full_words step %c8 : i64 {
++            %offset = arith.addi %lead_total, %w : i64
++            %byte = arith.addi %row, %offset : i64
++            %dst = llvm.getelementptr %out[%byte] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++            llvm.store %zero64, %dst <{alignment = 8 : i64}> : i64, !llvm.ptr
++          }
++          %rem = arith.andi %body, %c7 : i64
++          %has_rem = arith.cmpi ne, %rem, %c0 : i64
++          scf.if %has_rem {
++            %rem_off = arith.addi %lead_total, %full_words : i64
++            %rem_row = arith.addi %row, %rem_off : i64
++            %q = arith.andi %rem, %c252 : i64
++            %r4 = arith.subi %rem, %q : i64
++            %ge4 = arith.cmpi uge, %rem, %c4 : i64
++            scf.if %ge4 {
++              %dst = llvm.getelementptr %out[%rem_row] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++              llvm.store %zero32, %dst <{alignment = 4 : i64}> : i32, !llvm.ptr
++            }
++            %ge2 = arith.cmpi uge, %r4, %c2 : i64
++            scf.if %ge2 {
++              %off = arith.addi %rem_row, %q : i64
++              %dst = llvm.getelementptr %out[%off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++              llvm.store %zero16, %dst <{alignment = 2 : i64}> : i16, !llvm.ptr
++            }
++            %odd_bit = arith.andi %rem, %c1 : i64
++            %odd = arith.cmpi ne, %odd_bit, %c0 : i64
++            scf.if %odd {
++              %last = arith.subi %rem, %c1 : i64
++              %off = arith.addi %rem_row, %last : i64
++              %dst = llvm.getelementptr %out[%off] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++              llvm.store %zero8, %dst : i8, !llvm.ptr
++            }
++          }
++          }
++        }
++      }
++      // Restore the first bytes of copied rows last: an AME tail block
++      // into the previous row (copy or padding) may have overwritten them.
++      scf.if %fix_ok {
++        scf.for %t = %c0 to %n step %c1 : i64 {
++          %src_row = arith.muli %t, %row_bytes : i64
++          %tk = arith.muli %t, %k : i64
++          scf.for %slot = %c0 to %k step %c1 : i64 {
++            %i = arith.addi %tk, %slot : i64
++            %mp = llvm.getelementptr %mapping[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
++            %p32 = llvm.load %mp : !llvm.ptr -> i32
++            %valid = arith.cmpi sge, %p32, %zero32 : i32
++            scf.if %valid {
++              %p = arith.extui %p32 : i32 to i64
++              %dst_row = arith.muli %p, %row_bytes : i64
++              scf.for %b = %c0 to %fix_bytes step %c1 : i64 {
++                %src_offset = arith.addi %src_row, %b : i64
++                %dst_offset = arith.addi %dst_row, %b : i64
++                %src = llvm.getelementptr %x[%src_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %dst = llvm.getelementptr %out[%dst_offset] : (!llvm.ptr, i64) -> !llvm.ptr, i8
++                %value = llvm.load %src <{alignment = 1 : i64}> : !llvm.ptr -> i8
++                llvm.store %value, %dst <{alignment = 1 : i64}> : i8, !llvm.ptr
++              }
++            }
++          }
++        }
++      }
+       %status = llvm.inline_asm has_side_effects "csrr $0, amestatus", "=r,~{memory}" : () -> i64
+       ame.release : () -> ()
+       %bad_bit = arith.andi %status, %c1 : i64

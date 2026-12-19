@@ -14,7 +14,7 @@ from interfaces.service import TOOLS, invoke
 
 def describe(name, fn):
     params = inspect.signature(fn).parameters
-    kinds = {"limit": "integer", "request_json": "object"}
+    kinds = {"codegen": "boolean", "limit": "integer", "request_json": "object"}
     props = {k: {"type": kinds.get(k, "string")} for k in params}
     required = [k for k, v in params.items() if v.default is inspect.Parameter.empty]
     return dict(

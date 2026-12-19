@@ -17,6 +17,9 @@ def utilization(metrics, hardware, workload):
         else None
         for k in units
     }
+    # A transfer workload uses output bytes as work. Matrix busy cycles
+    # cannot serve as the denominator for a transfer-bandwidth estimate.
+    tile_unit = active.get(primary)
     efficiency = bound = None
     if compute is not None and memory is not None:
         efficiency = max(compute, memory) / cycles
@@ -35,9 +38,7 @@ def utilization(metrics, hardware, workload):
         "roofline_efficiency": efficiency,
         "bound_type": bound,
         "unit_active_ratio": active,
-        "tile_efficiency": util / active[primary]
-        if active[primary] and util is not None
-        else None,
+        "tile_efficiency": util / tile_unit if tile_unit and util is not None else None,
         "hybrid_overlap_ratio": metrics.overlap_cycles / cycles
         if metrics.overlap_cycles is not None
         else None,

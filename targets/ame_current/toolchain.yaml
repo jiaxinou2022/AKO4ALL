@@ -2,7 +2,7 @@ dependencies: ..
 project: ame-optimized-kernels
 source_dir: kernels/moe
 source_files: [get_fused_mapping.mlir, expand_to_fused.mlir]
-build: [bash, scripts/build.sh, candidate]
+build: [bash, backends/gem5/special.sh, moe]
 precheck: toolchains/buddy-0.1.7/bin/buddy-opt
 compiler: toolchains/llvm-24.0.0git-v0.1.7/bin/clang
 linker_script: kernels/moe/link.ld
@@ -20,4 +20,5 @@ simulators:
   gem5:
     executable: AME_gem5/build/RISCV/gem5.opt
     config: AME_gem5/example/ame_config.py
+    config_sha256: 8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6
     functional_cpu: atomic

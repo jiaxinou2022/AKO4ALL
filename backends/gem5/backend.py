@@ -1,4 +1,4 @@
-from evaluation.workloads import moe, rms
+from evaluation.workloads import matmul, moe, rms
 import json
 import os
 import re
@@ -17,6 +17,7 @@ from backends.base import (
     SimulatorBackend,
     VerifyResult,
 )
+from backends.gem5.codegen import assembly, environment
 from backends.gem5.trace_parser import events, hotspots, parse_stats
 from core.auditor import audit_disassembly, audit_source, snapshot
 from core.target_loader import dependencies
@@ -52,6 +53,7 @@ def execute(cmd, log, timeout, **kwargs):
 
 def generate(spec, seed):
     return {
+        "evaluation.workloads.matmul:generate": matmul.generate,
         "evaluation.workloads.moe:generate": moe.generate,
         "evaluation.workloads.rms:generate": rms.generate,
     }[spec["golden_ref"]](spec, seed)
@@ -100,6 +102,15 @@ class Gem5Backend(SimulatorBackend):
             metrics[key] = True
         for key in ("matrix_classes", "op_classes"):
             metrics.pop(key, None)
+        # Resolve optional counters from actual ROI dumps, never from a filename.
+        for key in (
+            "fetch_starved_cycles",
+            "mem_wait_cycles",
+            "ame_busy_cycles",
+            "dep_stall_cycles",
+            "ame_overlap_cycles",
+        ):
+            metrics[key] = None
         return BackendCapabilities(
             ["summary", "detailed"],
             [
@@ -125,23 +136,22 @@ class Gem5Backend(SimulatorBackend):
         project = self.deps / self.tc["project"]
         src = out_dir / "source"
         dest = out_dir / "build"
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if not k.startswith(("AME_", "BUDDY_", "LLVM_", "PYTHONOPTIMIZE"))
-        }
-        env.update(
-            AME_DEPS_ROOT=str(self.deps),
-            AME_BUILD_DIR=str(dest),
-            AME_KERNEL_SOURCE_DIR=str(src),
-            AME_DRIVER_SOURCE=str(project / self.tc["roi_driver"]),
-        )
-        command = self.tc["build"]
-        if self.tc["elf"] == "rmsnorm.elf":
-            env.update(
-                AME_DRIVER_SOURCE=str(self.driver(out_dir)), AME_ELF=self.tc["elf"]
-            )
-            command = ["bash", HERE / "special.sh", "rmsnorm"]
+        env = environment(self.deps, src, dest)
+        env["AME_DRIVER_SOURCE"] = str(project / self.tc["roi_driver"])
+        dest.mkdir()
+        reused = []
+        for name in self.tc["source_files"]:
+            raw, hit = assembly(src / name, self.pack, out_dir.parent, generate=False)
+            if hit:
+                (dest / Path(name).with_suffix(".s")).write_bytes(raw)
+                reused.append(name)
+        (out_dir / "codegen_cache.json").write_text(json.dumps({"asm_reused": reused}))
+        command = list(self.tc["build"])
+        command[1] = HERE.parents[1] / command[1]
+        env["AME_ELF"] = self.tc["elf"]
+        if self.tc["elf"] != "moe_ame.elf":
+            env["AME_DRIVER_SOURCE"] = str(self.driver(out_dir))
+            command[2] = Path(self.tc["elf"]).stem
         execute(command, out_dir / "compile.log", 120, cwd=project, env=env)
         elf = dest / self.tc["elf"]
         dis = out_dir / "kernel.dis"
@@ -152,10 +162,15 @@ class Gem5Backend(SimulatorBackend):
     def driver(self, root, guard=False):
         project = self.deps / self.tc["project"]
         code = (project / self.tc["roi_driver"]).read_text()
-        if self.tc["elf"] == "rmsnorm.elf":
+        if self.tc["elf"] != "moe_ame.elf":
+            name = {"rmsnorm.elf": "rmsnorm", "matmul.elf": "ame_matmul"}[
+                self.tc["elf"]
+            ]
             code = (
                 code[: code.index("int main(")]
-                + (HERE.parents[1] / "evaluation/workloads/rmsnorm/main.c").read_text()
+                + (
+                    HERE.parents[1] / "evaluation/workloads" / name / "main.c"
+                ).read_text()
             )
         if guard:
             code = (
@@ -223,28 +238,22 @@ class Gem5Backend(SimulatorBackend):
         return dest / self.tc["elf"]
 
     def _config(self, root, where, atomic):
-        source = (self.deps / self.config["config"]).read_text()
-        if atomic:
-            source = source.replace("RiscvMinorCPU", "RiscvAtomicSimpleCPU").replace(
-                'mem_mode = "timing"', 'mem_mode = "atomic"'
+        from core.auditor import digest
+
+        if digest(self.deps / self.config["config"]) != self.config.get(
+            "config_sha256"
+        ):
+            raise ValueError(
+                "upstream gem5 configuration changed, review ako_config.py"
             )
-            source, n = re.subn(
-                r"    executeFuncUnits=makeMinorDefaultFUPool\(.*?    \),\n",
-                "",
-                source,
-                flags=re.S,
-            )
-            if n != 1 or 'mem_mode = "atomic"' not in source:
-                raise ValueError("incompatible Atomic configuration")
-        else:
-            pcs = audit_disassembly(root / "kernel.dis", self.pack["isa_manifest"])
-            setup, marker, _ = source.partition("root = Root(")
-            if not marker:
-                raise ValueError("incompatible timing configuration")
-            source = setup + f"roi_pcs = {pcs!r}\n" + (HERE / "probe.inc").read_text()
+        source = (HERE / "ako_config.py").read_text()
         path = where / "config.py"
-        path.write_text(source)
-        return path
+        path.write_text(source + (HERE / "probe.inc").read_text())
+        args = [path, "--cpu", "atomic" if atomic else "minor"]
+        if not atomic:
+            pcs = audit_disassembly(root / "kernel.dis", self.pack["isa_manifest"])
+            args.extend(["--roi-pcs", *map(str, pcs)])
+        return args
 
     def _simulate(self, elf, spec, where, timeout, atomic=False, debug=(), seed=42):
         where.mkdir(parents=True, exist_ok=True)
@@ -266,7 +275,7 @@ class Gem5Backend(SimulatorBackend):
                 "-d",
                 where,
                 *debug,
-                cfg,
+                *cfg,
                 "--cmd",
                 f"{d / 'build' / elf.name} {req} {output}",
             ]

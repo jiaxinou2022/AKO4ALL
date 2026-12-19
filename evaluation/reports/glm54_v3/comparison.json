@@ -1,0 +1,733 @@
+{
+  "expand_tail": {
+    "v2": {
+      "calls": {
+        "get_target_info": 4,
+        "precheck_kernel": 10,
+        "eval_kernel": 9,
+        "query_profile": 7,
+        "restore_run": 2
+      },
+      "attempts": {
+        "precheck_pass": 9,
+        "effective_perf_eval": 6,
+        "syntax_retry": 1,
+        "restored": 2,
+        "audit_fail": 1,
+        "ame_register_transfer": 2
+      },
+      "failed_stages": {
+        "audit_source": 1,
+        "build": 2
+      },
+      "wall_time_between_first_last_call_s": 1219.3,
+      "mcp_s": 56.5,
+      "best_curve": [
+        80632,
+        59033,
+        41395,
+        40251,
+        40251,
+        27276
+      ],
+      "regressions": 1,
+      "trials": [
+        {
+          "step": 4,
+          "run_id": "20261218T143828183779-46c4a152",
+          "parent_step": null,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "baseline",
+          "counters": {
+            "roi_cycles": 80632,
+            "dyn_loads": 401,
+            "dyn_stores": 577,
+            "data_write_bytes": 647,
+            "int_alu_insts": 2351,
+            "committed_branches": 661,
+            "mispredicted_branches": 29,
+            "fetch_bytes": 80576,
+            "ame_insts": 2,
+            "ame_busy_cycles": 32,
+            "instructions": 3345,
+            "data_read_bytes": 574
+          },
+          "best_so_far": 80632,
+          "effective_index": 1
+        },
+        {
+          "step": 8,
+          "run_id": "20261218T144057430465-ee931999",
+          "parent_step": 4,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] generic tail copy as 8B/4B/1B chunk loops instead of byte loop: 63 iters -> 7+1+3 per route, expect ~3345 -> ~1900 insts, roi 80632 -> ~45K",
+          "delta_vs_parent": -21599,
+          "counters": {
+            "roi_cycles": 59033,
+            "dyn_loads": 408,
+            "dyn_stores": 584,
+            "data_write_bytes": 703,
+            "int_alu_insts": 1137,
+            "committed_branches": 353,
+            "mispredicted_branches": 45,
+            "fetch_bytes": 44800,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 2145,
+            "data_read_bytes": 630
+          },
+          "best_so_far": 59033,
+          "effective_index": 2
+        },
+        {
+          "step": 11,
+          "run_id": "20261218T144200124247-0163611d",
+          "parent_step": 8,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] wide 8B/4B/1B zero fill of padding-row tail instead of byte stores: 63 -> 11 iterations per padding row, 3 rows, expect ~2145 -> ~1600 insts, roi 59033 -> ~45K",
+          "delta_vs_parent": -17638,
+          "counters": {
+            "roi_cycles": 41395,
+            "dyn_loads": 408,
+            "dyn_stores": 584,
+            "data_write_bytes": 703,
+            "int_alu_insts": 677,
+            "committed_branches": 201,
+            "mispredicted_branches": 47,
+            "fetch_bytes": 23424,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 1685,
+            "data_read_bytes": 630
+          },
+          "best_so_far": 41395,
+          "effective_index": 3
+        },
+        {
+          "step": 16,
+          "run_id": "20261218T144600827230-7aa5f49a",
+          "parent_step": 11,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] replace alignment=1 i64 chunk loop (expanded by LLVM into 8 lbu + 7 slli/or + 8 sb) with explicit 8-way byte unrolled loop: ~33 -> ~19 inst per 8B, 7 chunks x 6 routes, expect ~1685 -> ~1100 insts, roi 41395 -> ~28K",
+          "delta_vs_parent": -1144,
+          "counters": {
+            "roi_cycles": 40251,
+            "dyn_loads": 404,
+            "dyn_stores": 580,
+            "data_write_bytes": 671,
+            "int_alu_insts": 792,
+            "committed_branches": 211,
+            "mispredicted_branches": 43,
+            "fetch_bytes": 25472,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 1792,
+            "data_read_bytes": 590
+          },
+          "best_so_far": 40251,
+          "effective_index": 4
+        },
+        {
+          "step": 20,
+          "run_id": "20261218T144904607719-6e9d214c",
+          "parent_step": 16,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[MemRead] runtime-aligned zero fill of padding tail: byte stores up to 8B boundary (<=7), then honest alignment=8 sd zero words, then byte remainder; ~63 DRAM accesses -> ~14 per padding row, 3 rows, expect ~150 fewer data accesses (~4.5K cycles), roi 40251 -> ~36K",
+          "delta_vs_parent": 3792,
+          "counters": {
+            "roi_cycles": 44043,
+            "dyn_loads": 405,
+            "dyn_stores": 434,
+            "data_write_bytes": 679,
+            "int_alu_insts": 916,
+            "committed_branches": 234,
+            "mispredicted_branches": 56,
+            "fetch_bytes": 29248,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 1774,
+            "data_read_bytes": 606
+          },
+          "best_so_far": 40251,
+          "effective_index": 5
+        },
+        {
+          "step": 24,
+          "run_id": "20261218T145542812001-18106cc0",
+          "parent_step": 16,
+          "attempt_kind": "audit_fail",
+          "hypothesis": "[committed_insts] honest runtime-aligned src loads: byte-copy <=7 lead bytes, then alignment=8 ld per 8B word (address proven aligned) with alignment=1 store (LLVM byte-expands stores, which are cheap), then byte tail. Inst count ~flat (+~25 setup/lead per route), loads 378 -> ~114. If blocking load latency is costly expect ~-5K cycles, else ~+1K; test 40251 -> ~35K",
+          "failed_stage": "audit_source",
+          "diagnostic": "source_audit"
+        },
+        {
+          "step": 26,
+          "run_id": "20261218T145621618692-4c7c8803",
+          "parent_step": 16,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] honest runtime-aligned src loads via GEP: byte-copy <=7 lead bytes, then alignment=8 ld per 8B word (address proven aligned at runtime) with alignment=1 store (byte-expanded), then byte tail. Inst ~flat, loads 378 -> ~114; if blocking load latency is costly expect ~-5K cycles, else ~+1K; test 40251 -> ~35K",
+          "delta_vs_parent": -12975,
+          "counters": {
+            "roi_cycles": 27276,
+            "dyn_loads": 138,
+            "dyn_stores": 599,
+            "data_write_bytes": 823,
+            "int_alu_insts": 1135,
+            "committed_branches": 238,
+            "mispredicted_branches": 64,
+            "fetch_bytes": 26944,
+            "ame_insts": 2,
+            "ame_busy_cycles": 32,
+            "instructions": 1891,
+            "data_read_bytes": 822
+          },
+          "best_so_far": 27276,
+          "effective_index": 6
+        },
+        {
+          "step": 28,
+          "run_id": "20261218T145757000851-9d3f1f13",
+          "parent_step": 26,
+          "attempt_kind": "ame_register_transfer",
+          "hypothesis": "[committed_insts] drop the dead !bytes matrix-state iter_args from generic token/slot/block loops (tile is stored immediately, chain never used): removes phi copies across hot loops and shortens the matrix live range, expect spills/reloads 34 -> ~24 and inst -60, roi 27276 -> ~25.5K",
+          "failed_stage": "build",
+          "diagnostic": "ame_register_transfer"
+        },
+        {
+          "step": 30,
+          "run_id": "20261218T145823378852-80ce388e",
+          "parent_step": 26,
+          "attempt_kind": "ame_register_transfer",
+          "hypothesis": "[committed_insts] drop dead !bytes matrix-state iter_args from generic token/slot/block loops and seed each route with a locally built zero matrix (msettyp+mzero per valid route, 2 AME ops ~32 issue cycles) to shorten the matrix live range across hot loops: expect spills/reloads 34 -> ~24 and inst -40 net of the per-route seed, roi 27276 -> ~25.5K",
+          "failed_stage": "build",
+          "diagnostic": "ame_register_transfer"
+        }
+      ]
+    },
+    "v3": {
+      "calls": {
+        "get_target_info": 4,
+        "precheck_kernel": 10,
+        "eval_kernel": 7,
+        "query_profile": 7,
+        "restore_run": 1
+      },
+      "attempts": {
+        "precheck_pass": 7,
+        "effective_perf_eval": 7,
+        "syntax_retry": 1,
+        "audit_fail": 1,
+        "codegen_warning": 1,
+        "restored": 1
+      },
+      "failed_stages": {},
+      "wall_time_between_first_last_call_s": 1382.6,
+      "mcp_s": 69.4,
+      "best_curve": [
+        80632,
+        58894,
+        45400,
+        34708,
+        31337,
+        22804,
+        22804
+      ],
+      "regressions": 1,
+      "trials": [
+        {
+          "step": 3,
+          "run_id": "20261219T131447700709-3f8370d3",
+          "parent_step": null,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "baseline",
+          "counters": {
+            "roi_cycles": 80632,
+            "dyn_loads": 401,
+            "dyn_stores": 577,
+            "data_write_bytes": 647,
+            "int_alu_insts": 2351,
+            "committed_branches": 661,
+            "mispredicted_branches": 29,
+            "fetch_bytes": 80576,
+            "ame_insts": 2,
+            "ame_busy_cycles": 32,
+            "instructions": 3345,
+            "data_read_bytes": 574
+          },
+          "best_so_far": 80632,
+          "effective_index": 1
+        },
+        {
+          "step": 6,
+          "run_id": "20261219T131614229037-831d6e22",
+          "parent_step": 3,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] Generic path byte tail (63 B rows, 6 routes, 378 iterations) replaced by unaligned 8 B copies: 7 aligned-prefix iterations + 1 overlapping final block at row_bytes-8, rows < 8 keep byte loop. Expect committed_insts 3345 -> ~700, ifetch_bytes 80576 -> ~17000, roi_cycles 80632 -> ~18000.",
+          "delta_vs_parent": -21738,
+          "counters": {
+            "roi_cycles": 58894,
+            "dyn_loads": 423,
+            "dyn_stores": 594,
+            "data_write_bytes": 741,
+            "int_alu_insts": 1018,
+            "committed_branches": 331,
+            "mispredicted_branches": 39,
+            "fetch_bytes": 44480,
+            "ame_insts": 2,
+            "ame_busy_cycles": 32,
+            "instructions": 2054,
+            "data_read_bytes": 716
+          },
+          "best_so_far": 58894,
+          "effective_index": 2
+        },
+        {
+          "step": 15,
+          "run_id": "20261219T132604632337-4ee48c8a",
+          "parent_step": 6,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[roi_cycles] Replace byte stores in generic path with destination-aligned wide stores (lead bytes, 8-byte words, overlapping 4/2/1 tail) for both the copy tail and padding zero rows. Stores are DRAM transactions (~100 cycles each): expect dyn_stores ~594 -> ~200, data_write_bytes up, committed_insts 2054 -> ~2300, roi_cycles 58894 -> ~30000.",
+          "delta_vs_parent": -13494,
+          "counters": {
+            "roi_cycles": 45400,
+            "dyn_loads": 435,
+            "dyn_stores": 133,
+            "data_write_bytes": 783,
+            "int_alu_insts": 1550,
+            "committed_branches": 236,
+            "mispredicted_branches": 71,
+            "fetch_bytes": 29440,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 2140,
+            "data_read_bytes": 926
+          },
+          "best_so_far": 45400,
+          "effective_index": 3
+        },
+        {
+          "step": 19,
+          "run_id": "20261219T132744043207-3a0fe4b8",
+          "parent_step": 15,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[MemRead] Replace the 8-lbu word gather with two aligned ld + srl/sll/or funnel (last word keeps byte loads; unaligned-before-row source base falls back). Expect dyn_loads 435 -> ~220, committed_insts 2140 -> ~1750, roi_cycles 45400 -> ~24000.",
+          "delta_vs_parent": -10692,
+          "counters": {
+            "roi_cycles": 34708,
+            "dyn_loads": 225,
+            "dyn_stores": 140,
+            "data_write_bytes": 839,
+            "int_alu_insts": 1211,
+            "committed_branches": 250,
+            "mispredicted_branches": 88,
+            "fetch_bytes": 27904,
+            "ame_insts": 2,
+            "ame_busy_cycles": 48,
+            "instructions": 1598,
+            "data_read_bytes": 1343
+          },
+          "best_so_far": 34708,
+          "effective_index": 4
+        },
+        {
+          "step": 22,
+          "run_id": "20261219T133054446478-4ff4ca39",
+          "parent_step": 19,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] Funnel loop unrolled x2 (step 16 + trailing single word), aligned-source path loops over all words without a separate last-word gather; last word keeps byte gather to stay inside the row. Expect committed_insts 1598 -> ~1470, committed_branches 250 -> ~230, roi_cycles 34708 -> ~31000.",
+          "delta_vs_parent": -3371,
+          "counters": {
+            "roi_cycles": 31337,
+            "dyn_loads": 218,
+            "dyn_stores": 138,
+            "data_write_bytes": 823,
+            "int_alu_insts": 1182,
+            "committed_branches": 239,
+            "mispredicted_branches": 81,
+            "fetch_bytes": 26176,
+            "ame_insts": 2,
+            "ame_busy_cycles": 32,
+            "instructions": 1560,
+            "data_read_bytes": 1207
+          },
+          "best_so_far": 31337,
+          "effective_index": 5
+        },
+        {
+          "step": 25,
+          "run_id": "20261219T133515180571-300da8a3",
+          "parent_step": 22,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[roi_cycles] Three-pass generic path: copy pass uses one AME 64 B block for rows whose tail >= 56 (overrun <= 8 B into row p+1, requires t+1<n and p+1<m), zero pass moved after copies (AME block when p+1<m), fix-up pass recopies first 64-tail bytes of every valid target. Expect committed_insts 1560 -> ~900, ame_insts 2 -> ~14, dyn_stores 138 -> ~90, roi_cycles 31337 -> ~20000.",
+          "delta_vs_parent": -8533,
+          "counters": {
+            "roi_cycles": 22804,
+            "dyn_loads": 159,
+            "dyn_stores": 99,
+            "data_write_bytes": 987,
+            "int_alu_insts": 799,
+            "committed_branches": 204,
+            "mispredicted_branches": 50,
+            "fetch_bytes": 19840,
+            "ame_insts": 4,
+            "ame_busy_cycles": 80,
+            "instructions": 1096,
+            "data_read_bytes": 1288
+          },
+          "best_so_far": 22804,
+          "effective_index": 6
+        },
+        {
+          "step": 28,
+          "run_id": "20261219T133711136117-9a40b970",
+          "parent_step": 25,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] Drop matrix iter_args across token/slot loops; rebuild zero matrix per valid route (msettyp+mzero) as block-loop seed to cut cross-loop register pressure and stack reloads. Expect ame_insts 4 -> ~12 (+~130 busy cycles), dynamic stack reloads ~70 -> ~40, committed_insts 1096 -> ~1000, roi_cycles 22804 -> ~20500.",
+          "delta_vs_parent": 4167,
+          "counters": {
+            "roi_cycles": 26971,
+            "dyn_loads": 187,
+            "dyn_stores": 99,
+            "data_write_bytes": 987,
+            "int_alu_insts": 795,
+            "committed_branches": 205,
+            "mispredicted_branches": 50,
+            "fetch_bytes": 22400,
+            "ame_insts": 16,
+            "ame_busy_cycles": 272,
+            "instructions": 1132,
+            "data_read_bytes": 1608
+          },
+          "best_so_far": 22804,
+          "effective_index": 7
+        }
+      ]
+    },
+    "same_budget": {
+      "including_baseline": 6,
+      "v2": 27276,
+      "v3": 22804
+    }
+  },
+  "ame_matmul": {
+    "v2": {
+      "calls": {
+        "get_target_info": 1,
+        "precheck_kernel": 10,
+        "eval_kernel": 7,
+        "restore_run": 3,
+        "query_profile": 6
+      },
+      "attempts": {
+        "precheck_pass": 7,
+        "effective_perf_eval": 4,
+        "ame_register_transfer": 2,
+        "restored": 3,
+        "syntax_retry": 3,
+        "functional_fail": 1
+      },
+      "failed_stages": {
+        "audit": 2,
+        "functional": 1
+      },
+      "wall_time_between_first_last_call_s": 697.2,
+      "mcp_s": 23.5,
+      "best_curve": [
+        19747,
+        19747,
+        19070,
+        18764
+      ],
+      "regressions": 0,
+      "trials": [
+        {
+          "step": 3,
+          "run_id": "20261218T145907762566-bea3db92",
+          "parent_step": null,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "baseline",
+          "counters": {
+            "roi_cycles": 19747,
+            "dyn_loads": 34,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 80,
+            "committed_branches": 168,
+            "mispredicted_branches": 8,
+            "fetch_bytes": 23552,
+            "ame_insts": 112,
+            "ame_busy_cycles": 2304,
+            "instructions": 247,
+            "data_read_bytes": 4120
+          },
+          "best_so_far": 19747,
+          "effective_index": 1
+        },
+        {
+          "step": 5,
+          "run_id": "20261218T145953970193-d237dce8",
+          "parent_step": 3,
+          "attempt_kind": "ame_register_transfer",
+          "hypothesis": "[committed_insts] hoist loop-invariant msettyp x3, asettyp and shared B tile load out of the tile loop: AME ops per tile 7 -> 5, scalar setup removed, expect ~247 -> ~140 insts and ifetch scaled likewise, roi 19747 -> ~12K",
+          "failed_stage": "audit",
+          "diagnostic": "ame_register_transfer"
+        },
+        {
+          "step": 7,
+          "run_id": "20261218T150032582394-f670681c",
+          "parent_step": 3,
+          "attempt_kind": "ame_register_transfer",
+          "hypothesis": "[committed_insts] share one msettyp-typed matrix as the descriptor source for the A load, shared B load and result move (all i32 4x4): AME ops per tile 7 -> 5, expect ~247 -> ~215 insts, ifetch scaled, roi 19747 -> ~17K",
+          "failed_stage": "audit",
+          "diagnostic": "ame_register_transfer"
+        },
+        {
+          "step": 14,
+          "run_id": "20261218T150442633505-9955a2fc",
+          "parent_step": 3,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] 将 scf.for 计数循环改为指针推进的 do-while（scf.while 的 AME 体置于条件区、底部 bne 判断），去掉每 tile 的计数器 addi 与上限比较，b 指针经 iter_args 携带免去每 tile 重建；每 tile 动态指令约 15 条降至约 12-13 条，预计 ROI 指令 247->约 205，周期 19747->约 16500-17000。",
+          "delta_vs_parent": 0,
+          "counters": {
+            "roi_cycles": 19747,
+            "dyn_loads": 34,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 80,
+            "committed_branches": 91,
+            "mispredicted_branches": 3,
+            "fetch_bytes": 23552,
+            "ame_insts": 112,
+            "ame_busy_cycles": 2304,
+            "instructions": 247,
+            "data_read_bytes": 4120
+          },
+          "best_so_far": 19747,
+          "effective_index": 2
+        },
+        {
+          "step": 18,
+          "run_id": "20261218T150706410146-fb5d580e",
+          "parent_step": 3,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] 主循环展开 4 路，每 4 tile 一轮迭代，将每 tile 的 4 条标量循环开销（a/out 指针 addi、倒计数 addi、bnez）摊薄为 10 条/4 tile；余数 tile（tiles%4）走原 scf.for 路径，语义与全域 1..256 保持一致。tiles=16 时预计 ROI 指令 247->约 215，周期 19747->约 17500。",
+          "delta_vs_parent": -677,
+          "counters": {
+            "roi_cycles": 19070,
+            "dyn_loads": 34,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 58,
+            "committed_branches": 58,
+            "mispredicted_branches": 4,
+            "fetch_bytes": 22720,
+            "ame_insts": 112,
+            "ame_busy_cycles": 2304,
+            "instructions": 225,
+            "data_read_bytes": 4120
+          },
+          "best_so_far": 19070,
+          "effective_index": 3
+        },
+        {
+          "step": 22,
+          "run_id": "20261218T150831353816-c21d9417",
+          "parent_step": 18,
+          "attempt_kind": "functional_fail",
+          "hypothesis": "[committed_insts] 主循环展开由 4 路改为 8 路，每 8 tile 一轮迭代，每 tile 标量循环开销从 2.5 条降至 1.25 条；按上轮实测每条标量约 42 周期估算，预计 ROI 指令 225->约 213，周期 19070->约 18600。",
+          "failed_stage": "functional",
+          "diagnostic": "functional_mismatch"
+        },
+        {
+          "step": 24,
+          "run_id": "20261218T150912219695-ba0c33db",
+          "parent_step": 18,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] 主循环展开 8 路（已修正每轮步长为 128 个 i32 元素 = 8 tile），每 tile 标量循环开销从 2.5 条降至 1.25 条；预计 ROI 指令 225->约 213，周期 19070->约 18600。",
+          "delta_vs_parent": -306,
+          "counters": {
+            "roi_cycles": 18764,
+            "dyn_loads": 34,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 56,
+            "committed_branches": 40,
+            "mispredicted_branches": 4,
+            "fetch_bytes": 22336,
+            "ame_insts": 112,
+            "ame_busy_cycles": 2304,
+            "instructions": 223,
+            "data_read_bytes": 3864
+          },
+          "best_so_far": 18764,
+          "effective_index": 4
+        }
+      ]
+    },
+    "v3": {
+      "calls": {
+        "get_target_info": 2,
+        "precheck_kernel": 13,
+        "eval_kernel": 6,
+        "query_profile": 4,
+        "restore_run": 3
+      },
+      "attempts": {
+        "precheck_pass": 7,
+        "effective_perf_eval": 5,
+        "syntax_retry": 5,
+        "codegen_warning": 1,
+        "restored": 3,
+        "functional_fail": 1
+      },
+      "failed_stages": {
+        "functional": 1
+      },
+      "wall_time_between_first_last_call_s": 740.2,
+      "mcp_s": 29.8,
+      "best_curve": [
+        19747,
+        15954,
+        15903,
+        12773,
+        12773
+      ],
+      "regressions": 0,
+      "trials": [
+        {
+          "step": 3,
+          "run_id": "20261219T133925538325-75ca2ce9",
+          "parent_step": null,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "baseline",
+          "counters": {
+            "roi_cycles": 19747,
+            "dyn_loads": 34,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 80,
+            "committed_branches": 168,
+            "mispredicted_branches": 8,
+            "fetch_bytes": 23552,
+            "ame_insts": 112,
+            "ame_busy_cycles": 2304,
+            "instructions": 247,
+            "data_read_bytes": 4120
+          },
+          "best_so_far": 19747,
+          "effective_index": 1
+        },
+        {
+          "step": 9,
+          "run_id": "20261219T134030733309-ccd806f5",
+          "parent_step": 3,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[ame_insts] 仅提升只读 B 的 msettyp+mls.rm 出循环并以 iter_args 携带，A/输出/ACC 保持在循环内；每 tile 少 1 条 mls.rm 及其 dtype 配置，预期 ame_insts 112->96、store_load_pairs==0，ROI 预期下降约 15-20%",
+          "delta_vs_parent": -3793,
+          "counters": {
+            "roi_cycles": 15954,
+            "dyn_loads": 19,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 82,
+            "committed_branches": 96,
+            "mispredicted_branches": 3,
+            "fetch_bytes": 18816,
+            "ame_insts": 97,
+            "ame_busy_cycles": 1824,
+            "instructions": 219,
+            "data_read_bytes": 1112
+          },
+          "best_so_far": 15954,
+          "effective_index": 2
+        },
+        {
+          "step": 14,
+          "run_id": "20261219T134418638868-7638a10e",
+          "parent_step": 9,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[committed_insts] 用 scf.while 指针迭代替代计数循环，去掉每 tile 的 addi 计数器，每 tile 12->11 条指令，预期 committed_insts 219->约203，ROI 约 -7%",
+          "delta_vs_parent": -51,
+          "counters": {
+            "roi_cycles": 15903,
+            "dyn_loads": 19,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 78,
+            "committed_branches": 62,
+            "mispredicted_branches": 3,
+            "fetch_bytes": 18816,
+            "ame_insts": 97,
+            "ame_busy_cycles": 1824,
+            "instructions": 215,
+            "data_read_bytes": 2136
+          },
+          "best_so_far": 15903,
+          "effective_index": 3
+        },
+        {
+          "step": 16,
+          "run_id": "20261219T134512454677-c81cc0ff",
+          "parent_step": 14,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[ame_insts] 把上一轮 lhs/tile/res 作为下一轮 mls.rm/mmov.m.a/mzero.2d.acc 的类型种子经 while iter_args 携带，msettyp×2+asettyp 提到循环外；每 tile 8->5 条矩阵指令，预期 ame_insts 97->约81、ROI 约 -30%",
+          "delta_vs_parent": -3130,
+          "counters": {
+            "roi_cycles": 12773,
+            "dyn_loads": 19,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 79,
+            "committed_branches": 80,
+            "mispredicted_branches": 3,
+            "fetch_bytes": 14976,
+            "ame_insts": 52,
+            "ame_busy_cycles": 1104,
+            "instructions": 171,
+            "data_read_bytes": 2136
+          },
+          "best_so_far": 12773,
+          "effective_index": 4
+        },
+        {
+          "step": 24,
+          "run_id": "20261219T134832776652-46731e44",
+          "parent_step": 16,
+          "attempt_kind": "functional_fail",
+          "hypothesis": "[committed_insts] while 循环体展开 x2（两 tile 共用指针/计数更新），迭代内用前一结果链式作类型种子，不增加栈存取；每 2 tile 少 1 条 addi 和 1 条 bnez，预期 committed_insts 171->约155、ROI 约 -2%",
+          "failed_stage": "functional",
+          "diagnostic": "functional_mismatch"
+        },
+        {
+          "step": 27,
+          "run_id": "20261219T135026349414-d36d6179",
+          "parent_step": 16,
+          "attempt_kind": "effective_perf_eval",
+          "hypothesis": "[roi_cycles] 把 A 的 mls.rm 提到 mzero.2d.acc 之前（两者无依赖），指令数不变；若矩阵加载可与清零重叠则每 tile 省约 100 周期（-12%），若矩阵单元串行则持平",
+          "delta_vs_parent": 0,
+          "counters": {
+            "roi_cycles": 12773,
+            "dyn_loads": 19,
+            "dyn_stores": 16,
+            "data_write_bytes": 1024,
+            "int_alu_insts": 79,
+            "committed_branches": 80,
+            "mispredicted_branches": 3,
+            "fetch_bytes": 14976,
+            "ame_insts": 52,
+            "ame_busy_cycles": 1104,
+            "instructions": 171,
+            "data_read_bytes": 1112
+          },
+          "best_so_far": 12773,
+          "effective_index": 5
+        }
+      ]
+    },
+    "same_budget": {
+      "including_baseline": 4,
+      "v2": 18764,
+      "v3": 12773
+    }
+  }
+}

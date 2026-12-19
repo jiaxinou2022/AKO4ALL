@@ -1,0 +1,56 @@
+{
+  "synthetic": {
+    "items": [
+      {
+        "workload": "expand_tail",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "glm54-v3-expand",
+        "run": "20261219T133515180571-300da8a3",
+        "baseline_run": "20261219T131447700709-3f8370d3",
+        "source": "5833d81f97d955e5156ac25e3fbfe14bdba514787083402a83aed5c3dc39ce5b",
+        "source_files": {
+          "source/expand_to_fused.mlir": "d59ff90461218975c1557fff761e3108b9c2a7ff0eb75bbf53b003ffd6f2932a",
+          "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+        },
+        "input": {
+          "adapter": "moe_expand_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+        "baseline": 80632,
+        "cycles": 22804,
+        "abi_source": "c99959611c23804f4e750634c1df96bcc875bb3cfb00f8659db669bb6aec4080"
+      },
+      {
+        "workload": "ame_matmul",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "glm54-v3-mat",
+        "run": "20261219T134512454677-c81cc0ff",
+        "baseline_run": "20261219T133925538325-75ca2ce9",
+        "source": "5833d81f97d955e5156ac25e3fbfe14bdba514787083402a83aed5c3dc39ce5b",
+        "source_files": {
+          "source/matmul.mlir": "e31bf0f9275695e3f0586690a87e558e37f272eb2ad9688323e55de4701b6961"
+        },
+        "input": {
+          "adapter": "ame_matmul_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+        "baseline": 19747,
+        "cycles": 12773,
+        "abi_source": "75463b2b606d50157e9c3b8c9253582c089dbb3e54282097fea48372c5cb59ba"
+      }
+    ],
+    "geomean": 2.33804199178998,
+    "regression_limit": 0.02,
+    "passed": true
+  }
+}

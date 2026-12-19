@@ -36,6 +36,8 @@ def parse_stats(path, mapping, rois):
     counts = {k: delta(prefix + k) for k in mapping["op_classes"]}
     matrix = [delta(prefix + k) for k in mapping["matrix_classes"]]
     counts.update(
+        committed_branches=delta(mapping.get("committed_branches")),
+        mispredicted_branches=delta(mapping.get("mispredicted_branches")),
         AME=sum(matrix) if None not in matrix else None,
         committed_insts=committed,
         op_class_total=total,
@@ -58,10 +60,34 @@ def parse_stats(path, mapping, rois):
         total_dram_bytes=volume,
         ifetch_share=share,
     )
+    counters = {
+        k: delta(mapping.get(k))
+        for k in (
+            "fetch_starved_cycles",
+            "mem_wait_cycles",
+            "ame_busy_cycles",
+            "dep_stall_cycles",
+        )
+    }
+    busy = counters["ame_busy_cycles"]
+    overlap = delta(mapping.get("ame_overlap_cycles"))
+    if any(v is not None and not 0 <= v <= cycles for v in counters.values()) or (
+        overlap is not None and (busy is None or not 0 <= overlap <= busy)
+    ):
+        raise ValueError("invalid ROI active cycles")
+    stalls = None
+    if None not in counters.values():
+        other = cycles - sum(counters.values())
+        if other < 0:
+            raise ValueError("overlapping ROI categories")
+        stalls = dict(**counters, other_or_active_cycles=other)
     return CanonicalMetrics(
         cycles,
         sum(int(r[2]) for r in rois),
         volume,
+        active_cycles={"matrix_ame": busy} if busy is not None else {},
+        overlap_cycles=overlap,
+        stalls=stalls,
         isa_mix=mix,
         memory=mem,
         ifetch_bytes=fetch,

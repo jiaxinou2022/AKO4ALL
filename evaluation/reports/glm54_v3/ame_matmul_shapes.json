@@ -1,0 +1,106 @@
+[
+  {
+    "version": "v2",
+    "run_id": "20261219T131502683831-2300c24a",
+    "shape": [
+      1
+    ],
+    "input_sha256": "d3dc4cc84e4f4c91c31c72b5f7509d7ba0ea043ad76ef499b6f8b57fa657aaa5",
+    "roi_cycles": 2286,
+    "instructions": 44,
+    "ifetch_bytes": 2624,
+    "loads": 4,
+    "stores": 1
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131502683831-2300c24a",
+    "shape": [
+      8
+    ],
+    "input_sha256": "b8335486722d5c29f200cc949a092e67be31285dcb64f761ec9543b7b1e8cf6c",
+    "roi_cycles": 9842,
+    "instructions": 126,
+    "ifetch_bytes": 11648,
+    "loads": 18,
+    "stores": 8
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131502683831-2300c24a",
+    "shape": [
+      17
+    ],
+    "input_sha256": "8a3648d355ce5fbc2db2beb23bcbbc3f05ce4f11ab048b2ffbf43298ce2e6199",
+    "roi_cycles": 19798,
+    "instructions": 246,
+    "ifetch_bytes": 23616,
+    "loads": 36,
+    "stores": 17
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131502683831-2300c24a",
+    "shape": [
+      256
+    ],
+    "input_sha256": "deee05a36c37124ca5ac6d6a2138f29aba327025add5022b16d5441d87eed31a",
+    "roi_cycles": 285509,
+    "instructions": 3133,
+    "ifetch_bytes": 339136,
+    "loads": 514,
+    "stores": 256
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T134512454677-c81cc0ff",
+    "shape": [
+      1
+    ],
+    "input_sha256": "d3dc4cc84e4f4c91c31c72b5f7509d7ba0ea043ad76ef499b6f8b57fa657aaa5",
+    "roi_cycles": 2060,
+    "instructions": 36,
+    "ifetch_bytes": 2368,
+    "loads": 4,
+    "stores": 1
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T134512454677-c81cc0ff",
+    "shape": [
+      8
+    ],
+    "input_sha256": "b8335486722d5c29f200cc949a092e67be31285dcb64f761ec9543b7b1e8cf6c",
+    "roi_cycles": 7134,
+    "instructions": 99,
+    "ifetch_bytes": 8320,
+    "loads": 11,
+    "stores": 8
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T134512454677-c81cc0ff",
+    "shape": [
+      17
+    ],
+    "input_sha256": "8a3648d355ce5fbc2db2beb23bcbbc3f05ce4f11ab048b2ffbf43298ce2e6199",
+    "roi_cycles": 13199,
+    "instructions": 180,
+    "ifetch_bytes": 15808,
+    "loads": 20,
+    "stores": 17
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T134512454677-c81cc0ff",
+    "shape": [
+      256
+    ],
+    "input_sha256": "deee05a36c37124ca5ac6d6a2138f29aba327025add5022b16d5441d87eed31a",
+    "roi_cycles": 180564,
+    "instructions": 2331,
+    "ifetch_bytes": 214592,
+    "loads": 259,
+    "stores": 256
+  }
+]

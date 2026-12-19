@@ -1,0 +1,23 @@
+{
+  "workload": "expand_tail",
+  "target": "ame_current",
+  "backend": "gem5",
+  "task": "glm54-v3-expand",
+  "run": "20261219T133515180571-300da8a3",
+  "baseline_run": "20261219T131447700709-3f8370d3",
+  "source": "c99959611c23804f4e750634c1df96bcc875bb3cfb00f8659db669bb6aec4080",
+  "source_files": {
+    "source/expand_to_fused.mlir": "d59ff90461218975c1557fff761e3108b9c2a7ff0eb75bbf53b003ffd6f2932a",
+    "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+  },
+  "input": {
+    "adapter": "moe_expand_v1",
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+  "baseline": 80632,
+  "cycles": 22804
+}

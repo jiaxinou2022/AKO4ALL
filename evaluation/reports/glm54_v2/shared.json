@@ -1,0 +1,104 @@
+{
+  "synthetic": {
+    "items": [
+      {
+        "workload": "expand_tail",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "glm54-v2-expand",
+        "run": "20261218T145621618692-4c7c8803",
+        "baseline_run": "20261218T143828183779-46c4a152",
+        "source": "7abfee0f1114c7bd87cfc434f0b9649ed95b605436a2a491c2c9412af06c8844",
+        "source_files": {
+          "source/expand_to_fused.mlir": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9",
+          "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+        },
+        "input": {
+          "adapter": "moe_expand_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+        "baseline": 80632,
+        "cycles": 27276,
+        "abi_source": "c7923fee51cb35bc2813ae10246f8017da53507907207f20285edaefcfa546bb"
+      },
+      {
+        "workload": "ame_matmul",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "glm54-v2-mat",
+        "run": "20261218T150912219695-ba0c33db",
+        "baseline_run": "20261218T145907762566-bea3db92",
+        "source": "7abfee0f1114c7bd87cfc434f0b9649ed95b605436a2a491c2c9412af06c8844",
+        "source_files": {
+          "source/matmul.mlir": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32"
+        },
+        "input": {
+          "adapter": "ame_matmul_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+        "baseline": 19747,
+        "cycles": 18764,
+        "abi_source": "c2db8163eb8d035fb1466a6f1a48a0a478490b63583cdb645bab065a5c06d566"
+      },
+      {
+        "workload": "mapping_small",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "v2-fixed-mapping_small",
+        "run": "20261218T150011664761-fa724933",
+        "baseline_run": "20261218T143813006321-eedef7eb",
+        "source": "7abfee0f1114c7bd87cfc434f0b9649ed95b605436a2a491c2c9412af06c8844",
+        "source_files": {
+          "source/expand_to_fused.mlir": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9",
+          "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+        },
+        "input": {
+          "adapter": "moe_mapping_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "75f13021cc9508f60d3b0c413c0923e744c9022b13d57d07481e52eb85ef14cd",
+        "baseline": 29462,
+        "cycles": 29462,
+        "abi_source": "c7923fee51cb35bc2813ae10246f8017da53507907207f20285edaefcfa546bb"
+      },
+      {
+        "workload": "sf_row",
+        "target": "ame_current",
+        "backend": "gem5",
+        "task": "v2-sf-long",
+        "run": "20261218T150011678502-437f4839",
+        "baseline_run": "20261218T144017063266-385a794c",
+        "source": "7abfee0f1114c7bd87cfc434f0b9649ed95b605436a2a491c2c9412af06c8844",
+        "source_files": {
+          "source/expand_to_fused.mlir": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9",
+          "source/get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+        },
+        "input": {
+          "adapter": "moe_expand_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "8c9860f4d654758b16b354cee2ac334ef5d042de5b8cda95be7cb0848bab43fa",
+        "baseline": 732490,
+        "cycles": 732360,
+        "abi_source": "c7923fee51cb35bc2813ae10246f8017da53507907207f20285edaefcfa546bb"
+      }
+    ],
+    "geomean": 1.3281431419983187,
+    "regression_limit": 0.02,
+    "passed": true
+  }
+}

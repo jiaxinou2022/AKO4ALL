@@ -1,6 +1,8 @@
 """MLIR structure + Buddy parser/verifier. No lowering, linking or simulation."""
 
 import hashlib
+import json
+from uuid import uuid4
 import re
 import subprocess
 import time
@@ -26,7 +28,34 @@ def structure(code):
         return n, col, "unclosed " + c
 
 
-def check(source_path, pack):
+HINTS = {
+    "unclosed_brace": "Balance delimiters at this opening.",
+    "unexpected_brace": "Check the matching opening delimiter.",
+    "ssa_redefined": "Rename the repeated SSA definition and its uses.",
+    "yield_type_mismatch": "Match scf.yield arity and types to iter_args/results.",
+    "type_mismatch": "Match operand types or cast explicitly.",
+    "syntax": "Check operation syntax in mlir_idioms.",
+}
+
+
+def classify(message):
+    s = message.lower()
+    if s.startswith("unclosed "):
+        return "unclosed_brace"
+    if s.startswith("unexpected "):
+        return "unexpected_brace"
+    if any(
+        phrase in s for phrase in ("redefinition", "already defined", "already in use")
+    ):
+        return "ssa_redefined"
+    if "yield" in s or "iter_arg" in s:
+        return "yield_type_mismatch"
+    if "type" in s or "operand" in s:
+        return "type_mismatch"
+    return "syntax"
+
+
+def check(source_path, pack, archive=None):
     start = time.monotonic()
     src = Path(source_path).resolve(strict=True)
     names = pack["toolchain"]["source_files"]
@@ -38,22 +67,63 @@ def check(source_path, pack):
     errors = []
     stage = "brace_check"
 
-    def fail(name, n, col, message):
+    def fail(name, log, issue=None):
+        if archive:
+            archive.mkdir(exist_ok=True, parents=True)
+            (archive / (uuid4().hex + "-" + name + ".log")).write_bytes(log)
         lines = inputs[name].decode().splitlines()
-        errors.append(
-            dict(
+        raw = log.decode(errors="replace")
+        causes = [issue] if issue else re.findall(r":(\d+):(\d+): error: (.*)", raw)
+        note = re.search(r":(\d+):(\d+): note: (.*)", raw)
+        seen = set()
+        for n, col, message in causes or [(0, 0, raw or "verifier failed")]:
+            n, col = int(n), int(col)
+            kind = classify(message)
+            if (n, kind) in seen:
+                continue
+            seen.add((n, kind))
+            err = dict(
                 file=name,
                 line=n,
                 col=col,
-                message=message[:240],
-                snippet=lines[n - 1][:180] if 0 < n <= len(lines) else "",
+                error_kind=kind,
+                message=message[:140],
+                snippet_3lines=[
+                    line.strip()[:72] for line in lines[max(0, n - 2) : n + 1]
+                ],
+                quick_fix_hint=HINTS[kind],
             )
-        )
+            if not errors and note:
+                err["note"] = dict(
+                    line=int(note[1]), col=int(note[2]), message=note[3][:65]
+                )
+            errors.append(err)
+            if len(errors) == 3:
+                break
+        # Leave room for transport status, hashes and budget. Count escaped bytes.
+        while len(json.dumps(errors).encode()) > 450:
+            if len(errors) > 1:
+                errors.pop()
+            else:
+                for key in ("message", "snippet_3lines"):
+                    err = errors[0]
+                    value = err[key]
+                    err[key] = (
+                        [v[: len(v) // 2] for v in value]
+                        if isinstance(value, list)
+                        else value[: len(value) // 2]
+                    )
+                if "note" in err:
+                    err["note"].pop("message", None)
 
     for name, raw in inputs.items():
         issue = structure(raw.decode())
         if issue:
-            fail(name, *issue)
+            fail(
+                name,
+                (f"{name}:{issue[0]}:{issue[1]}: error: {issue[2]}\n").encode(),
+                issue,
+            )
             break
     if not errors:
         stage = "mlir_verify"
@@ -66,17 +136,7 @@ def check(source_path, pack):
                 timeout=2,
             )
             if p.returncode:
-                message = p.stderr.decode(errors="replace")
-                m = re.search(r":(\d+):(\d+): error: (.*)", message)
-                if m:
-                    fail(name, int(m[1]), int(m[2]), m[3])
-                    note = re.search(r":(\d+):(\d+): note: (.*)", message)
-                    if note:
-                        errors[-1]["note"] = dict(
-                            line=int(note[1]), col=int(note[2]), message=note[3][:140]
-                        )
-                else:
-                    fail(name, 0, 0, message or f"verifier exit {p.returncode}")
+                fail(name, p.stderr)
                 break
     return {
         "pass": not errors,

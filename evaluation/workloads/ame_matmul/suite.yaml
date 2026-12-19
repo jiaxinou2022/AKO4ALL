@@ -1,0 +1,37 @@
+schema: 1
+operator: buddy.ame_matmul
+workload: ame_matmul
+contract: ame_matmul_v1
+rules:
+  version: 1
+  dtype: i32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [a, b]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [out], joint: true, atomic_reduction: false}
+  domain: {tiles: [1, 256]}
+  constraints: "out[t]=a[t] @ b, shared B, 4x4, signed inputs in [-16,16]"
+source_ref:
+  source: buddy-mlir
+  path: examples/AMEDialect/ame-matmul-demo.mlir
+  symbol: main
+  coverage: batched AME compute
+input: {adapter: ame_matmul_v1, origin: synthetic, slice_policy: null, version: 1, conversion_version: 1}
+reference: matmul_oracle_v1
+compare: exact_all_defined_bytes
+roi: [matmul]
+base: {tiles: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: singleton, seed: 113, tiles: 1, sha256: 88f61e6b5eabf325c27224f51a33412dc176d6220cab0356afd08e6b52eac261}
+  boundary:
+    axis: tiles
+    values: [1, 7, 8, 9, 15, 17, 256]
+    distributions: [random, diagonal]
+    priority_order: [17, 1, 8, 9, 7, 15, 256]
+  holdout: {manifest: matmul_private_v1}
+checks: [oracle, input_unchanged, bounds]

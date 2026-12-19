@@ -4,7 +4,8 @@ from backends.base import SimRunResult
 from backends.registry import get_backend
 from core.asm_analyzer import asm_diff
 from core.auditor import digest
-from core.run_store import comparable, read, successful
+from core.diagnostics import cards, path_note
+from core.run_store import runs, comparable, read, successful
 from core.target_loader import workload_target
 from evaluation.benchmark.suite import Suite
 
@@ -61,7 +62,7 @@ def diff(a, b):
         return None
 
     return {
-        k: delta(a[k], b[k])
+        k: delta(a.get(k), b.get(k))
         for k in (
             "roi_cycles",
             "instructions",
@@ -71,6 +72,81 @@ def diff(a, b):
             "memory",
         )
     }
+
+
+def counters(root, metrics):
+    mix = metrics.get("inst_counts") or {}
+    if (
+        "committed_branches" not in mix
+        and (root / "perf/stats.txt").is_file()
+        and (root / "perf/roi.json").is_file()
+    ):
+        from backends.gem5.backend import MAPPING
+        from backends.gem5.trace_parser import parse_stats
+
+        parsed = parse_stats(
+            root / "perf/stats.txt", MAPPING, read(root / "perf/roi.json")["rois"]
+        )
+        mix = parsed.inst_counts
+    return dict(
+        roi_cycles=metrics["roi_cycles"],
+        dyn_loads=mix.get("MemRead"),
+        dyn_stores=mix.get("MemWrite"),
+        data_write_bytes=metrics.get("data_write_bytes"),
+        int_alu_insts=mix.get("IntAlu"),
+        committed_branches=mix.get("committed_branches"),
+        mispredicted_branches=mix.get("mispredicted_branches"),
+        fetch_bytes=metrics.get("ifetch_bytes"),
+        ame_insts=mix.get("AME"),
+        ame_busy_cycles=(metrics.get("active_cycles") or {}).get("matrix_ame"),
+    )
+
+
+def comparison(root, summary, data, parent, baseline):
+    now = counters(root, data)
+    before = {}
+    if parent:
+        folder = root.parent / parent["run_id"]
+        before = counters(folder, read(folder / "metrics.json"))
+
+    def view(row):
+        if row:
+            cycles = row["performance"]["roi_cycles"]
+            diff = now["roi_cycles"] - cycles
+            return dict(
+                run_id=row["run_id"],
+                cycles_delta=diff,
+                pct_change=round(100 * diff / cycles, 2),
+            )
+
+    result = dict(
+        vs_direct_parent=view(parent),
+        vs_initial_baseline=view(baseline),
+        causal_counters={
+            k: dict(
+                current=v,
+                delta=v - before[k]
+                if v is not None and before.get(k) is not None
+                else None,
+            )
+            for k, v in now.items()
+        },
+    )
+    if parent and result["vs_direct_parent"]["cycles_delta"] > 0:
+        fetch = result["causal_counters"]["fetch_bytes"]["delta"]
+        result["diagnostic"] = dict(
+            kind="perf_regression",
+            parent_run_id=parent["run_id"],
+            next_action="Compare fetch, reads, writes and mispredictions. Restore parent.",
+            injected_cards=cards("card_nocache_fetch_amp", backend=summary["backend"])
+            if fetch and fetch > 0
+            else [],
+        )
+    if summary.get("workload_id") == "expand_tail":
+        note = path_note("expand_tail", read(root / "workload_spec.json"))
+        if note:
+            result["path_note"] = note
+    return result
 
 
 def query(task_id, request_json):
@@ -104,6 +180,8 @@ def query(task_id, request_json):
     pack = read(root / "target.json")
     backend = get_backend(summary["backend"], pack)
     actions = backend.capabilities().profile_actions
+    if action == "get_stall_breakdown" and data.get("stalls") is not None:
+        actions = [*actions, action]
     result = {"status": "ok"}
     if action not in actions:
         result = {
@@ -112,7 +190,9 @@ def query(task_id, request_json):
             "supported_actions": actions,
         }
     elif action == "diff_runs":
-        base_root, base, previous = successful(task_id, req.get("base_run_id"))
+        base_root, base, previous = successful(
+            task_id, req.get("base_run_id") or summary.get("parent_run_id")
+        )
         if not comparable(base, summary):
             raise ValueError("cannot compare different configurations")
         change = result["delta"] = diff(previous, data)
@@ -155,11 +235,29 @@ def query(task_id, request_json):
             }
         else:
             result["items"] = [
-                {"name": k, "value": v}
+                {
+                    "name": k,
+                    "value": v,
+                    **({"ratio": v / data["roi_cycles"]} if key == "stalls" else {}),
+                }
                 for k, v in sorted(
                     data[key].items(),
                     key=lambda item: item[1] if item[1] is not None else -1,
                     reverse=True,
                 )
             ]
+    if result.get("status") == "ok":
+        prior = [
+            row
+            for row in runs(task_id)
+            if row["status"] == "ok"
+            and row["run_id"] < summary["run_id"]
+            and comparable(row, summary)
+        ]
+        parent = next(
+            (r for r in prior if r["run_id"] == summary.get("parent_run_id")), None
+        )
+        result.update(
+            comparison(root, summary, data, parent, prior[-1] if prior else None)
+        )
     return bounded(result, req.get("top_k", 20), req.get("max_bytes", 8192))

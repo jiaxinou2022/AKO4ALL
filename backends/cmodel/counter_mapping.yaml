@@ -5,3 +5,8 @@ active_cycles: null
 overlap_cycles: null
 isa_mix: null
 stalls: null
+fetch_starved_cycles: null
+mem_wait_cycles: null
+ame_busy_cycles: null
+dep_stall_cycles: null
+ame_overlap_cycles: null

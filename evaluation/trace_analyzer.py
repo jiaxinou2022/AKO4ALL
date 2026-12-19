@@ -11,6 +11,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from evaluation.benchmark.gate import status, validate
+from core.run_store import attempt
 from core.auditor import audit_source, digest
 from core.run_store import read, save, task_dir
 
@@ -72,7 +73,7 @@ def audit_loop(rows, root, history):
     stages = Counter()
     for row in rows:
         tool = row["tool"]
-        kind = row.get("attempt_kind")
+        kind = attempt(row, root)
         args = row.get("arguments", {})
         path = args.get("source_path")
         run = row.get("run_id")
@@ -137,6 +138,8 @@ def audit_loop(rows, root, history):
         effective_eval_count=len(measured),
         precheck_calls=prechecks,
         precheck_caught_errors=errors,
+        ame_register_transfer_count=stages["ame_register_transfer"],
+        codegen_warning_count=stages["codegen_warning"],
         syntax_retry_count=stages["syntax_retry"],
         compile_fail_rate=rate(failures, build_attempts),
         compile_fail_count=failures,
@@ -165,6 +168,127 @@ def audit_loop(rows, root, history):
             mcp_peers=sorted({r["mcp_peer"] for r in rows if r.get("mcp_peer")}),
         ),
     )
+
+
+def diagnostic_rates(rows):
+    candidates = [
+        r for r in rows if r["tool"] == "eval_kernel" and r["status"] == "ok"
+    ][1:]
+    covered = sum(bool(r["summary"].get("vs_parent")) for r in candidates)
+    noop = sum(
+        r["summary"].get("vs_parent", {}).get("asm_changed") is False
+        for r in candidates
+    )
+    hints = responses = 0
+    for i, row in enumerate(rows):
+        target = row.get("summary", {}).get("restore_target")
+        if not target or not autonomous(row):
+            continue
+        hints += 1
+        # Observable response only. A changed metric tag is a proxy for switching direction.
+        for nxt in rows[i + 1 :]:
+            if not autonomous(nxt) or nxt["status"] != "ok":
+                continue
+            if nxt["tool"] == "restore_run" and nxt.get("run_id") == target:
+                responses += 1
+                break
+            if nxt["tool"] == "eval_kernel":
+                tags = [
+                    re.match(r"\[([\w.]+)\]", r.get("hypothesis") or "")
+                    for r in (row, nxt)
+                ]
+                responses += int(
+                    nxt.get("parent_run_id") == target
+                    or (all(tags) and tags[0][1] != tags[1][1])
+                )
+                break
+    return dict(
+        noop_eval_count=noop,
+        auto_parent_diff_coverage=rate(covered, len(candidates)),
+        regression_hints=hints,
+        regression_responses=responses,
+        regression_response_rate=rate(responses, hints),
+    )
+
+
+def public_trace(root, path):
+    """Export tool provenance and comparisons without private cases or raw logs."""
+    fields = (
+        "step",
+        "timestamp",
+        "client",
+        "model",
+        "interface_mode",
+        "mcp_peer",
+        "invocation_source",
+        "diagnostic",
+        "attempt_kind",
+        "budget_status",
+        "tool",
+        "hypothesis",
+        "status",
+        "elapsed_s",
+        "run_id",
+        "parent_run_id",
+        "code_diff",
+        "metrics_delta",
+    )
+    with path.open("w") as stream:
+        for line in (root / "trajectory.jsonl").read_text().splitlines():
+            event = json.loads(line)
+            event["attempt_kind"] = attempt(event, root)
+            row = {key: event.get(key) for key in fields}
+            if row.get("diagnostic"):
+                # Retain categories and counters without exporting raw build logs.
+                row["diagnostic"] = {
+                    k: v for k, v in row["diagnostic"].items() if k != "raw_error"
+                }
+            args = event.get("arguments", {})
+            row["arguments"] = {
+                k: args[k]
+                for k in (
+                    "task_id",
+                    "workload_id",
+                    "doc_topic",
+                    "parent_run_id",
+                    "run_id",
+                )
+                if k in args
+            }
+            req = args.get("request_json")
+            if isinstance(req, dict):
+                row["arguments"]["request_json"] = {
+                    k: req[k] for k in ("action", "run_id", "base_run_id") if k in req
+                }
+            data = event.get("summary", {})
+            response = event.get("response", {})
+            if data:
+                row["roi_cycles"] = (data.get("performance") or {}).get("roi_cycles")
+                for k in (
+                    "vs_direct_parent",
+                    "vs_initial_baseline",
+                    "causal_counters",
+                    "vs_parent",
+                    "vs_best",
+                    "decision_hint",
+                    "restore_target",
+                    "workload_profile",
+                    "failed_stage",
+                    "normalized_asm_hash",
+                ):
+                    if k in data:
+                        row[k] = data[k]
+                base = root / row["run_id"] / "source"
+                row["source_sha256"] = {
+                    p.name: digest(p) for p in sorted(base.glob("*.mlir"))
+                }
+            if "source_sha256" in response:
+                row["source_sha256"] = response["source_sha256"]
+            if "cycles_delta" in response:
+                row["cycles_delta"] = response["cycles_delta"]
+            stream.write(
+                json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
+            )
 
 
 def analyze(root, accept=False, final_source=None, check_boundaries=False):
@@ -331,6 +455,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
     for key in ("effective_compute_util", "roofline_efficiency"):
         a, b = p["utilization"][key], q["utilization"][key]
         result["delta_" + key] = b - a if None not in (a, b) else None
+    result.update(diagnostic_rates(rows))
     result.update(audit_loop(rows, root, history))
     return result
 
@@ -342,6 +467,8 @@ def markdown(r):
         f"**{r['baseline']:,} → {r['best']:,} ROI cycles** · {r['speedup']:.4f}×",
         "",
         " | ".join(", ".join(r[k]) for k in ("clients", "models", "interfaces")),
+        "",
+        f"Auto parent coverage {r['auto_parent_diff_coverage']} · no-op {r['noop_eval_count']} · regression responses {r['regression_responses']}/{r['regression_hints']}",
         "",
         "| Run | Hypothesis | Cycles | Target fell |",
         "|---|---|---:|---|",
@@ -364,7 +491,11 @@ def markdown(r):
         if value is None:
             value = "unavailable"
         elif isinstance(value, float):
-            value = f"{value:.2%}" if key.endswith("rate") else f"{value * 100:+.5f} pp"
+            value = (
+                f"{value:.2%}"
+                if key.endswith(("rate", "coverage"))
+                else f"{value * 100:+.5f} pp"
+            )
         lines.append(f"| {key} | {value} |")
     lines.extend(["", "## Autonomy audit", "", "| Metric | Value |", "|---|---|"])
     for k, v in {**r["autonomy_check"], **r["time_spent_on_syntax_vs_perf"]}.items():
@@ -391,6 +522,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--task", required=True)
     parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--public-trace",
+        action="store_true",
+        help="also export compact JSONL next to the report",
+    )
     parser.add_argument("--final-source", type=Path)
     parser.add_argument("--accept-best", action="store_true")
     parser.add_argument(
@@ -405,4 +541,6 @@ if __name__ == "__main__":
     out.parent.mkdir(parents=True, exist_ok=True)
     save(out.with_suffix(".json"), report)
     out.with_suffix(".md").write_text(markdown(report))
+    if args.public_trace:
+        public_trace(root, out.with_suffix(".jsonl"))
     print(out.with_suffix(".md"))

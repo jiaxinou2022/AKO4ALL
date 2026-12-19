@@ -11,6 +11,11 @@
         "minLength": 1
       }
     },
+    "workload_allow": {
+      "type": "object",
+      "properties": {"ame_matmul": {"$ref": "#/properties/allow"}},
+      "additionalProperties": false
+    },
     "allow": {
       "type": "array",
       "minItems": 1,

@@ -110,6 +110,8 @@
         null,
         "precheck_pass",
         "syntax_retry",
+        "codegen_warning",
+        "ame_register_transfer",
         "effective_perf_eval",
         "functional_fail",
         "audit_fail",
@@ -118,6 +120,24 @@
         "rejected",
         "restored"
       ]
+    },
+    "source_sha256": {"type": ["object","null"]},
+    "diagnostic": {
+      "type": ["object", "null"],
+      "required": ["kind"],
+      "if": {"type": "object", "properties": {"kind": {"const": "ame_register_transfer"}}},
+      "then": {
+        "required": ["failed_stage","function","raw_error","parent_run_id","asm_evidence","advisory_source_refs","consecutive_hits","next_action","reverify_target","injected_cards"],
+        "properties": {
+          "failed_stage": {"enum": ["precheck_codegen","build_assert","disasm_audit"]},
+          "asm_evidence": {"type": "object", "required": ["pc","restricted_ops","store_load_pairs","mss_1r","mls_1r"]},
+          "consecutive_hits": {"type":"integer","minimum":1},
+          "advisory_source_refs": {"type":"array","items":{"required":["line","reason","confidence"],"properties":{"confidence":{"const":"advisory"}}}}
+        }
+      },
+      "properties": {
+        "kind": {"enum": ["mlir_syntax", "source_audit", "ame_register_transfer", "functional_mismatch", "perf_regression"]}
+      }
     },
     "budget_status": {
       "type": [

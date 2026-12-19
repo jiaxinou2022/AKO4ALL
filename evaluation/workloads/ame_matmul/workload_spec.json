@@ -1,0 +1,6 @@
+{
+  "op_name": "ame_matmul", "dtype": "i32", "shapes": [16],
+  "effective_ops": 2048, "min_memory_bytes": 2112, "primary_unit": "matrix_ame",
+  "definition": "B x 4x4 by shared 4x4, 64 multiply-adds per tile, 2 ops per MAC",
+  "roi": ["matmul"], "tolerance": 0, "golden_ref": "evaluation.workloads.matmul:generate"
+}

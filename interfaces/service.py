@@ -4,6 +4,7 @@ import fcntl
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
 import time
 from dataclasses import asdict
@@ -11,8 +12,11 @@ from itertools import islice
 from pathlib import Path
 
 from backends.registry import get_backend
-from core import profiler_service, run_store
+from core import diagnostics, profiler_service, run_store
+from backends.gem5.codegen import assembly
+from evaluation.ame_codegen_probe import diagnose
 from core.asm_analyzer import analyze_ame
+from core.feedback import feedback, perf_shape_profile
 from core.auditor import audit_disassembly, audit_source, digest, snapshot
 from core.precheck import check as verify_mlir
 from core.target_loader import (
@@ -20,7 +24,7 @@ from core.target_loader import (
     dependencies,
     identifier,
     list_targets,
-    load_target,
+    load_workload,
     read_doc,
 )
 from evaluation.benchmark import gate
@@ -30,11 +34,44 @@ from core.trace_logger import record
 from core.utilization import utilization
 
 
-def _target(target_id="ame_current", doc_topic=None, task_id="global"):
+def survival(workload):
+    tied = "msettyp mls.rm mzero.2d.m mornot.ew mprefixadd.row"
+    if workload in (None, "ame_matmul"):
+        tied += " | matmul only: asettyp mzero.2d.acc mmulacc.2d mmov.m.a"
+    return dict(
+        tied="Input 1: " + tied + ". Untied: ame.acquire ame.release mss.rm",
+        rules=[
+            "Share dtype, split destinations.",
+            "Hoist read-only B. Keep A/out/ACC local or carry via iter_args/yield at every level.",
+            "COPY may spill. Check post-RA asm.",
+        ],
+        examples=[
+            "scf.while (%i = %z) : (i64) -> (i64)",
+            'llvm.icmp "ne" %i, %n : i64',
+            "%m = ame.mmov.m.a %cfg, %acc then ame.mss.rm %m, %out"
+            if workload in (None, "ame_matmul")
+            else "ame.mss.rm needs M",
+            "llvm.getelementptr %base[%bytes] : (!llvm.ptr, i64) -> !llvm.ptr, i8",
+        ],
+    )
+
+
+def _target(
+    target_id="ame_current", doc_topic=None, task_id="global", workload_id=None
+):
     """Read hardware and pitfalls first. Pass your task_id to log this step."""
-    pack = load_target(target_id)
+    pack = workload_target(target_id, workload_id)
+    if target_id == "ame_current":
+        hw = pack["hardware_spec"]
+        hw["memory_hierarchy"].pop("SPM", None)
+        hw["compute_units"].pop("vector", None)
     return dict(
         status="ok",
+        **(
+            {"survival_card": survival(workload_id)}
+            if target_id == "ame_current" and workload_id != "rmsnorm"
+            else {}
+        ),
         targets=list_targets(),
         contracts=public_catalog(),
         target_id=target_id,
@@ -81,8 +118,8 @@ def _eval(
         raise ValueError("source_path required")
     suite = Suite(workload_id)
     pack, spec = workload_target(target_id, workload_id), suite.spec
-    if workload_id == "rmsnorm" and backend != "gem5":
-        raise ValueError("RMSNorm requires gem5")
+    if workload_id in ("rmsnorm", "ame_matmul") and backend != "gem5":
+        raise ValueError("standalone kernels require gem5")
     records = []
     sim = get_backend(backend, pack)
     caps = sim.capabilities()
@@ -151,7 +188,7 @@ def _eval(
             )
             source_path = root / "source"
             stage = "precheck"
-            verified = verify_mlir(source_path, pack)
+            verified = verify_mlir(source_path, pack, root.parent / "precheck")
             run_store.save(root / "precheck.json", verified)
             if not verified["pass"]:
                 summary["precheck"] = verified
@@ -183,6 +220,8 @@ def _eval(
             asm = analyze_ame(root / "build", build.disassembly, spec["roi"])
             run_store.save(root / "asm.json", asm)
             summary["asm_summary"] = asm["summary"]
+            for field in ("symbol_addr", "symbol_addr_mod_64", "normalized_asm_hash"):
+                summary[field] = asm[field]
         stage = "functional"
         check = asdict(sim.verify_functional(build.elf_path, spec))
         check["pass"] = check.pop("passed")
@@ -195,6 +234,23 @@ def _eval(
             stage = "performance"
             sim_run = sim.run_perf(build.elf_path, spec)
             metrics = sim.parse_summary_metrics(sim_run, pack)
+            if metrics.stalls is not None:
+                summary["profile_capabilities"] = sorted(
+                    set(caps.profile_actions) | {"get_stall_breakdown"}
+                )
+                caps.available_metrics.update({k: True for k in metrics.stalls})
+                caps.available_metrics.update(
+                    stalls=True,
+                    ame_overlap_cycles=True
+                    if metrics.overlap_cycles is not None
+                    else None,
+                    active_cycles=True,
+                    overlap_cycles=True if metrics.overlap_cycles is not None else None,
+                )
+                run_store.save(
+                    root / "capabilities.json",
+                    dict(asdict(caps), profile_actions=summary["profile_capabilities"]),
+                )
             util = utilization(metrics, pack["hardware_spec"], spec)
             run_store.save(
                 root / "metrics.json", dict(asdict(metrics), utilization=util)
@@ -231,6 +287,21 @@ def _eval(
                     wall_seconds=round(sim_run.wall_seconds, 4),
                 ),
             )
+            if parent:
+                summary.update(feedback(summary, prior, parent, pack["hardware_spec"]))
+            else:
+                summary["workload_profile"] = perf_shape_profile(suite)
+            summary.update(
+                profiler_service.comparison(
+                    root, summary, asdict(metrics), parent, baseline
+                )
+            )
+            if summary.get("diagnostic", {}).get("kind") == "perf_regression":
+                summary.update(
+                    decision_hint="regressed_consider_restore",
+                    restore_target=parent["run_id"],
+                    suggestion=summary["diagnostic"]["next_action"],
+                )
     except Exception as exc:
         summary["reason"] = str(exc)[-700:]
         if (
@@ -248,12 +319,22 @@ def _eval(
             "precheck": "syntax_retry"
             if "precheck" in summary
             else "verification_error",
-            "build": "syntax_retry",
+            "build": "verification_error",
             "functional": "functional_fail",
             "spot_check": "functional_fail",
             "performance": "simulation_fail",
         }.get(stage, "audit_fail")
     )
+    if summary["status"] != "ok":
+        diagnostic = diagnostics.failure(root, summary)
+        if diagnostic:
+            summary["diagnostic"] = diagnostic
+            if diagnostic["kind"] == "ame_register_transfer":
+                summary["attempt_kind"] = "ame_register_transfer"
+                summary["source_sha256"] = run_store.read(root / "precheck.json")[
+                    "source_sha256"
+                ]
+                diagnostics.streak(task_id, diagnostic, summary["source_sha256"])
     summary["budget_status"] = run_store.budget(task_id, summary["attempt_kind"])
     run_store.save(root / "summary.json", summary)
     if backend in ("gem5", "legacy"):
@@ -297,16 +378,120 @@ def _runs(task_id, limit=10):
     return {"status": "ok", "runs": rows}
 
 
-def _precheck(task_id, source_path, target_id="ame_current"):
-    """Verify MLIR locally before eval. Use a repo-relative file path."""
-    rms = (
-        Path(source_path).name == "rmsnorm.mlir"
-        or (Path(source_path) / "rmsnorm.mlir").is_file()
+def _precheck(
+    task_id,
+    source_path,
+    target_id="ame_current",
+    codegen=True,
+    workload_id=None,
+    parent_run_id=None,
+):
+    """Verify MLIR and audit source. Optional post-RA warnings never run a simulation."""
+    if type(codegen) is not bool:
+        raise ValueError("codegen must be boolean")
+    path = Path(source_path).resolve(strict=True)
+    workload = workload_id or next(
+        (
+            w
+            for f, w in [("matmul.mlir", "ame_matmul"), ("rmsnorm.mlir", "rmsnorm")]
+            if path.name == f or (path / f).is_file()
+        ),
+        None,
     )
-    data = verify_mlir(
-        source_path, workload_target(target_id, "rmsnorm" if rms else None)
+    if not workload and path.name == "expand_to_fused.mlir":
+        workload = "expand_tail"
+    pack = workload_target(target_id, workload)
+    task = run_store.task_dir(task_id)
+    manifest = pack["isa_manifest"]
+    names = pack["toolchain"]["source_files"] if path.is_dir() else [path.name]
+    parent = (
+        parent_run_id
+        or os.getenv("AKO_PARENT_RUN")
+        or next(
+            (r["run_id"] for r in run_store.runs(task_id) if r["status"] == "ok"), None
+        )
     )
-    kind = "precheck_pass" if data["pass"] else "syntax_retry"
+    if parent:
+        identifier(parent)
+    if any(name not in pack["toolchain"]["source_files"] for name in names):
+        raise ValueError("expected declared MLIR file or complete candidate directory")
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        for name in names:
+            (folder / name).write_bytes(
+                ((path / name) if path.is_dir() else path).read_bytes()
+            )
+        data = verify_mlir(
+            folder if path.is_dir() else folder / path.name, pack, task / "precheck"
+        )
+        kind = "precheck_pass"
+        if not data["pass"]:
+            kind = "syntax_retry"
+            data["diagnostic"] = dict(
+                kind="mlir_syntax", failed_stage=data["stage"], injected_cards=[]
+            )
+        else:
+            try:
+                audit_source(
+                    folder,
+                    dict(manifest, inputs={n: manifest["inputs"][n] for n in names}),
+                )
+            except ValueError as exc:
+                kind = "audit_fail"
+                data["pass"] = False
+                data.update(
+                    stage="audit_source",
+                    reason=str(exc),
+                    diagnostic=diagnostics.source_error(str(exc), parent),
+                )
+            if (
+                data["pass"]
+                and codegen
+                and target_id == "ame_current"
+                and workload != "rmsnorm"
+            ):
+                start = time.perf_counter()
+                cached = []
+                findings = []
+                try:
+                    for name in names:
+                        src = folder / name
+                        raw, hit = assembly(src, pack, task, generate=True)
+                        if hit:
+                            cached.append(name)
+                        findings.extend(
+                            diagnose(src.read_text(), raw.decode(), manifest)
+                        )
+                    data["codegen_probe"] = dict(
+                        status="warning" if findings else "no_match",
+                        cache_hit=len(cached) == len(names),
+                    )
+                    run_store.save(
+                        task / "last_probe.json",
+                        dict(
+                            cache_hit=len(cached) == len(names),
+                            elapsed_ms=round(1000 * (time.perf_counter() - start), 2),
+                            source_sha256=data["source_sha256"],
+                        ),
+                    )
+                except (OSError, subprocess.SubprocessError) as exc:
+                    data["codegen_probe"] = dict(status="error", reason=str(exc)[:300])
+                if findings:
+                    kind = "codegen_warning"
+                    note = (
+                        diagnostics.path_note(workload, load_workload(workload))
+                        if workload
+                        else None
+                    )
+                    diagnostic = diagnostics.transfer(
+                        findings[0],
+                        "precheck_codegen",
+                        "Restricted paired register transfers in post-RA assembly",
+                        parent,
+                        note=note,
+                    )
+                    diagnostics.streak(task_id, diagnostic, data["source_sha256"])
+                    data["diagnostic"] = diagnostic
     return dict(
         data,
         status="ok" if data["pass"] else "failed",
@@ -454,7 +639,18 @@ def _invoke(tool, args, mode):
         result = {
             k: v
             for k, v in result.items()
-            if k not in ("config_sha256", "profile_capabilities", "functional_path")
+            if k
+            not in (
+                "config_sha256",
+                "profile_capabilities",
+                "functional_path",
+                "symbol_addr",
+                "symbol_addr_mod_64",
+                "normalized_asm_hash",
+                "spot_checks",
+                "attempt_kind",
+                "parent_run_id",
+            )
         }
         contract = result["contract"]
         result["contract"] = {
@@ -467,6 +663,10 @@ def _invoke(tool, args, mode):
             },
         }
         result.pop("suite_sha256", None)
+        if "inst_counts" in result:
+            result["inst_counts"] = {
+                k: v for k, v in result["inst_counts"].items() if k != "delta"
+            }
         p = result["performance"].copy()
         u = p["utilization"]
         p["utilization"] = {
@@ -475,18 +675,82 @@ def _invoke(tool, args, mode):
             if k != "missing_metrics"
             and (k != "unit_active_ratio" or any(x is not None for x in v.values()))
         }
-        p["utilization"]["missing_metrics"] = [
-            k for k in u["missing_metrics"] if "." not in k
-        ] + (
-            ["unit_active_ratio"]
-            if not any(x is not None for x in u["unit_active_ratio"].values())
-            else []
-        )
+        if "unit_active_ratio" in p["utilization"]:
+            p["utilization"]["unit_active_ratio"] = {
+                k: v for k, v in u["unit_active_ratio"].items() if v is not None
+            }
+        p["utilization"].pop("roofline_basis", None)
+        # Numeric counter values and all full precision fields stay in metrics.json.
+        result["asm_summary"] = {
+            k: v
+            for k, v in result.get("asm_summary", {}).items()
+            if k in ("code_size_bytes", "stack_frame_bytes", "spills", "reloads")
+        }
+        result["correctness"] = {"pass": result["correctness"]["pass"]}
+        if "vs_parent" in result:
+            # Repeat the public contract for each edit. Keep bulky utilization
+            # prose in the archive when comparisons already explain the change.
+            p["utilization"].pop("bottleneck_hint", None)
+        if "causal_counters" in result and result.get("backend") == "gem5":
+            # Keep the counters that are not already in the parent comparison.
+            result["inst_counts"] = {
+                k: v
+                for k, v in result.get("inst_counts", {}).items()
+                if k in ("IntDiv", "IntMult", "committed_insts")
+            }
+            result["traffic_breakdown"] = {
+                k: v
+                for k, v in result.get("traffic_breakdown", {}).items()
+                if k
+                in (
+                    "ifetch_bytes",
+                    "data_read_bytes",
+                    "data_write_bytes",
+                    "total_dram_bytes",
+                )
+            }
+            p["utilization"].pop("bottleneck_hint", None)
+            p["utilization"].pop("unit_active_ratio", None)
+            if "vs_parent" in result:
+                result["vs_parent"] = {
+                    k: v
+                    for k, v in result["vs_parent"].items()
+                    if k
+                    in (
+                        "parent_run_id",
+                        "cycles_delta",
+                        "asm_changed",
+                        "stack_reload_delta",
+                        "code_size_bytes_delta",
+                    )
+                }
+            elif "workload_profile" in result:
+                result["workload_profile"] = dict(result["workload_profile"])
+                result["workload_profile"].pop("contract_domain_reminder", None)
         result["performance"] = p
+        # Preserve the domain, comparisons and budget on longer task responses.
+        for obj, key in (
+            (result["contract"], "operator"),
+            (result, "target_id"),
+            (result, "backend"),
+        ):
+            if (
+                len(json.dumps(result).encode()) <= 2450
+                and len(json.dumps(result, separators=(",", ":")).encode()) < 2048
+            ):
+                break
+            obj.pop(key, None)
     return result
 
 
-def precheck_kernel(task_id, source_path, target_id="ame_current"):
+def precheck_kernel(
+    task_id,
+    source_path,
+    target_id="ame_current",
+    codegen=True,
+    workload_id=None,
+    parent_run_id=None,
+):
     return invoke("precheck_kernel", locals())
 
 
@@ -494,7 +758,9 @@ def restore_run(task_id, run_id, dest_path):
     return invoke("restore_run", locals())
 
 
-def get_target_info(target_id="ame_current", doc_topic=None, task_id="global"):
+def get_target_info(
+    target_id="ame_current", doc_topic=None, task_id="global", workload_id=None
+):
     return invoke("get_target_info", locals())
 
 

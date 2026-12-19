@@ -126,11 +126,11 @@ def test_success_transports(tmp_path, monkeypatch):
         )
         assert len(json.dumps(r, separators=(",", ":")).encode()) < 2048
         assert (
-            r["performance"]["roi_cycles"] == 29323
-            and r["performance"]["instructions"] == 2237
+            r["performance"]["roi_cycles"] == 29462
+            and r["performance"]["instructions"] == 2252
         )
         assert (
-            r["traffic_breakdown"]["ifetch_bytes"] == 32576
+            r["traffic_breakdown"]["ifetch_bytes"] == 32896
             and r["inst_counts"]["IntDiv"] == 45
         )
         assert r["budget_status"]["effective_evals_used"] == 1

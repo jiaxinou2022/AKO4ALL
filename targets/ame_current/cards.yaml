@@ -1,0 +1,42 @@
+- id: card_xame_hoist_split
+  scope: compiler_lowering
+  trigger: Loop-invariant tied destinations
+  evidence: M5 14 pairs, ACC alone 12. B only 0. Minor 19747 to 15954 cycles (-19.21%).
+  rule: Hoist only read-only B. Keep A, output and ACC local.
+  verify_check: Gate 2 zero pairs, then check cycles.
+- id: card_xame_shared_dest
+  scope: compiler_lowering
+  trigger: Repeated tied input
+  evidence: M7 used %typed three times. Splitting destinations reduced 2 pairs to 0.
+  rule: Share scalar dtype, configure separate A, B and output states.
+  verify_check: Gate 2 zero pairs.
+- id: card_xame_loop_chain
+  scope: compiler_lowering
+  trigger: Outer seed overwritten inside nested loops
+  evidence: E26 zero pairs. E28 and E30 one pair each, even with a per-route seed.
+  rule: Rebuild locally or carry results with iter_args/yield across token, slot and block loops.
+  verify_check: Gate 2 zero pairs for the entire function.
+- id: card_unroll_single_factor
+  scope: compiler_lowering
+  trigger: Unrolled loop leaves output untouched
+  evidence: M22 advanced eight tiles but computed its end using four.
+  rule: Derive stride, main end and tail start from one factor. Label elements vs bytes.
+  verify_check: Compare every byte at 7, 8, 9 and 16 tiles.
+- id: card_nocache_fetch_amp
+  scope: gem5_minor_only
+  trigger: Parent regression with more fetch
+  evidence: mapping_small -37 div, +6400 B fetch, +6392 cycles. E20 -146 stores, +3776 B fetch, +124 IntAlu, +23 branches, +9.42%.
+  rule: No L1/L2. Check fetch and data reads before crediting store savings.
+  verify_check: Compare ROI cycles and mispredictions to parent.
+- id: card_aligned_read_vs_zerofill
+  scope: gem5_minor_only
+  trigger: Transfer bottleneck on short rows
+  evidence: E16 to E26 aligned reads saved 12975 cycles (-32.24%) despite 99 more instructions. E20 zero fill regressed.
+  rule: Check source alignment and handle leading and trailing bytes safely.
+  verify_check: Check dynamic loads, reads and cycles.
+- id: card_static_audit_zero_trip
+  scope: gem5_minor_only
+  trigger: Inactive block path
+  evidence: E28 and E30 at 63 B execute zero full 64 B blocks.
+  rule: Audit the whole kernel. Estimate savings on active paths only.
+  verify_check: Check row width and dynamic trip count.

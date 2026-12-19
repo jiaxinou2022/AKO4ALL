@@ -1,0 +1,773 @@
+{
+  "llc_flags": [
+    "-mtriple=riscv64",
+    "-mattr=+m,+a,+f,+d,+c,+xame,+xame-gem5",
+    "-align-all-functions=6",
+    "-align-loops=16",
+    "-target-abi=lp64d",
+    "-code-model=medium",
+    "-verify-machineinstrs",
+    "-filetype=asm"
+  ],
+  "llc_sha256": "37814e242994f651f30a007c5155538b15c86e5e3b6b0ca1a02d5c9e3d49ce20",
+  "replay": [
+    {
+      "case": "M3",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "run_id": "20261218T145907762566-bea3db92",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [],
+      "asm_sha256": "777ea00f5f76fbcd7a41be577be1359c49d5f0df46556e57c63f88da8a7ffb76"
+    },
+    {
+      "case": "M5",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$ztta0 -> $ztta1",
+        "$zttm0 -> $zttm3",
+        "$zttm2 -> $zttm3"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 4,
+        "agettyp": 1,
+        "mss.1r": 14,
+        "mls.1r": 14
+      },
+      "run_id": "20261218T145953970193-d237dce8",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [
+        "renamable $ztta1 = COPY renamable $ztta0",
+        "renamable $zttm3 = COPY renamable $zttm0",
+        "renamable $zttm3 = COPY renamable $zttm2"
+      ],
+      "asm_sha256": "5399e64bcfb1bc049695b94025b8f61b491192fc795bee611d2c19b368261ba5"
+    },
+    {
+      "case": "M7",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm1",
+        "$zttm0 -> $zttm2"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 2,
+        "agettyp": 0,
+        "mss.1r": 2,
+        "mls.1r": 2
+      },
+      "run_id": "20261218T150032582394-f670681c",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [
+        "renamable $zttm1 = COPY renamable $zttm0",
+        "renamable $zttm2 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "701b1c3a93b0dea4bb3d99cd1a80f933831d00656cec756455271b06bbbd28ab"
+    },
+    {
+      "case": "E26",
+      "func": "ame_expand_generic",
+      "virtual_copy_before_after_two_address": [
+        12,
+        14
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "run_id": "20261218T145621618692-4c7c8803",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [],
+      "asm_sha256": "a7b2ff999016a142bd09284f6c9c90d5874e407cdcbdf458f73095a9daabf51f"
+    },
+    {
+      "case": "E28",
+      "func": "ame_expand_generic",
+      "virtual_copy_before_after_two_address": [
+        0,
+        2
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm1"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "run_id": "20261218T145757000851-9d3f1f13",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [
+        "renamable $zttm1 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "cb6fa0e920fa00c2fa87f18b2de123aa6750d9931ee123a76792d312a21093db"
+    },
+    {
+      "case": "E30",
+      "func": "ame_expand_generic",
+      "virtual_copy_before_after_two_address": [
+        0,
+        3
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm1"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "run_id": "20261218T145823378852-80ce388e",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [
+        "renamable $zttm1 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "98ae4d52ae3b454aa832de010cd17ff1712a388340eff68f393ea99729af429f"
+    },
+    {
+      "case": "B_only_trial",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "run_id": "20261219T073152450562-38c3377f",
+      "matched_archived_assembly": true,
+      "physical_copy_mir": [],
+      "asm_sha256": "46c890ad9c37c9fe0433dd616d45ac04cd8917004c4a7d8f565dee70edb95add"
+    },
+    {
+      "case": "hoist_A",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm3"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "physical_copy_mir": [
+        "renamable $zttm3 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "2a740d270268410fd58ae732bb6fe89917c6b159dd8d6d525b179ac658f73c43"
+    },
+    {
+      "case": "hoist_C",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm1"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "physical_copy_mir": [
+        "renamable $zttm1 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "a369c4076ffbb853cb6492deee01d460fdebebf844212df77b9af791e9ef03ea"
+    },
+    {
+      "case": "hoist_ACC",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$ztta0 -> $ztta1"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 2,
+        "agettyp": 1,
+        "mss.1r": 12,
+        "mls.1r": 12
+      },
+      "physical_copy_mir": [
+        "renamable $ztta1 = COPY renamable $ztta0"
+      ],
+      "asm_sha256": "097b7f8e608d781fd49b9f654cb4c83f1a00815d67fa7766dd3f9c1b58277b91"
+    },
+    {
+      "case": "hoist_B",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "physical_copy_mir": [],
+      "asm_sha256": "46c890ad9c37c9fe0433dd616d45ac04cd8917004c4a7d8f565dee70edb95add"
+    },
+    {
+      "case": "hoist_A_C_ACC",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$ztta0 -> $ztta1",
+        "$zttm0 -> $zttm3",
+        "$zttm1 -> $zttm2"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 4,
+        "agettyp": 1,
+        "mss.1r": 14,
+        "mls.1r": 14
+      },
+      "physical_copy_mir": [
+        "renamable $ztta1 = COPY renamable $ztta0",
+        "renamable $zttm3 = COPY renamable $zttm0",
+        "renamable $zttm2 = COPY renamable $zttm1"
+      ],
+      "asm_sha256": "6bbe7e3734497d031dff24747e5b2398399b6ea5184cfb58797a24b5b74accdc"
+    },
+    {
+      "case": "split_C",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm2"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "physical_copy_mir": [
+        "renamable $zttm2 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "dff3d73e385f8bbf599fa81c37218e6207071a922bb36ae831af36ec345fe5cb"
+    },
+    {
+      "case": "split_B_C",
+      "func": "ame_matmul",
+      "virtual_copy_before_after_two_address": [
+        0,
+        5
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "physical_copy_mir": [],
+      "asm_sha256": "777ea00f5f76fbcd7a41be577be1359c49d5f0df46556e57c63f88da8a7ffb76"
+    },
+    {
+      "case": "9d3f1f13_block_only",
+      "func": "ame_expand_generic",
+      "virtual_copy_before_after_two_address": [
+        3,
+        5
+      ],
+      "physical_copy_before_xame": [
+        "$zttm0 -> $zttm1"
+      ],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 1,
+        "agettyp": 0,
+        "mss.1r": 1,
+        "mls.1r": 1
+      },
+      "physical_copy_mir": [
+        "renamable $zttm1 = COPY renamable $zttm0"
+      ],
+      "asm_sha256": "f322a8f009157313b1271d5f462d27a84c5944dd7a9f6ea9823974de9665d914"
+    },
+    {
+      "case": "80ce388e_block_only",
+      "func": "ame_expand_generic",
+      "virtual_copy_before_after_two_address": [
+        3,
+        6
+      ],
+      "physical_copy_before_xame": [],
+      "spill_reload_pseudos": 0,
+      "assembly": {
+        "mgettyp": 0,
+        "agettyp": 0,
+        "mss.1r": 0,
+        "mls.1r": 0
+      },
+      "physical_copy_mir": [],
+      "asm_sha256": "a00739249916885263d86067cb6921889df0d674155e1f781c248be21c57b478"
+    }
+  ],
+  "probe_replay": [
+    {
+      "case": "E4",
+      "status": "baseline",
+      "probe_ms": 189.8,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E8",
+      "status": "faster",
+      "probe_ms": 186.2,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "f367bdd59da283e2f9b4fc295a49b6a21f725cbcebadddd549b9faeeef817d5d"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E11",
+      "status": "faster",
+      "probe_ms": 185.3,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "e1fa283dd7ae8642232448e5a16ec081b85561088a062b7df6e22c0fab535291"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E16",
+      "status": "faster",
+      "probe_ms": 198.5,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "784506a625dcd449d013b2a091f023bd63c3c9480b0d357b5e2a933ed9db2f7d"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E20",
+      "status": "slower",
+      "probe_ms": 183.3,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "17c0028fa90654b4fe239561c5b0f3a51b89fb93f0db426ce716242e0719e0d9"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E24",
+      "status": "audit_source",
+      "probe_ms": 29.0,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "c7f0eb797d47e8ffa63ba36b2433770d2dec53df33108bdba94c9b9b2f6b55aa"
+        },
+        "status": "error",
+        "stage": "audit_source",
+        "reason": "unauthorized assembly, global data or ROI access in expand_to_fused.mlir"
+      }
+    },
+    {
+      "case": "E26",
+      "status": "faster",
+      "probe_ms": 212.4,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "E28",
+      "status": "build",
+      "probe_ms": 191.0,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "e71b84be347474a57c69dcaec9441cc36953222e9c9630e94c2631722378a41f"
+        },
+        "stage": "codegen_probe",
+        "status": "warning",
+        "findings": [
+          {
+            "kind": "ame_register_transfer",
+            "function": "ame_expand_generic",
+            "asm_line": 238,
+            "static_counts": {
+              "mgettyp": 1,
+              "mss.1r": 1,
+              "mls.1r": 1
+            },
+            "disallowed": [
+              "mgettyp",
+              "mss.1r",
+              "mls.1r"
+            ],
+            "possible_tied_uses": {
+              "%zero_matrix": [
+                119
+              ]
+            },
+            "quick_fix_hint": "Check mls.rm's first operand. Carry the loaded tile through block iter_args/yield and enclosing loops that reuse the seed. A seed per route can still be live across blocks."
+          }
+        ],
+        "finding_count": 1
+      }
+    },
+    {
+      "case": "E30",
+      "status": "build",
+      "probe_ms": 196.7,
+      "probe": {
+        "source_sha256": {
+          "expand_to_fused.mlir": "1953adc4dffcc3b3e8557087f6bb61d188bc8a65a4d4686a07caa29ebcb478f6"
+        },
+        "stage": "codegen_probe",
+        "status": "warning",
+        "findings": [
+          {
+            "kind": "ame_register_transfer",
+            "function": "ame_expand_generic",
+            "asm_line": 242,
+            "static_counts": {
+              "mgettyp": 1,
+              "mss.1r": 1,
+              "mls.1r": 1
+            },
+            "disallowed": [
+              "mgettyp",
+              "mss.1r",
+              "mls.1r"
+            ],
+            "possible_tied_uses": {
+              "%route_zero": [
+                122
+              ]
+            },
+            "quick_fix_hint": "Check mls.rm's first operand. Carry the loaded tile through block iter_args/yield and enclosing loops that reuse the seed. A seed per route can still be live across blocks."
+          }
+        ],
+        "finding_count": 1
+      }
+    },
+    {
+      "case": "M3",
+      "status": "baseline",
+      "probe_ms": 72.3,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "82fdb8c884cb926f829492dc83f45aa5de0aeb9a13aa0b0c7b1e5416c5571cb9"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "M5",
+      "status": "audit",
+      "probe_ms": 72.1,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "cfb4b657de9f551b0567b33de95953a41da196342c1f79f4827f3dc41f113277"
+        },
+        "stage": "codegen_probe",
+        "status": "warning",
+        "findings": [
+          {
+            "kind": "ame_register_transfer",
+            "function": "ame_matmul",
+            "asm_line": 32,
+            "static_counts": {
+              "mgettyp": 4,
+              "mss.1r": 14,
+              "agettyp": 1,
+              "mls.1r": 14
+            },
+            "disallowed": [
+              "mgettyp",
+              "mss.1r",
+              "agettyp",
+              "mls.1r"
+            ],
+            "possible_tied_uses": {
+              "%bc": [
+                22
+              ],
+              "%cfg": [
+                27
+              ],
+              "%ac": [
+                28
+              ],
+              "%cc": [
+                30
+              ]
+            },
+            "quick_fix_hint": "Check ACC and matrix seeds live across iterations. Keep asettyp, A and output setup inside the loop. Try hoisting only the read-only shared B setup/load for tiles >= 1."
+          }
+        ],
+        "finding_count": 1
+      }
+    },
+    {
+      "case": "M7",
+      "status": "audit",
+      "probe_ms": 59.2,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "9a948ef0401685fe0db66e03bd95ca3a15bd6a744b377903df8e3c02ed341e2d"
+        },
+        "stage": "codegen_probe",
+        "status": "warning",
+        "findings": [
+          {
+            "kind": "ame_register_transfer",
+            "function": "ame_matmul",
+            "asm_line": 29,
+            "static_counts": {
+              "mgettyp": 2,
+              "mss.1r": 2,
+              "mls.1r": 2
+            },
+            "disallowed": [
+              "mgettyp",
+              "mss.1r",
+              "mls.1r"
+            ],
+            "possible_tied_uses": {
+              "%typed": [
+                25,
+                26,
+                28
+              ]
+            },
+            "quick_fix_hint": "Check repeated tied destinations. Give A, B and output separate msettyp results. A shared dtype scalar is fine."
+          }
+        ],
+        "finding_count": 1
+      }
+    },
+    {
+      "case": "M14",
+      "status": "tie",
+      "probe_ms": 63.2,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "107768377c1a13b37f426411fd49aaebb25b2e66bef1c556cee01f0ed74a80d7"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "M18",
+      "status": "faster",
+      "probe_ms": 77.6,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "c4377049bdebc1eac3143e5d880bc91c0c5e1d44fea358a82cb6d03c2ee9f2ba"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "M22",
+      "status": "functional",
+      "probe_ms": 74.3,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "80d9b2542ad9e2adba7e7a728a3aa980546957c9addd0d2d361495aa382b78ac"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    },
+    {
+      "case": "M24",
+      "status": "faster",
+      "probe_ms": 72.1,
+      "probe": {
+        "source_sha256": {
+          "matmul.mlir": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32"
+        },
+        "stage": "codegen_probe",
+        "status": "no_match",
+        "findings": [],
+        "finding_count": 0
+      }
+    }
+  ],
+  "b_only": {
+    "task": "ame-copy-review-NH7jHmwY",
+    "perf_input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "baseline_and_candidate": [
+      {
+        "run": "20261219T073132046452-5777f82f",
+        "config": "39a2607e8bcc5c79b083540f6aaa8a5ad7a2f9f68ee0b540674cc96b9d638d82",
+        "suite": "c65b77d38476bb1072d6ff01b59afb978bc5ae7423288f0500e0328ef89f99cd",
+        "sha256": "82fdb8c884cb926f829492dc83f45aa5de0aeb9a13aa0b0c7b1e5416c5571cb9",
+        "roi": 19747,
+        "counts": {
+          "IntAlu": 80,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 34,
+          "MemWrite": 16,
+          "AME": 112,
+          "committed_insts": 247,
+          "op_class_total": 249
+        },
+        "ifetch": 23552,
+        "stalls": {
+          "fetch_starved_cycles": 828,
+          "mem_wait_cycles": 239,
+          "ame_busy_cycles": 2304,
+          "dep_stall_cycles": 17,
+          "other_or_active_cycles": 16359
+        },
+        "trial": {
+          "passed": true,
+          "checks": 4
+        },
+        "acceptance": {
+          "passed": true,
+          "checks": 13
+        },
+        "release": {
+          "passed": true,
+          "checks": 13
+        }
+      },
+      {
+        "run": "20261219T073152450562-38c3377f",
+        "config": "39a2607e8bcc5c79b083540f6aaa8a5ad7a2f9f68ee0b540674cc96b9d638d82",
+        "suite": "c65b77d38476bb1072d6ff01b59afb978bc5ae7423288f0500e0328ef89f99cd",
+        "sha256": "8f78413dab085d4a8cff1191900830921275317dd2d8e0ef2c48cc5a2d73e704",
+        "roi": 15954,
+        "counts": {
+          "IntAlu": 82,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 19,
+          "MemWrite": 16,
+          "AME": 97,
+          "committed_insts": 219,
+          "op_class_total": 221
+        },
+        "ifetch": 18816,
+        "stalls": {
+          "fetch_starved_cycles": 670,
+          "mem_wait_cycles": 95,
+          "ame_busy_cycles": 1824,
+          "dep_stall_cycles": 18,
+          "other_or_active_cycles": 13347
+        },
+        "trial": {
+          "passed": true,
+          "checks": 6
+        },
+        "acceptance": {
+          "passed": true,
+          "checks": 13
+        },
+        "release": {
+          "passed": true,
+          "checks": 13
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "task": "v3-control-v2-ame_matmul",
+    "run_id": "20261219T131502683831-2300c24a",
+    "workload": "ame_matmul",
+    "source_sha256": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32",
+    "roi_cycles": 18764,
+    "comparison_v2": 18764,
+    "acceptance": true,
+    "release": true,
+    "release_checks": 19,
+    "perf_input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "suite_sha256": "0e64a821f9b564f610d838bba4aefc18a10e0add2d938bf2cd02910483eab1bf"
+  },
+  {
+    "task": "v3-control-v2-expand_tail",
+    "run_id": "20261219T131537424810-d446090d",
+    "workload": "expand_tail",
+    "source_sha256": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9",
+    "roi_cycles": 27276,
+    "comparison_v2": 27276,
+    "acceptance": true,
+    "release": true,
+    "release_checks": 25,
+    "perf_input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "suite_sha256": "6185bcee903a1018a2e6dd1cdbfeae1dfea6cca13d9063eee8da6eda10c08406"
+  }
+]

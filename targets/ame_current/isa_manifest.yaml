@@ -4,6 +4,8 @@ allow:
   - '(?:and|or|xor|slt|sltu|sltiu?)i?|mulhu|mv|li|lui|auipc|not|nop|snez|seqz|s[lg]tz|[sz]ext\.[bhw]'
   - 'b(?:eq|ne|ge|lt|le|gt)u?z?|j|jalr?|ret|l[bhwd]u?|s[bhwd]'
   - 'ame\.(acquire|release)|msettyp|mls\.rm|mss\.rm|mzero\.2d\.m|mornot\.ew|mprefixadd\.row|csrr|csrw'
+workload_allow:
+  ame_matmul: ['asettyp|mzero\.2d\.acc|mmulacc\.2d|mmov\.m\.a']
 deny: ['(?:e(?:break|call)|wfi|unimp|fence.*|rd.*|.*ret[mu]|[ms]ret|v.*)']
 kernel_symbol: 'ame_(?!layout_pad$)\w+'
 roi_symbols: [ame_expand_to_fused, ame_expand_sf, ame_get_fused_mapping]

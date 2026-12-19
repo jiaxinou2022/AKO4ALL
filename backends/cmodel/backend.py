@@ -15,6 +15,11 @@ class CModelBackend(SimulatorBackend):
                     "overlap_cycles",
                     "isa_mix",
                     "stalls",
+                    "fetch_starved_cycles",
+                    "mem_wait_cycles",
+                    "ame_busy_cycles",
+                    "dep_stall_cycles",
+                    "ame_overlap_cycles",
                 ]
             ),
             "unsupported",

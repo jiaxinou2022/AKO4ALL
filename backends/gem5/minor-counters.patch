@@ -1,0 +1,136 @@
+diff --git a/src/cpu/minor/execute.cc b/src/cpu/minor/execute.cc
+index b12ae4b..1cbc470 100644
+--- a/src/cpu/minor/execute.cc
++++ b/src/cpu/minor/execute.cc
+@@ -671,6 +671,7 @@ Execute::issue(ThreadID thread_id)
+                         src_latencies, cant_forward_from_fu_indices,
+                         cpu.curCycle(), cpu.getContext(thread_id)))
+                     {
++                        cpu.stats.scoreboardBlocked = true;
+                         DPRINTF(MinorExecute, "Can't issue inst: %s yet\n",
+                             *inst);
+                     } else {
+@@ -1490,6 +1491,10 @@ Execute::isInbetweenInsts(ThreadID thread_id) const
+ void
+ Execute::evaluate()
+ {
++    auto &observed = cpu.stats;
++    observed.scoreboardBlocked = false;
++    observed.waitingForData = false;
++    observed.checkFetch = false;
+     if (!inp.outputWire->isBubble())
+         inputBuffer[inp.outputWire->threadId].setTail(*inp.outputWire);
+ 
+@@ -1590,12 +1595,22 @@ Execute::evaluate()
+         }
+     }
+ 
++    bool matrixBusy = false;
++    bool scalarBusy = false;
+     bool becoming_stalled = true;
+ 
+     /* Advance the pipelines and note whether they still need to be
+      * advanced */
+     for (unsigned int i = 0; i < numFuncUnits; i++) {
+         FUPipeline *fu = funcUnits[i];
++        // Count only work advancing inside a FU. Exclude an instruction
++        // already at the output waiting for commit (or now retiring).
++        if (!fu->stalled && fu->occupancy > unsigned(fu->isPopable())) {
++            matrixBusy |= fu->provides(MatrixOp) ||
++                fu->provides(MatrixMovOp) || fu->provides(MatrixOPOp);
++            scalarBusy |= fu->provides(IntAluOp) || fu->provides(IntMultOp)
++                || fu->provides(IntDivOp);
++        }
+         fu->advance();
+ 
+         /* If we need to tick again, the pipeline will have been left or set
+@@ -1618,6 +1633,21 @@ Execute::evaluate()
+         }
+     }
+ 
++    // Exclusive priority for AKO single-thread Minor with a dedicated
++    // Matrix FU. Keep ambiguous cycles as residual in the ROI reader.
++    if (matrixBusy) {
++        ++observed.ame_busy_cycles;
++        if (scalarBusy)
++            ++observed.ame_overlap_cycles;
++    } else if (!num_issued && !interrupted && branch.isBubble()) {
++        if (observed.waitingForData)
++            ++observed.mem_wait_cycles;
++        else if (observed.scoreboardBlocked)
++            ++observed.dep_stall_cycles;
++        else if (cpu.numThreads == 1 && !getInput(0))
++            observed.checkFetch = true;
++    }
++
+     bool head_inst_might_commit = false;
+ 
+     /* Could the head in flight insts be committed */
+@@ -1780,6 +1810,8 @@ Execute::getCommittingThread()
+ 
+             can_commit_insts = can_commit_insts &&
+                 (!inst->inLSQ || (lsq.findResponse(inst) != NULL));
++            if (inst->inLSQ && !can_commit_insts)
++                cpu.stats.waitingForData = true;
+ 
+             if (!inst->inLSQ) {
+                 bool can_transfer_mem_inst = false;
+diff --git a/src/cpu/minor/fetch2.cc b/src/cpu/minor/fetch2.cc
+index 27b3d89..218c457 100644
+--- a/src/cpu/minor/fetch2.cc
++++ b/src/cpu/minor/fetch2.cc
+@@ -294,6 +294,10 @@ Fetch2::evaluate()
+         }
+     }
+ 
++    if (cpu.stats.checkFetch && !branch_inp.isStreamChange() &&
++        !fetchInfo[0].blocked && inputBuffer[0].empty()) {
++        ++cpu.stats.fetch_starved_cycles;
++    }
+     ThreadID tid = getScheduledThread();
+     DPRINTF(Fetch, "Scheduled Thread: %d\n", tid);
+ 
+diff --git a/src/cpu/minor/stats.cc b/src/cpu/minor/stats.cc
+index e4eebd3..e52b411 100644
+--- a/src/cpu/minor/stats.cc
++++ b/src/cpu/minor/stats.cc
+@@ -47,7 +47,17 @@ MinorStats::MinorStats(BaseCPU *base_cpu)
+     : statistics::Group(base_cpu),
+     ADD_STAT(quiesceCycles, statistics::units::Cycle::get(),
+              "Total number of cycles that CPU has spent quiesced or waiting "
+-             "for an interrupt")
++             "for an interrupt"),
++    ADD_STAT(fetch_starved_cycles, statistics::units::Cycle::get(),
++             "No issue, Execute input and unblocked Fetch2 queue empty"),
++    ADD_STAT(mem_wait_cycles, statistics::units::Cycle::get(),
++             "No issue, LSQ head awaiting response"),
++    ADD_STAT(dep_stall_cycles, statistics::units::Cycle::get(),
++             "No issue, scoreboard blocked"),
++    ADD_STAT(ame_busy_cycles, statistics::units::Cycle::get(),
++             "Advancing matrix execution cycles"),
++    ADD_STAT(ame_overlap_cycles, statistics::units::Cycle::get(),
++             "Matrix and scalar ALU execution overlap")
+ {
+     quiesceCycles.prereq(quiesceCycles);
+ }
+diff --git a/src/cpu/minor/stats.hh b/src/cpu/minor/stats.hh
+index 98ac80f..5fcd682 100644
+--- a/src/cpu/minor/stats.hh
++++ b/src/cpu/minor/stats.hh
+@@ -61,6 +61,16 @@ struct MinorStats : public statistics::Group
+ 
+     /** Number of cycles in quiescent state */
+     statistics::Scalar quiesceCycles;
++    statistics::Scalar fetch_starved_cycles;
++    statistics::Scalar mem_wait_cycles;
++    statistics::Scalar dep_stall_cycles;
++    statistics::Scalar ame_busy_cycles;
++    statistics::Scalar ame_overlap_cycles;
++
++    // Per-tick observations only. Never feed these back into the pipeline.
++    bool scoreboardBlocked = false;
++    bool waitingForData = false;
++    bool checkFetch = false;
+ 
+ };
+ 

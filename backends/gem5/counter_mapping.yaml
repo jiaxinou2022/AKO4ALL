@@ -1,6 +1,8 @@
 roi_cycles: system.cpu.numCycles
 instructions: system.cpu.commitStats0.numInsts
 committed_insts: system.cpu.commitStats0.numInsts
+committed_branches: system.cpu.branchPred.committed_0::total
+mispredicted_branches: system.cpu.branchPred.mispredicted_0::total
 op_classes: [IntAlu, IntMult, IntDiv, MemRead, MemWrite]
 matrix_classes: [Matrix, MatrixMov, MatrixOP]
 isa_mix: "system.cpu.commitStats0.committedInstType::"
@@ -16,3 +18,8 @@ active_cycles: null
 overlap_cycles: null
 stalls: null
 cache_hits: null
+fetch_starved_cycles: system.cpu.fetch_starved_cycles
+mem_wait_cycles: system.cpu.mem_wait_cycles
+ame_busy_cycles: system.cpu.ame_busy_cycles
+dep_stall_cycles: system.cpu.dep_stall_cycles
+ame_overlap_cycles: system.cpu.ame_overlap_cycles

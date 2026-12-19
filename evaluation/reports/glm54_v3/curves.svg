@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="411" viewBox="0 0 1060 411" role="img" aria-label="Best ROI cycles after each valid evaluation. Lower is better."><rect width="1060" height="411" rx="16" fill="#f7f9fb"/><g font-family="Segoe UI, Arial, sans-serif" fill="#182f45">
+<text x="29" y="35" fill="#254259" font-size="22" text-anchor="start" font-weight="650">Best ROI cycles by evaluation</text>
+<text x="30" y="59" fill="#254259" font-size="14" text-anchor="start" font-weight="400">Lower is better. Evaluation 1 is the original kernel. Only valid timing runs count.</text>
+<line x1="835" y1="34" x2="867" y2="34" stroke="#b65518" stroke-width="3"/>
+<text x="877" y="39" fill="#b65518" font-size="17" text-anchor="start" font-weight="650">v2</text>
+<line x1="938" y1="34" x2="970" y2="34" stroke="#007477" stroke-width="3"/>
+<text x="980" y="39" fill="#007477" font-size="17" text-anchor="start" font-weight="650">v3</text>
+<text x="87" y="103" fill="#254259" font-size="18" text-anchor="start" font-weight="650">expand_tail</text>
+<line x1="87" y1="312.8" x2="437" y2="312.8" stroke="#d4dfe7" stroke-width="1"/>
+<text x="75" y="317.8" fill="#526478" font-size="13" text-anchor="end" font-weight="400">20,000</text>
+<line x1="87" y1="255.0" x2="437" y2="255.0" stroke="#d4dfe7" stroke-width="1"/>
+<text x="75" y="260.0" fill="#526478" font-size="13" text-anchor="end" font-weight="400">40,000</text>
+<line x1="87" y1="197.3" x2="437" y2="197.3" stroke="#d4dfe7" stroke-width="1"/>
+<text x="75" y="202.3" fill="#526478" font-size="13" text-anchor="end" font-weight="400">60,000</text>
+<line x1="87" y1="139.5" x2="437" y2="139.5" stroke="#d4dfe7" stroke-width="1"/>
+<text x="75" y="144.5" fill="#526478" font-size="13" text-anchor="end" font-weight="400">80,000</text>
+<text x="87.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">1</text>
+<text x="145.3" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">2</text>
+<text x="203.7" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">3</text>
+<text x="262.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">4</text>
+<text x="320.3" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">5</text>
+<text x="378.7" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">6</text>
+<text x="437.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">7</text>
+<polyline points="87.0,137.7 145.3,200.1 203.7,251.0 262.0,254.3 320.3,254.3 378.7,291.8" fill="none" stroke="#b65518" stroke-width="3" stroke-dasharray="7,5"/>
+<circle cx="87.0" cy="137.7" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="145.3" cy="200.1" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="203.7" cy="251.0" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="262.0" cy="254.3" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="320.3" cy="254.3" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="378.7" cy="291.8" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<text x="387.7" y="291.8" fill="#b65518" font-size="15" text-anchor="start" font-weight="650">27,276</text>
+<polyline points="87.0,137.7 145.3,200.5 203.7,239.4 262.0,270.3 320.3,280.0 378.7,304.7 437.0,304.7" fill="none" stroke="#007477" stroke-width="3" />
+<circle cx="87.0" cy="137.7" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="145.3" cy="200.5" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="203.7" cy="239.4" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="262.0" cy="270.3" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="320.3" cy="280.0" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="378.7" cy="304.7" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="437.0" cy="304.7" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<text x="446.0" y="311.7" fill="#007477" font-size="15" text-anchor="start" font-weight="650">22,804</text>
+<text x="262" y="384" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">Valid evaluations</text>
+<text x="610" y="103" fill="#254259" font-size="18" text-anchor="start" font-weight="650">ame_matmul</text>
+<line x1="610" y1="315.5" x2="960" y2="315.5" stroke="#d4dfe7" stroke-width="1"/>
+<text x="598" y="320.5" fill="#526478" font-size="13" text-anchor="end" font-weight="400">12,000</text>
+<line x1="610" y1="270.9" x2="960" y2="270.9" stroke="#d4dfe7" stroke-width="1"/>
+<text x="598" y="275.9" fill="#526478" font-size="13" text-anchor="end" font-weight="400">14,000</text>
+<line x1="610" y1="226.2" x2="960" y2="226.2" stroke="#d4dfe7" stroke-width="1"/>
+<text x="598" y="231.2" fill="#526478" font-size="13" text-anchor="end" font-weight="400">16,000</text>
+<line x1="610" y1="181.6" x2="960" y2="181.6" stroke="#d4dfe7" stroke-width="1"/>
+<text x="598" y="186.6" fill="#526478" font-size="13" text-anchor="end" font-weight="400">18,000</text>
+<line x1="610" y1="136.9" x2="960" y2="136.9" stroke="#d4dfe7" stroke-width="1"/>
+<text x="598" y="141.9" fill="#526478" font-size="13" text-anchor="end" font-weight="400">20,000</text>
+<text x="610.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">1</text>
+<text x="697.5" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">2</text>
+<text x="785.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">3</text>
+<text x="872.5" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">4</text>
+<text x="960.0" y="347" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">5</text>
+<polyline points="610.0,142.6 697.5,142.6 785.0,157.7 872.5,164.5" fill="none" stroke="#b65518" stroke-width="3" stroke-dasharray="7,5"/>
+<circle cx="610.0" cy="142.6" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="697.5" cy="142.6" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="785.0" cy="157.7" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<circle cx="872.5" cy="164.5" r="5.5" fill="#b65518" stroke="white" stroke-width="1"/>
+<text x="881.5" y="164.5" fill="#b65518" font-size="15" text-anchor="start" font-weight="650">18,764</text>
+<polyline points="610.0,142.6 697.5,227.3 785.0,228.4 872.5,298.3 960.0,298.3" fill="none" stroke="#007477" stroke-width="3" />
+<circle cx="610.0" cy="142.6" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="697.5" cy="227.3" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="785.0" cy="228.4" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="872.5" cy="298.3" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<circle cx="960.0" cy="298.3" r="3.8" fill="#007477" stroke="white" stroke-width="1"/>
+<text x="969.0" y="305.3" fill="#007477" font-size="15" text-anchor="start" font-weight="650">12,773</text>
+<text x="785" y="384" fill="#526478" font-size="14" text-anchor="middle" font-weight="400">Valid evaluations</text>
+</g></svg>

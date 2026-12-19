@@ -61,3 +61,24 @@ Status values: improved / no-change / regression / failed.
 ## 2026-12-18 · 通用验收 v2
 
 复核已有 MoE 联合构建，增加本地 RMSNorm 前向 ABI。历史 33 专家非法写在快筛被拒，故障注入的额外读取虽通过输出比较，仍被保护构建拒绝。MemRead 总量减少 15，额外访问由地址日志确认。见[记录](evaluation/reports/benchmark_v2/README.md)。
+
+## 2026-12-18 · optimizer v2
+
+- 承接 15088ea。改动前全量 pytest 为 27 项通过。验收入口是 evaluation/benchmark/gate.py 的 status 与 validate，core/run_store.py 的 eligible 用于选择同配置父版本，interfaces/service.py 的 _eval 和 _invoke 分别负责落盘和返回。清单是 evaluation/workloads/*/suite.yaml。sf_row、rmsnorm 均已存在。
+- 从 core/asm_analyzer.py、profiler_service.py、precheck.py 追踪诊断，原有目标文档包括 INDEX、hardware_constraints、ame_isa、companion_isa、interop_and_sync、pitfalls。原构建依赖上游 scripts/build.sh 和 kernels/moe/link.ld，Atomic 快筛之前由 backends/gem5/backend.py 的 _config 做文本替换。已增加 mlir_idioms，示例通过 precheck_kernel、Buddy 降级及 RISC-V 对象生成。
+- 同级 AME_gem5 有可用增量构建与本地依赖。先完成框架、固定布局和 AME 基线，再改 Minor 统计。旧二进制保留为 build/RISCV/gem5.pre-ako.opt。测试用同一组已编译 ELF 跨模拟器比较。
+- 假设固定地址后相同内核单测与联测相差不超过 4 周期。实测两项都为 0。另做变量重命名对照，预期动态指令、取指和周期全部持平。v2-fixed-mapping_small 的 e9b970d8 与 eedef7eb 的 diff_runs 全部差值为 0，提示汇编未变。对照实验不计入自治轨迹。
+- sf_row 在 v2-sf 的保护检查中未捕获标记，日志止于 499999000 tick，整次 Atomic 仿真需要 2693402000 tick。保留失败凭据。改用单独受哈希约束的长用例窗口，v2-sf-long 通过跨形状、独立输入和受保护缓冲区检查。
+- Windows Qoder CN 使用 GLM-5.4 高在 glm54-v2-expand 和 glm54-v2-mat 自主运行。先后完成 6 和 4 次有效计时，独立验收与发布复测采用 4c7c8803 和 ba0c33db。两项几何平均 1.7638×，同源码四项 1.3281×。完整轨迹、漏查轮次及限制见 [v2 复盘](evaluation/reports/glm54_post_benchmark_review.md)。保留旧候选目录，当前源码另存 candidates/accepted_v2。
+
+## 2026-12-19 · optimizer v3
+
+- 假设寄存器分配后的汇编能在仿真前识别 v2 四次整寄存器搬运故障，同时避免将语法、源码审计、功能错误混为一类。16 份快照回放检出 4/4，10 个有效版本与 M22 无误报，E24 在源码审计定位到第 144 行。
+- 直接父版对比揭示 E20 相对 E16 多 3,792 周期，E26 少 12,975 周期。保留十项计数及作用域明确的知识卡片。没有重新搜索或替换已验收内核。
+- 7、8、9 块及 16 块对照共 21 次。M22 在 8、9 块超时，16 块确认漏写后 512 B。b_only 和 M24 均通过。47 项测试全部通过。详见 [验收报告](evaluation/reports/optimizer_v3/README.md)。
+
+## 2026-12-19 · Windows Qoder CN / GLM-5.4 高 · v3 自主优化
+
+- 沿用 v2 起点，两项各至多 8 次有效计时。57 次 MCP 调用均由桌面端发起。glm54-v3-expand 的 E25 为 22,804 周期，glm54-v3-mat 的 M16 为 12,773 周期。两项在 v2 实际使用的 6 次和 4 次计时内已达到最优。基线和候选均通过独立验收及发布复测。
+- 相对 v2，指定输入周期分别减少 16.40% 和 31.93%。矩阵在 4 个附加规模均提速。搬运用跨行搬移再修复，8 个附加形状有 7 个变慢，保留为特定输入候选，未替换 v2。
+- 正式失败从 6 次降到 1 次，但矩阵两路展开仍出现 i32 元素数与字节数混用。自动父版反馈完整，显式 diff_runs 仅覆盖 3/10 次成功修改，严格流程审计未通过。详见 [对比报告与实测源码](evaluation/reports/glm54_v3/README.md)。

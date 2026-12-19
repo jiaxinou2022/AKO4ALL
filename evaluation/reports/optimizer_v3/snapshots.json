@@ -1,0 +1,512 @@
+{
+  "history": {
+    "glm54-v2-expand": {
+      "effective_eval_count": 6,
+      "ame_register_transfer_count": 2,
+      "syntax_retry_count": 1
+    },
+    "glm54-v2-mat": {
+      "effective_eval_count": 4,
+      "ame_register_transfer_count": 2,
+      "syntax_retry_count": 3
+    }
+  },
+  "snapshots": {
+    "E4": {
+      "run_id": "20261218T143828183779-46c4a152",
+      "source_sha256": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8",
+      "gate": "no_match",
+      "probe_ms": 183.83
+    },
+    "E8": {
+      "run_id": "20261218T144057430465-ee931999",
+      "source_sha256": "f367bdd59da283e2f9b4fc295a49b6a21f725cbcebadddd549b9faeeef817d5d",
+      "gate": "no_match",
+      "probe_ms": 158.66
+    },
+    "E11": {
+      "run_id": "20261218T144200124247-0163611d",
+      "source_sha256": "e1fa283dd7ae8642232448e5a16ec081b85561088a062b7df6e22c0fab535291",
+      "gate": "no_match",
+      "probe_ms": 173.04
+    },
+    "E16": {
+      "run_id": "20261218T144600827230-7aa5f49a",
+      "source_sha256": "784506a625dcd449d013b2a091f023bd63c3c9480b0d357b5e2a933ed9db2f7d",
+      "gate": "no_match",
+      "probe_ms": 162.35
+    },
+    "E20": {
+      "run_id": "20261218T144904607719-6e9d214c",
+      "source_sha256": "17c0028fa90654b4fe239561c5b0f3a51b89fb93f0db426ce716242e0719e0d9",
+      "gate": "no_match",
+      "probe_ms": 172.74
+    },
+    "E24": {
+      "run_id": "20261218T145542812001-18106cc0",
+      "source_sha256": "c7f0eb797d47e8ffa63ba36b2433770d2dec53df33108bdba94c9b9b2f6b55aa",
+      "gate": "audit_source",
+      "attempt_kind": "audit_fail",
+      "failed_stage": "audit_source",
+      "diagnostic": {
+        "kind": "source_audit",
+        "failed_stage": "audit_source",
+        "raw_error": "expand_to_fused.mlir:144: prohibited llvm.inttoptr. keep the input pointer and use llvm.getelementptr for byte offsets",
+        "parent_run_id": null,
+        "injected_cards": [
+          {
+            "id": "gep",
+            "scope": "compiler_lowering",
+            "rule": "保留基指针。先处理对齐前缀，在行内按字节偏移。\n`%aligned = llvm.getelementptr %base[%lead_bytes] : (!llvm.ptr, i64) -> !llvm.ptr, i8`"
+          }
+        ]
+      }
+    },
+    "E26": {
+      "run_id": "20261218T145621618692-4c7c8803",
+      "source_sha256": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9",
+      "gate": "no_match",
+      "probe_ms": 164.66
+    },
+    "E28": {
+      "run_id": "20261218T145757000851-9d3f1f13",
+      "source_sha256": "e71b84be347474a57c69dcaec9441cc36953222e9c9630e94c2631722378a41f",
+      "gate": "warning",
+      "probe_ms": 166.45,
+      "warm_ms": 3.42,
+      "warning_hits": 1,
+      "attempt_kind": "ame_register_transfer",
+      "failed_stage": "build",
+      "confirmed_by_rebuild": true,
+      "diagnostic": {
+        "kind": "ame_register_transfer",
+        "failed_stage": "build_assert",
+        "function": "ame_expand_generic",
+        "raw_error": "compile.log: exit 1: AssertionError: expand_to_fused",
+        "parent_run_id": "20261218T145621618692-4c7c8803",
+        "asm_evidence": {
+          "pc": null,
+          "restricted_ops": [
+            "mgettyp",
+            "mss.1r",
+            "mls.1r"
+          ],
+          "store_load_pairs": 1,
+          "mss_1r": 1,
+          "mls_1r": 1
+        },
+        "advisory_source_refs": [
+          {
+            "line": 119,
+            "reason": "loop_invariant_dest_state_overwritten",
+            "confidence": "advisory"
+          }
+        ],
+        "consecutive_hits": 1,
+        "next_action": "Check mls.rm's first operand. Carry the loaded tile through block iter_args/yield and enclosing loops that reuse the seed. A seed per route can still be live across blocks.",
+        "reverify_target": "store_load_pairs == 0",
+        "injected_cards": [
+          {
+            "id": "card_xame_loop_chain",
+            "scope": "compiler_lowering",
+            "trigger": "Outer seed overwritten inside nested loops",
+            "evidence": "E26 zero pairs. E28 and E30 one pair each, even with a per-route seed.",
+            "rule": "Rebuild locally or carry results with iter_args/yield across token, slot and block loops.",
+            "verify_check": "Gate 2 zero pairs for the entire function."
+          },
+          {
+            "id": "card_static_audit_zero_trip",
+            "scope": "gem5_minor_only",
+            "trigger": "Inactive block path",
+            "evidence": "E28 and E30 at 63 B execute zero full 64 B blocks.",
+            "rule": "Audit the whole kernel. Estimate savings on active paths only.",
+            "verify_check": "Check row width and dynamic trip count."
+          }
+        ],
+        "path_note": "63 B row. Whole kernel statically audited. 64 B loop trips = 0. Static copies do not predict dynamic savings."
+      },
+      "formal_reuse": [
+        "expand_to_fused.mlir"
+      ]
+    },
+    "E30": {
+      "run_id": "20261218T145823378852-80ce388e",
+      "source_sha256": "1953adc4dffcc3b3e8557087f6bb61d188bc8a65a4d4686a07caa29ebcb478f6",
+      "gate": "warning",
+      "probe_ms": 167.05,
+      "warning_hits": 2,
+      "attempt_kind": "ame_register_transfer",
+      "failed_stage": "build",
+      "confirmed_by_rebuild": true,
+      "diagnostic": {
+        "kind": "ame_register_transfer",
+        "failed_stage": "build_assert",
+        "function": "ame_expand_generic",
+        "raw_error": "compile.log: exit 1: AssertionError: expand_to_fused",
+        "parent_run_id": "20261218T145621618692-4c7c8803",
+        "asm_evidence": {
+          "pc": null,
+          "restricted_ops": [
+            "mgettyp",
+            "mss.1r",
+            "mls.1r"
+          ],
+          "store_load_pairs": 1,
+          "mss_1r": 1,
+          "mls_1r": 1
+        },
+        "advisory_source_refs": [
+          {
+            "line": 122,
+            "reason": "loop_invariant_dest_state_overwritten",
+            "confidence": "advisory"
+          }
+        ],
+        "consecutive_hits": 2,
+        "next_action": "Restore the last passing parent. Change only one matrix state per attempt. Run Gate 2 first. Require store_load_pairs == 0 before eval.",
+        "reverify_target": "store_load_pairs == 0",
+        "injected_cards": [
+          {
+            "id": "card_xame_loop_chain",
+            "scope": "compiler_lowering",
+            "trigger": "Outer seed overwritten inside nested loops",
+            "evidence": "E26 zero pairs. E28 and E30 one pair each, even with a per-route seed.",
+            "rule": "Rebuild locally or carry results with iter_args/yield across token, slot and block loops.",
+            "verify_check": "Gate 2 zero pairs for the entire function."
+          },
+          {
+            "id": "card_static_audit_zero_trip",
+            "scope": "gem5_minor_only",
+            "trigger": "Inactive block path",
+            "evidence": "E28 and E30 at 63 B execute zero full 64 B blocks.",
+            "rule": "Audit the whole kernel. Estimate savings on active paths only.",
+            "verify_check": "Check row width and dynamic trip count."
+          }
+        ],
+        "path_note": "63 B row. Whole kernel statically audited. 64 B loop trips = 0. Static copies do not predict dynamic savings."
+      },
+      "formal_reuse": [
+        "expand_to_fused.mlir"
+      ]
+    },
+    "M3": {
+      "run_id": "20261218T145907762566-bea3db92",
+      "source_sha256": "82fdb8c884cb926f829492dc83f45aa5de0aeb9a13aa0b0c7b1e5416c5571cb9",
+      "gate": "no_match",
+      "probe_ms": 44.07
+    },
+    "M5": {
+      "run_id": "20261218T145953970193-d237dce8",
+      "source_sha256": "cfb4b657de9f551b0567b33de95953a41da196342c1f79f4827f3dc41f113277",
+      "gate": "warning",
+      "probe_ms": 43.98,
+      "warm_ms": 0.81,
+      "warning_hits": 1,
+      "attempt_kind": "ame_register_transfer",
+      "failed_stage": "audit",
+      "confirmed_by_rebuild": true,
+      "diagnostic": {
+        "kind": "ame_register_transfer",
+        "failed_stage": "disasm_audit",
+        "function": "ame_matmul",
+        "raw_error": "disallowed instruction at 80030044: mgettyp",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "asm_evidence": {
+          "pc": "0x80030044",
+          "restricted_ops": [
+            "mgettyp",
+            "mss.1r",
+            "agettyp",
+            "mls.1r"
+          ],
+          "store_load_pairs": 14,
+          "mss_1r": 14,
+          "mls_1r": 14
+        },
+        "advisory_source_refs": [
+          {
+            "line": 27,
+            "reason": "loop_invariant_dest_state_overwritten",
+            "confidence": "advisory"
+          },
+          {
+            "line": 28,
+            "reason": "loop_invariant_dest_state_overwritten",
+            "confidence": "advisory"
+          },
+          {
+            "line": 30,
+            "reason": "loop_invariant_dest_state_overwritten",
+            "confidence": "advisory"
+          }
+        ],
+        "consecutive_hits": 1,
+        "next_action": "Check ACC and matrix seeds live across iterations. Keep asettyp, A and output setup inside the loop. Try hoisting only the read-only shared B setup/load for tiles >= 1.",
+        "reverify_target": "store_load_pairs == 0",
+        "injected_cards": [
+          {
+            "id": "card_xame_hoist_split",
+            "scope": "compiler_lowering",
+            "trigger": "Loop-invariant tied destinations",
+            "evidence": "M5 14 pairs, ACC alone 12. B only 0. Minor 19747 to 15954 cycles (-19.21%).",
+            "rule": "Hoist only read-only B. Keep A, output and ACC local.",
+            "verify_check": "Gate 2 zero pairs, then check cycles."
+          }
+        ]
+      },
+      "formal_reuse": [
+        "matmul.mlir"
+      ]
+    },
+    "M7": {
+      "run_id": "20261218T150032582394-f670681c",
+      "source_sha256": "9a948ef0401685fe0db66e03bd95ca3a15bd6a744b377903df8e3c02ed341e2d",
+      "gate": "warning",
+      "probe_ms": 48.68,
+      "warning_hits": 2,
+      "attempt_kind": "ame_register_transfer",
+      "failed_stage": "audit",
+      "confirmed_by_rebuild": true,
+      "diagnostic": {
+        "kind": "ame_register_transfer",
+        "failed_stage": "disasm_audit",
+        "function": "ame_matmul",
+        "raw_error": "disallowed instruction at 8003002c: mgettyp",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "asm_evidence": {
+          "pc": "0x8003002c",
+          "restricted_ops": [
+            "mgettyp",
+            "mss.1r",
+            "mls.1r"
+          ],
+          "store_load_pairs": 2,
+          "mss_1r": 2,
+          "mls_1r": 2
+        },
+        "advisory_source_refs": [
+          {
+            "line": 25,
+            "reason": "shared_tied_dest_state",
+            "confidence": "advisory"
+          },
+          {
+            "line": 26,
+            "reason": "shared_tied_dest_state",
+            "confidence": "advisory"
+          },
+          {
+            "line": 28,
+            "reason": "shared_tied_dest_state",
+            "confidence": "advisory"
+          }
+        ],
+        "consecutive_hits": 2,
+        "next_action": "Restore the last passing parent. Change only one matrix state per attempt. Run Gate 2 first. Require store_load_pairs == 0 before eval.",
+        "reverify_target": "store_load_pairs == 0",
+        "injected_cards": [
+          {
+            "id": "card_xame_shared_dest",
+            "scope": "compiler_lowering",
+            "trigger": "Repeated tied input",
+            "evidence": "M7 used %typed three times. Splitting destinations reduced 2 pairs to 0.",
+            "rule": "Share scalar dtype, configure separate A, B and output states.",
+            "verify_check": "Gate 2 zero pairs."
+          }
+        ]
+      },
+      "formal_reuse": [
+        "matmul.mlir"
+      ]
+    },
+    "M14": {
+      "run_id": "20261218T150442633505-9955a2fc",
+      "source_sha256": "107768377c1a13b37f426411fd49aaebb25b2e66bef1c556cee01f0ed74a80d7",
+      "gate": "no_match",
+      "probe_ms": 47.03
+    },
+    "M18": {
+      "run_id": "20261218T150706410146-fb5d580e",
+      "source_sha256": "c4377049bdebc1eac3143e5d880bc91c0c5e1d44fea358a82cb6d03c2ee9f2ba",
+      "gate": "no_match",
+      "probe_ms": 52.79
+    },
+    "M22": {
+      "run_id": "20261218T150831353816-c21d9417",
+      "source_sha256": "80d9b2542ad9e2adba7e7a728a3aa980546957c9addd0d2d361495aa382b78ac",
+      "gate": "no_match",
+      "probe_ms": 54.47,
+      "attempt_kind": "functional_fail",
+      "failed_stage": "functional",
+      "diagnostic": {
+        "kind": "functional_mismatch",
+        "failed_stage": "functional",
+        "parent_run_id": null,
+        "raw_error": "{'max_abs_err': 165, 'max_rel_err': 165.0, 'first_error': {'byte_offset': 512, 'actual': 165, 'expected': 56}, 'pass': False}",
+        "injected_cards": [
+          {
+            "id": "card_unroll_single_factor",
+            "scope": "compiler_lowering",
+            "trigger": "Unrolled loop leaves output untouched",
+            "evidence": "M22 advanced eight tiles but computed its end using four.",
+            "rule": "Derive stride, main end and tail start from one factor. Label elements vs bytes.",
+            "verify_check": "Compare every byte at 7, 8, 9 and 16 tiles."
+          }
+        ]
+      },
+      "formal_reuse": [
+        "matmul.mlir"
+      ]
+    },
+    "M24": {
+      "run_id": "20261218T150912219695-ba0c33db",
+      "source_sha256": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32",
+      "gate": "no_match",
+      "probe_ms": 52.82
+    }
+  },
+  "profile": {
+    "E20": {
+      "vs_direct_parent": {
+        "run_id": "20261218T144600827230-7aa5f49a",
+        "cycles_delta": 3792,
+        "pct_change": 9.42
+      },
+      "vs_initial_baseline": {
+        "run_id": "20261218T143828183779-46c4a152",
+        "cycles_delta": -36589,
+        "pct_change": -45.38
+      },
+      "causal_counters": {
+        "roi_cycles": {
+          "current": 44043,
+          "delta": 3792
+        },
+        "dyn_loads": {
+          "current": 405,
+          "delta": 1
+        },
+        "dyn_stores": {
+          "current": 434,
+          "delta": -146
+        },
+        "data_write_bytes": {
+          "current": 679,
+          "delta": 8
+        },
+        "int_alu_insts": {
+          "current": 916,
+          "delta": 124
+        },
+        "committed_branches": {
+          "current": 234,
+          "delta": 23
+        },
+        "mispredicted_branches": {
+          "current": 56,
+          "delta": 13
+        },
+        "fetch_bytes": {
+          "current": 29248,
+          "delta": 3776
+        },
+        "ame_insts": {
+          "current": 2,
+          "delta": 0
+        },
+        "ame_busy_cycles": {
+          "current": 48,
+          "delta": 0
+        }
+      },
+      "diagnostic": {
+        "kind": "perf_regression",
+        "parent_run_id": "20261218T144600827230-7aa5f49a",
+        "next_action": "Compare fetch, reads, writes and mispredictions. Restore parent.",
+        "injected_cards": [
+          {
+            "id": "card_nocache_fetch_amp",
+            "scope": "gem5_minor_only",
+            "trigger": "Parent regression with more fetch",
+            "evidence": "mapping_small -37 div, +6400 B fetch, +6392 cycles. E20 -146 stores, +3776 B fetch, +124 IntAlu, +23 branches, +9.42%.",
+            "rule": "No L1/L2. Check fetch and data reads before crediting store savings.",
+            "verify_check": "Compare ROI cycles and mispredictions to parent."
+          }
+        ]
+      },
+      "path_note": "63 B row. Whole kernel statically audited. 64 B loop trips = 0. Static copies do not predict dynamic savings.",
+      "traffic_delta": {
+        "data_bytes": 24,
+        "data_read_bytes": 16,
+        "data_write_bytes": 8,
+        "ifetch_bytes": 3776,
+        "ifetch_share": 0.005084551928167702,
+        "total_dram_bytes": 3800
+      }
+    },
+    "E26": {
+      "vs_direct_parent": {
+        "run_id": "20261218T144600827230-7aa5f49a",
+        "cycles_delta": -12975,
+        "pct_change": -32.24
+      },
+      "vs_initial_baseline": {
+        "run_id": "20261218T143828183779-46c4a152",
+        "cycles_delta": -53356,
+        "pct_change": -66.17
+      },
+      "causal_counters": {
+        "roi_cycles": {
+          "current": 27276,
+          "delta": -12975
+        },
+        "dyn_loads": {
+          "current": 138,
+          "delta": -266
+        },
+        "dyn_stores": {
+          "current": 599,
+          "delta": 19
+        },
+        "data_write_bytes": {
+          "current": 823,
+          "delta": 152
+        },
+        "int_alu_insts": {
+          "current": 1135,
+          "delta": 343
+        },
+        "committed_branches": {
+          "current": 238,
+          "delta": 27
+        },
+        "mispredicted_branches": {
+          "current": 64,
+          "delta": 21
+        },
+        "fetch_bytes": {
+          "current": 26944,
+          "delta": 1472
+        },
+        "ame_insts": {
+          "current": 2,
+          "delta": 0
+        },
+        "ame_busy_cycles": {
+          "current": 32,
+          "delta": -16
+        }
+      },
+      "diagnostic": null,
+      "path_note": "63 B row. Whole kernel statically audited. 64 B loop trips = 0. Static copies do not predict dynamic savings.",
+      "traffic_delta": {
+        "data_bytes": 384,
+        "data_read_bytes": 232,
+        "data_write_bytes": 152,
+        "ifetch_bytes": 1472,
+        "ifetch_share": -0.010369448921408786,
+        "total_dram_bytes": 1856
+      }
+    }
+  }
+}

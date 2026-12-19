@@ -39,15 +39,25 @@ def audit_source(folder, manifest):
         code = re.sub(r"//[^\n]*", "", (folder / name).read_text())
         for allowed in manifest["allowed_asm"]:
             code = code.replace(allowed, "")
-        if re.search(
+        violation = re.search(
             r"inline_asm|inttoptr(?! %address[0-9]* )|addressof|llvm\.mlir\.global|dense<|"
             r"0x[0-9a-fA-F]{8,}|(?:rdcycle|rdinstret|ebreak|ecall)|"
             r'@(?:main|_start|memcpy|semi)\b|"(?:llvm|func)\.',
             code,
-        ):
-            raise ValueError(
-                f"unauthorized assembly, global data or ROI access in {name}"
+        )
+        if violation:
+            line = code.count("\n", 0, violation.start()) + 1
+            op = violation[0]
+            if code[: violation.start()].endswith("llvm."):
+                op = "llvm." + op
+            hint = (
+                "keep the input pointer and use llvm.getelementptr for byte offsets"
+                if op.endswith("inttoptr")
+                else "use the exact approved status operations"
+                if "inline_asm" in op
+                else "use kernel arguments and leave instrumentation to the driver"
             )
+            raise ValueError(f"{name}:{line}: prohibited {op}. {hint}")
         for arg in inputs:
             if not re.search(rf"llvm\.getelementptr\s+%{re.escape(arg)}\[", code):
                 raise ValueError(f"missing input access %{arg}")

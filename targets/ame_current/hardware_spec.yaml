@@ -1,3 +1,4 @@
+measurement_noise_floor_cycles: 4
 clock_hz: 1000000000
 compute_units:
   transfer: {peak_ops_per_cycle: 64, work_unit: output bytes}

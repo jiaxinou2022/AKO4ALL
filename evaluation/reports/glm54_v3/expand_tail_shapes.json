@@ -1,0 +1,242 @@
+[
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      55
+    ],
+    "input_sha256": "f81529924095b6d69cf83ddeca9c533d371e584fe450ccd7842032420ad575b4",
+    "roi_cycles": 26177,
+    "instructions": 1738,
+    "ifetch_bytes": 25920,
+    "loads": 132,
+    "stores": 527
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      56
+    ],
+    "input_sha256": "10d17e26a755a33680cc7f5b20fbf7fdfb49484eb9fad43c0377d1c9784d4b8d",
+    "roi_cycles": 20363,
+    "instructions": 1541,
+    "ifetch_bytes": 20544,
+    "loads": 96,
+    "stores": 536
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      60
+    ],
+    "input_sha256": "bca3bcbb88879b61797d5acf2396ba2079985dded52cd7ce969582d4a01790d9",
+    "roi_cycles": 24018,
+    "instructions": 1730,
+    "ifetch_bytes": 24064,
+    "loads": 120,
+    "stores": 572
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      64
+    ],
+    "input_sha256": "cfb8ef1eef37ffe675313134fcc81c0b35843416b00d3c22d389dce3db460557",
+    "roi_cycles": 13333,
+    "instructions": 487,
+    "ifetch_bytes": 14464,
+    "loads": 41,
+    "stores": 28
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      65
+    ],
+    "input_sha256": "d1919ac4a01384e9a046c1e9ea8e6e7460cc08216cc7b16c234c8f2acd144a3b",
+    "roi_cycles": 12722,
+    "instructions": 559,
+    "ifetch_bytes": 13440,
+    "loads": 47,
+    "stores": 37
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      3,
+      2,
+      67
+    ],
+    "input_sha256": "12bd5a62e9e948fbd124e899a73a6b120b8b7c3c37fb199d188561584b686249",
+    "roi_cycles": 15716,
+    "instructions": 655,
+    "ifetch_bytes": 16640,
+    "loads": 59,
+    "stores": 55
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      1,
+      1,
+      63
+    ],
+    "input_sha256": "919ff8a24377c6f04d8b5242cbda8ba1cfc7aeb00caf4b24186b01b97017df64",
+    "roi_cycles": 10646,
+    "instructions": 700,
+    "ifetch_bytes": 11136,
+    "loads": 44,
+    "stores": 278
+  },
+  {
+    "version": "v2",
+    "run_id": "20261219T131537424810-d446090d",
+    "shape": [
+      4,
+      3,
+      63
+    ],
+    "input_sha256": "fc12a0302a455ab9338797b4895385f6caa9e6e6b7c2380d6862219a3b3efe31",
+    "roi_cycles": 46101,
+    "instructions": 3280,
+    "ifetch_bytes": 45248,
+    "loads": 241,
+    "stores": 980
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      55
+    ],
+    "input_sha256": "f81529924095b6d69cf83ddeca9c533d371e584fe450ccd7842032420ad575b4",
+    "roi_cycles": 32454,
+    "instructions": 1634,
+    "ifetch_bytes": 25152,
+    "loads": 264,
+    "stores": 148
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      56
+    ],
+    "input_sha256": "10d17e26a755a33680cc7f5b20fbf7fdfb49484eb9fad43c0377d1c9784d4b8d",
+    "roi_cycles": 26599,
+    "instructions": 1138,
+    "ifetch_bytes": 25216,
+    "loads": 159,
+    "stores": 126
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      60
+    ],
+    "input_sha256": "bca3bcbb88879b61797d5acf2396ba2079985dded52cd7ce969582d4a01790d9",
+    "roi_cycles": 25033,
+    "instructions": 1096,
+    "ifetch_bytes": 23040,
+    "loads": 157,
+    "stores": 108
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      64
+    ],
+    "input_sha256": "cfb8ef1eef37ffe675313134fcc81c0b35843416b00d3c22d389dce3db460557",
+    "roi_cycles": 13435,
+    "instructions": 487,
+    "ifetch_bytes": 14592,
+    "loads": 41,
+    "stores": 28
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      65
+    ],
+    "input_sha256": "d1919ac4a01384e9a046c1e9ea8e6e7460cc08216cc7b16c234c8f2acd144a3b",
+    "roi_cycles": 12874,
+    "instructions": 559,
+    "ifetch_bytes": 13632,
+    "loads": 47,
+    "stores": 37
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      3,
+      2,
+      67
+    ],
+    "input_sha256": "12bd5a62e9e948fbd124e899a73a6b120b8b7c3c37fb199d188561584b686249",
+    "roi_cycles": 15737,
+    "instructions": 655,
+    "ifetch_bytes": 16704,
+    "loads": 59,
+    "stores": 55
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      1,
+      1,
+      63
+    ],
+    "input_sha256": "919ff8a24377c6f04d8b5242cbda8ba1cfc7aeb00caf4b24186b01b97017df64",
+    "roi_cycles": 11172,
+    "instructions": 483,
+    "ifetch_bytes": 10752,
+    "loads": 66,
+    "stores": 62
+  },
+  {
+    "version": "v3",
+    "run_id": "20261219T133515180571-300da8a3",
+    "shape": [
+      4,
+      3,
+      63
+    ],
+    "input_sha256": "fc12a0302a455ab9338797b4895385f6caa9e6e6b7c2380d6862219a3b3efe31",
+    "roi_cycles": 32647,
+    "instructions": 1648,
+    "ifetch_bytes": 28544,
+    "loads": 226,
+    "stores": 130
+  }
+]

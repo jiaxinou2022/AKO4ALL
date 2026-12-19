@@ -2,6 +2,8 @@
 
 本分支在原 GPU 工作流旁新增可审计的算子模拟评测。入口见 [AGENTS.md](AGENTS.md) 和 [优化流程](skills/ako-sim-opt/SKILL.md)。
 
+- [GLM-5.4 自主优化 v3 与 v2 对比](evaluation/reports/glm54_v3/README.md) · [v3 框架验收](evaluation/reports/optimizer_v3/README.md)
+- [优化器 v2 实验报告](evaluation/reports/glm54_post_benchmark_review.md) · [固定布局对照](docs/baseline_inventory.md) · [MinorCPU 周期统计与补丁](docs/minor_counters.md)
 - [通用测试接入与验收](docs/BENCHMARK_V2.md) · [三算子复验](evaluation/reports/benchmark_v2/README.md)
 - [运行与迁移指南](docs/MIGRATION_GUIDE.md) · [基线与完整计数器清单](docs/baseline_inventory.md)
 - [优化轨迹简报](evaluation/reports/optimization_brief.md) · [联测通过的 MLIR 源码](candidates/accepted/) · [联测数据](evaluation/reports/glm54_p0p1/joint.json)

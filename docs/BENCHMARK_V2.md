@@ -17,7 +17,7 @@ python3 -m interfaces.cli runs --task "$task"
 python3 -m interfaces.cli restore --task "$task" --run accepted_best --dest "runs/$task/work"
 ```
 
-MoE 用 mapping_small 或 expand_tail 作 workload，原始源码目录为 ../ame-optimized-kernels/kernels/moe。每个 workload 新建任务，在同一任务中依次评测原始源码和 candidates/accepted。sf_row 也有清单，本轮只检查了它的用例生成。每项任务以首次成功计时为基线。请先跑基线再跑候选。
+MoE 用 mapping_small 或 expand_tail 作 workload，原始源码目录为 ../ame-optimized-kernels/kernels/moe。每个 workload 新建任务，在同一任务中依次评测原始源码和 candidates/accepted。sf_row 使用两段 ROI，现已通过完整清单验收。其保护检查的 Atomic 日志上限为 40 亿 tick，仍要求捕获全部四次标记写入。每项任务以首次成功计时为基线。请先跑基线再跑候选。
 
 ## 三个阶段
 
@@ -36,3 +36,14 @@ python3 -m evaluation.benchmark.publish task-map/RUN_ID_MAP task-expand/RUN_ID_E
 - 实际样本仅支持 mapping 的离线专家 ID 接口。把已经解码的 JSON 放在 evaluation/samples/<sample_id>.json，提供 version、tokens、experts、topk 和二维 expert_ids。input 填 sample_id、version、conversion_version、sha256 及 origin。metadata_driven_synthetic 只使用匹配的元数据。real_trace_raw 要求原样行数匹配。real_trace_sliced 要求 slice_policy 包含 method=token_indices、唯一行号 indices、直方图总变差阈值 max_tv，并保持专家集合。新建独立 workload，原性能输入不变。适配器不下载数据，不自动判断上游样本真实性。
 - 正式凭据默认存放于 ~/.local/state/ako-sim，可由评测进程预设 AKO_EVIDENCE_DIR。密钥派生独立留出与发布输入，私有输入在临时目录运行。不要把密钥、凭据或私有数据交给优化进程。凭据与运行目录绝对路径绑定，迁移或丢失后需重新评测。独立目录与签名可检测运行目录内的篡改。若 Agent 有同一系统账号的任意 shell 权限，应将评测服务放在独立账号下运行。同账号本地运行没有操作系统级隔离。
 - 保护版 ELF 复用原 kernel 对象，另编受信任驱动。对固定输入、回归和最高优先级边界检查前后保护字、只读副本、不同输出填充值，并按 gem5 MemoryAccess 日志检查标记内的 CPU 数据访问。栈只检查总范围，未证明栈内各临时对象或所有内部 AME 访问的安全性。日志超出窗口、缺失或不完整时不得发布。未覆盖的输入不作内存安全承诺。
+
+## 优化器 v2
+
+新增 [ame_matmul](../evaluation/workloads/ame_matmul/) 使用共享 B 的多组 4×4 有符号 i32 乘法。基于 Buddy 的 AME 示例改为指针 ABI 和动态批量，独立 Python 参考按普通整数计算。用上面的 RMSNorm 流程，把 workload 改成 ame_matmul，src 改成 evaluation/workloads/ame_matmul/matmul.mlir 即可。参考 [周期计数器口径](minor_counters.md) 和 [基线记录](baseline_inventory.md)。更换构建和目标配置后，另建任务保留旧凭据。
+
+基线的 workload_profile 展示公开 perf 形状，其他样本的输入不进入提示。每次后续成功评测自动给出 vs_parent 和 vs_best。decision_hint 只用于搜索，继续使用独立验收和发布检查。用 --public-trace 同步导出精简工具日志。跨 ABI 发布时用 --bundle 指向一个目录，放入全部参与评测的 .mlir 文件。脚本核对每份已验证的编译输入以及目录文件的完整覆盖，同名文件必须逐字节相同。单一 ABI 的旧命令保持可用。
+
+```sh
+python3 -m evaluation.trace_analyzer --task TASK --accept-best --public-trace
+python3 -m evaluation.benchmark.publish EXPAND_TASK/EXPAND_RUN MAT_TASK/MAT_RUN --bundle BUNDLE_DIR --out runs/release.json
+```

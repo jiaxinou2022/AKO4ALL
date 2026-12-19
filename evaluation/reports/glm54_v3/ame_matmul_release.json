@@ -1,0 +1,22 @@
+{
+  "workload": "ame_matmul",
+  "target": "ame_current",
+  "backend": "gem5",
+  "task": "glm54-v3-mat",
+  "run": "20261219T134512454677-c81cc0ff",
+  "baseline_run": "20261219T133925538325-75ca2ce9",
+  "source": "75463b2b606d50157e9c3b8c9253582c089dbb3e54282097fea48372c5cb59ba",
+  "source_files": {
+    "source/matmul.mlir": "e31bf0f9275695e3f0586690a87e558e37f272eb2ad9688323e55de4701b6961"
+  },
+  "input": {
+    "adapter": "ame_matmul_v1",
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+  "baseline": 19747,
+  "cycles": 12773
+}

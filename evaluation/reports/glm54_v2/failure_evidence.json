@@ -1,0 +1,554 @@
+[
+  {
+    "workload": "expand_tail",
+    "task": "glm54-v2-expand",
+    "calls": 32,
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "records": [
+      {
+        "step": 4,
+        "run_id": "20261218T143828183779-46c4a152",
+        "parent_run_id": null,
+        "source_sha256": {
+          "expand_to_fused.mlir": "ca16eb28e1057382acfa288370f71a15a623c20f16355660c502f6475d6f32d8"
+        },
+        "outcome": "baseline",
+        "roi_cycles": 80632,
+        "inst_counts": {
+          "IntAlu": 2351,
+          "IntMult": 9,
+          "IntDiv": 0,
+          "MemRead": 401,
+          "MemWrite": 577,
+          "AME": 2,
+          "committed_insts": 3345,
+          "op_class_total": 3347
+        },
+        "ifetch_bytes": 80576,
+        "data_write_bytes": 647,
+        "data_read_bytes": 574,
+        "static_code_bytes": 1472,
+        "stalls": {
+          "fetch_starved_cycles": 4294,
+          "mem_wait_cycles": 2035,
+          "ame_busy_cycles": 32,
+          "dep_stall_cycles": 592,
+          "other_or_active_cycles": 73679
+        },
+        "branches_committed": 661,
+        "branches_mispredicted": 29,
+        "inst_read_requests": 1259
+      },
+      {
+        "step": 8,
+        "run_id": "20261218T144057430465-ee931999",
+        "parent_run_id": "20261218T143828183779-46c4a152",
+        "source_sha256": {
+          "expand_to_fused.mlir": "f367bdd59da283e2f9b4fc295a49b6a21f725cbcebadddd549b9faeeef817d5d"
+        },
+        "outcome": "faster",
+        "delta_cycles": -21599,
+        "delta_pct": -26.787,
+        "asm_changed": true,
+        "roi_cycles": 59033,
+        "inst_counts": {
+          "IntAlu": 1137,
+          "IntMult": 9,
+          "IntDiv": 0,
+          "MemRead": 408,
+          "MemWrite": 584,
+          "AME": 2,
+          "committed_insts": 2145,
+          "op_class_total": 2147
+        },
+        "ifetch_bytes": 44800,
+        "data_write_bytes": 703,
+        "data_read_bytes": 630,
+        "static_code_bytes": 1536,
+        "stalls": {
+          "fetch_starved_cycles": 2226,
+          "mem_wait_cycles": 1473,
+          "ame_busy_cycles": 48,
+          "dep_stall_cycles": 248,
+          "other_or_active_cycles": 55038
+        },
+        "branches_committed": 353,
+        "branches_mispredicted": 45,
+        "inst_read_requests": 700
+      },
+      {
+        "step": 11,
+        "run_id": "20261218T144200124247-0163611d",
+        "parent_run_id": "20261218T144057430465-ee931999",
+        "source_sha256": {
+          "expand_to_fused.mlir": "e1fa283dd7ae8642232448e5a16ec081b85561088a062b7df6e22c0fab535291"
+        },
+        "outcome": "faster",
+        "delta_cycles": -17638,
+        "delta_pct": -29.878,
+        "asm_changed": true,
+        "roi_cycles": 41395,
+        "inst_counts": {
+          "IntAlu": 677,
+          "IntMult": 9,
+          "IntDiv": 0,
+          "MemRead": 408,
+          "MemWrite": 584,
+          "AME": 2,
+          "committed_insts": 1685,
+          "op_class_total": 1687
+        },
+        "ifetch_bytes": 23424,
+        "data_write_bytes": 703,
+        "data_read_bytes": 630,
+        "static_code_bytes": 1664,
+        "stalls": {
+          "fetch_starved_cycles": 681,
+          "mem_wait_cycles": 1617,
+          "ame_busy_cycles": 48,
+          "dep_stall_cycles": 81,
+          "other_or_active_cycles": 38968
+        },
+        "branches_committed": 201,
+        "branches_mispredicted": 47,
+        "inst_read_requests": 366
+      },
+      {
+        "step": 16,
+        "run_id": "20261218T144600827230-7aa5f49a",
+        "parent_run_id": "20261218T144200124247-0163611d",
+        "source_sha256": {
+          "expand_to_fused.mlir": "784506a625dcd449d013b2a091f023bd63c3c9480b0d357b5e2a933ed9db2f7d"
+        },
+        "outcome": "faster",
+        "delta_cycles": -1144,
+        "delta_pct": -2.764,
+        "asm_changed": true,
+        "roi_cycles": 40251,
+        "inst_counts": {
+          "IntAlu": 792,
+          "IntMult": 9,
+          "IntDiv": 0,
+          "MemRead": 404,
+          "MemWrite": 580,
+          "AME": 2,
+          "committed_insts": 1792,
+          "op_class_total": 1794
+        },
+        "ifetch_bytes": 25472,
+        "data_write_bytes": 671,
+        "data_read_bytes": 590,
+        "static_code_bytes": 1600,
+        "stalls": {
+          "fetch_starved_cycles": 833,
+          "mem_wait_cycles": 1923,
+          "ame_busy_cycles": 48,
+          "dep_stall_cycles": 365,
+          "other_or_active_cycles": 37082
+        },
+        "branches_committed": 211,
+        "branches_mispredicted": 43,
+        "inst_read_requests": 398
+      },
+      {
+        "step": 18,
+        "outcome": "precheck",
+        "source_sha256": {
+          "expand_to_fused.mlir": "0c6bd95b178d1939f48699d7e7156e25816df15c9e05898640d6410b3bef8c82"
+        },
+        "error": {
+          "file": "expand_to_fused.mlir",
+          "line": 101,
+          "col": 19,
+          "message": "region entry argument '%k' is already in use"
+        }
+      },
+      {
+        "step": 20,
+        "run_id": "20261218T144904607719-6e9d214c",
+        "parent_run_id": "20261218T144600827230-7aa5f49a",
+        "source_sha256": {
+          "expand_to_fused.mlir": "17c0028fa90654b4fe239561c5b0f3a51b89fb93f0db426ce716242e0719e0d9"
+        },
+        "outcome": "slower",
+        "delta_cycles": 3792,
+        "delta_pct": 9.421,
+        "asm_changed": true,
+        "roi_cycles": 44043,
+        "inst_counts": {
+          "IntAlu": 916,
+          "IntMult": 12,
+          "IntDiv": 0,
+          "MemRead": 405,
+          "MemWrite": 434,
+          "AME": 2,
+          "committed_insts": 1774,
+          "op_class_total": 1776
+        },
+        "ifetch_bytes": 29248,
+        "data_write_bytes": 679,
+        "data_read_bytes": 606,
+        "static_code_bytes": 1664,
+        "stalls": {
+          "fetch_starved_cycles": 891,
+          "mem_wait_cycles": 1972,
+          "ame_busy_cycles": 48,
+          "dep_stall_cycles": 355,
+          "other_or_active_cycles": 40777
+        },
+        "branches_committed": 234,
+        "branches_mispredicted": 56,
+        "inst_read_requests": 457
+      },
+      {
+        "step": 24,
+        "run_id": "20261218T145542812001-18106cc0",
+        "parent_run_id": "20261218T144600827230-7aa5f49a",
+        "source_sha256": {
+          "expand_to_fused.mlir": "c7f0eb797d47e8ffa63ba36b2433770d2dec53df33108bdba94c9b9b2f6b55aa"
+        },
+        "outcome": "audit_source",
+        "diagnostic": "unauthorized assembly, global data or ROI access in expand_to_fused.mlir"
+      },
+      {
+        "step": 26,
+        "run_id": "20261218T145621618692-4c7c8803",
+        "parent_run_id": "20261218T144600827230-7aa5f49a",
+        "source_sha256": {
+          "expand_to_fused.mlir": "b184ccecf622f3815339b801ec080d4ff2d32af2209b0381fe6f6b8c829e1fd9"
+        },
+        "outcome": "faster",
+        "delta_cycles": -12975,
+        "delta_pct": -32.235,
+        "asm_changed": true,
+        "roi_cycles": 27276,
+        "inst_counts": {
+          "IntAlu": 1135,
+          "IntMult": 12,
+          "IntDiv": 0,
+          "MemRead": 138,
+          "MemWrite": 599,
+          "AME": 2,
+          "committed_insts": 1891,
+          "op_class_total": 1893
+        },
+        "ifetch_bytes": 26944,
+        "data_write_bytes": 823,
+        "data_read_bytes": 822,
+        "static_code_bytes": 1728,
+        "stalls": {
+          "fetch_starved_cycles": 1333,
+          "mem_wait_cycles": 1171,
+          "ame_busy_cycles": 32,
+          "dep_stall_cycles": 138,
+          "other_or_active_cycles": 24602
+        },
+        "branches_committed": 238,
+        "branches_mispredicted": 64,
+        "inst_read_requests": 421
+      },
+      {
+        "step": 28,
+        "run_id": "20261218T145757000851-9d3f1f13",
+        "parent_run_id": "20261218T145621618692-4c7c8803",
+        "source_sha256": {
+          "expand_to_fused.mlir": "e71b84be347474a57c69dcaec9441cc36953222e9c9630e94c2631722378a41f"
+        },
+        "outcome": "build",
+        "diagnostic": "compile.log: exit 1: AssertionError: expand_to_fused",
+        "artifact": "build/expand_to_fused.s",
+        "static_counts": {
+          "mgettyp": 1,
+          "mss.1r": 1,
+          "mls.1r": 1
+        }
+      },
+      {
+        "step": 30,
+        "run_id": "20261218T145823378852-80ce388e",
+        "parent_run_id": "20261218T145621618692-4c7c8803",
+        "source_sha256": {
+          "expand_to_fused.mlir": "1953adc4dffcc3b3e8557087f6bb61d188bc8a65a4d4686a07caa29ebcb478f6"
+        },
+        "outcome": "build",
+        "diagnostic": "compile.log: exit 1: AssertionError: expand_to_fused",
+        "artifact": "build/expand_to_fused.s",
+        "static_counts": {
+          "mgettyp": 1,
+          "mss.1r": 1,
+          "mls.1r": 1
+        }
+      }
+    ],
+    "config_sha256": "61fd0f35de7fce1e2072cbfe29664cc1ae24c0aefcdb32425c0a7beae745d773",
+    "suite_sha256": "b3449209566de3a0ed8e946030f56634f3dc123acb3f1446577dc6fe6315e456",
+    "counts": {
+      "baseline": 1,
+      "faster": 4,
+      "precheck": 1,
+      "slower": 1,
+      "audit_source": 1,
+      "build": 2
+    }
+  },
+  {
+    "workload": "ame_matmul",
+    "task": "glm54-v2-mat",
+    "calls": 27,
+    "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "records": [
+      {
+        "step": 3,
+        "run_id": "20261218T145907762566-bea3db92",
+        "parent_run_id": null,
+        "source_sha256": {
+          "matmul.mlir": "82fdb8c884cb926f829492dc83f45aa5de0aeb9a13aa0b0c7b1e5416c5571cb9"
+        },
+        "outcome": "baseline",
+        "roi_cycles": 19747,
+        "inst_counts": {
+          "IntAlu": 80,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 34,
+          "MemWrite": 16,
+          "AME": 112,
+          "committed_insts": 247,
+          "op_class_total": 249
+        },
+        "ifetch_bytes": 23552,
+        "data_write_bytes": 1024,
+        "data_read_bytes": 4120,
+        "static_code_bytes": 102,
+        "stalls": {
+          "fetch_starved_cycles": 828,
+          "mem_wait_cycles": 239,
+          "ame_busy_cycles": 2304,
+          "dep_stall_cycles": 17,
+          "other_or_active_cycles": 16359
+        },
+        "branches_committed": 168,
+        "branches_mispredicted": 8,
+        "inst_read_requests": 368
+      },
+      {
+        "step": 5,
+        "run_id": "20261218T145953970193-d237dce8",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "source_sha256": {
+          "matmul.mlir": "cfb4b657de9f551b0567b33de95953a41da196342c1f79f4827f3dc41f113277"
+        },
+        "outcome": "audit",
+        "diagnostic": "disallowed instruction at 80030044: mgettyp",
+        "artifact": "kernel.dis",
+        "static_counts": {
+          "mgettyp": 4,
+          "mss.1r": 14,
+          "mls.1r": 14
+        }
+      },
+      {
+        "step": 7,
+        "run_id": "20261218T150032582394-f670681c",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "source_sha256": {
+          "matmul.mlir": "9a948ef0401685fe0db66e03bd95ca3a15bd6a744b377903df8e3c02ed341e2d"
+        },
+        "outcome": "audit",
+        "diagnostic": "disallowed instruction at 8003002c: mgettyp",
+        "artifact": "kernel.dis",
+        "static_counts": {
+          "mgettyp": 2,
+          "mss.1r": 2,
+          "mls.1r": 2
+        }
+      },
+      {
+        "step": 10,
+        "outcome": "precheck",
+        "source_sha256": {
+          "matmul.mlir": "6f3bea4d91049904987a4b406fdb1427d5d6176a9969cb9dd69a9d0f255ab542"
+        },
+        "error": {
+          "file": "matmul.mlir",
+          "line": 23,
+          "col": 48,
+          "message": "expected '->' in function type"
+        }
+      },
+      {
+        "step": 11,
+        "outcome": "precheck",
+        "source_sha256": {
+          "matmul.mlir": "5ae65a73d0d5f750b9dc6db7c85515c117602d5b400d452f748af50381ce6516"
+        },
+        "error": {
+          "file": "matmul.mlir",
+          "line": 38,
+          "col": 29,
+          "message": "custom op 'llvm.icmp' expected string"
+        }
+      },
+      {
+        "step": 14,
+        "run_id": "20261218T150442633505-9955a2fc",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "source_sha256": {
+          "matmul.mlir": "107768377c1a13b37f426411fd49aaebb25b2e66bef1c556cee01f0ed74a80d7"
+        },
+        "outcome": "tie",
+        "delta_cycles": 0,
+        "delta_pct": 0.0,
+        "asm_changed": true,
+        "roi_cycles": 19747,
+        "inst_counts": {
+          "IntAlu": 80,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 34,
+          "MemWrite": 16,
+          "AME": 112,
+          "committed_insts": 247,
+          "op_class_total": 249
+        },
+        "ifetch_bytes": 23552,
+        "data_write_bytes": 1024,
+        "data_read_bytes": 4120,
+        "static_code_bytes": 102,
+        "stalls": {
+          "fetch_starved_cycles": 820,
+          "mem_wait_cycles": 225,
+          "ame_busy_cycles": 2304,
+          "dep_stall_cycles": 17,
+          "other_or_active_cycles": 16381
+        },
+        "branches_committed": 91,
+        "branches_mispredicted": 3,
+        "inst_read_requests": 368
+      },
+      {
+        "step": 18,
+        "run_id": "20261218T150706410146-fb5d580e",
+        "parent_run_id": "20261218T145907762566-bea3db92",
+        "source_sha256": {
+          "matmul.mlir": "c4377049bdebc1eac3143e5d880bc91c0c5e1d44fea358a82cb6d03c2ee9f2ba"
+        },
+        "outcome": "faster",
+        "delta_cycles": -677,
+        "delta_pct": -3.428,
+        "asm_changed": true,
+        "roi_cycles": 19070,
+        "inst_counts": {
+          "IntAlu": 58,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 34,
+          "MemWrite": 16,
+          "AME": 112,
+          "committed_insts": 225,
+          "op_class_total": 227
+        },
+        "ifetch_bytes": 22720,
+        "data_write_bytes": 1024,
+        "data_read_bytes": 4120,
+        "static_code_bytes": 342,
+        "stalls": {
+          "fetch_starved_cycles": 795,
+          "mem_wait_cycles": 303,
+          "ame_busy_cycles": 2304,
+          "dep_stall_cycles": 20,
+          "other_or_active_cycles": 15648
+        },
+        "branches_committed": 58,
+        "branches_mispredicted": 4,
+        "inst_read_requests": 355
+      },
+      {
+        "step": 22,
+        "run_id": "20261218T150831353816-c21d9417",
+        "parent_run_id": "20261218T150706410146-fb5d580e",
+        "source_sha256": {
+          "matmul.mlir": "80d9b2542ad9e2adba7e7a728a3aa980546957c9addd0d2d361495aa382b78ac"
+        },
+        "outcome": "functional",
+        "diagnostic": {
+          "byte_offset": 512,
+          "actual": 165,
+          "expected": 56
+        },
+        "functional_output": {
+          "compared_steps": [
+            18,
+            22,
+            24
+          ],
+          "same_input": true,
+          "length_bytes": 1024,
+          "matching_prefix_bytes": 512,
+          "suffix_all_driver_fill_0xa5_bytes": 512,
+          "step_18_matches_24": true
+        }
+      },
+      {
+        "step": 24,
+        "run_id": "20261218T150912219695-ba0c33db",
+        "parent_run_id": "20261218T150706410146-fb5d580e",
+        "source_sha256": {
+          "matmul.mlir": "611f5df68a639ef0a49e1c3aac03c75671fb6457f216f9373f3ff17b4c484a32"
+        },
+        "outcome": "faster",
+        "delta_cycles": -306,
+        "delta_pct": -1.605,
+        "asm_changed": true,
+        "roi_cycles": 18764,
+        "inst_counts": {
+          "IntAlu": 56,
+          "IntMult": 0,
+          "IntDiv": 0,
+          "MemRead": 34,
+          "MemWrite": 16,
+          "AME": 112,
+          "committed_insts": 223,
+          "op_class_total": 225
+        },
+        "ifetch_bytes": 22336,
+        "data_write_bytes": 1024,
+        "data_read_bytes": 3864,
+        "static_code_bytes": 534,
+        "stalls": {
+          "fetch_starved_cycles": 782,
+          "mem_wait_cycles": 310,
+          "ame_busy_cycles": 2304,
+          "dep_stall_cycles": 18,
+          "other_or_active_cycles": 15350
+        },
+        "branches_committed": 40,
+        "branches_mispredicted": 4,
+        "inst_read_requests": 349
+      },
+      {
+        "step": 26,
+        "outcome": "precheck",
+        "source_sha256": {
+          "matmul.mlir": "81abee60e0cfcd75985fb128c9953e39aa38f1d77d147ea079d64f859b8fcf36"
+        },
+        "error": {
+          "file": "matmul.mlir",
+          "line": 39,
+          "col": 11,
+          "message": "'ame.mss.rm' op operand #0 must be AME matrix target-extension type, but got '!llvm.target<\"riscv.ztt.acc\", i32, 4, 4>'"
+        }
+      }
+    ],
+    "config_sha256": "39a2607e8bcc5c79b083540f6aaa8a5ad7a2f9f68ee0b540674cc96b9d638d82",
+    "suite_sha256": "c65b77d38476bb1072d6ff01b59afb978bc5ae7423288f0500e0328ef89f99cd",
+    "counts": {
+      "baseline": 1,
+      "audit": 2,
+      "precheck": 3,
+      "tie": 1,
+      "faster": 2,
+      "functional": 1
+    }
+  }
+]

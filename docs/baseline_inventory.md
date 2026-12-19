@@ -837,3 +837,20 @@ system.workload.inst.quiesce 0
 system.cpu.idleCycles 236439
 system.cpu.tickCycles 38963
 ```
+
+## 2026-12-18 固定布局复测
+
+原始源码取自同级 ame-optimized-kernels/kernels/moe。独立构建只用 candidates/accepted 下的一份对应内核替换原文件，联合构建使用该目录的两份文件。两种构建都使用完整的原始驱动和相同的计时输入。以下单位均为 ROI 周期，漂移取绝对差。
+
+| 布局 | 用例 | 原始源码 | 上轮候选单测 | 上轮候选联测 | 漂移 |
+|---|---|---:|---:|---:|---:|
+| 上游脚本，expand 入口余数 58 | mapping_small | 29,323 | 29,148 | 29,125 | 23 |
+| 上游脚本，expand 入口余数 58 | expand_tail | 67,265 | 24,366 | 24,366 | 0 |
+| 固定段 | mapping_small | 29,462 | 30,270 | 30,270 | 0 |
+| 固定段 | expand_tail | 80,632 | 27,452 | 27,452 | 0 |
+
+历史对照任务为 v2-old-{mapping_small,expand_tail}，新任务为 v2-fixed-{mapping_small,expand_tail}。工程记录见各任务的 summary.json、kernel.dis 与 build/*.s。固定布局还测得原版 sf_row 为 627,112 + 105,378 = 732,490，RMSNorm 为 8,115，新增 ame_matmul 为 19,747。
+
+固定布局使用 backends/gem5/special.sh 和 aligned.ld。buddy-llc 设置 -align-all-functions=6 和 -align-loops=16，mapping、expand 和独立 ABI 分别从 0x80010000、0x80020000 和 0x80030000 开始，只读数据从 0x80040000 开始。未更改上游工程文件或解除驱动哈希。主入口模 64 均为 0，实际地址和规范化指纹在 summary.json。链接器拒绝越过下个段的大对象。4 周期提示阈值是保守容差，这两组实测的漂移上界为 0。
+
+固定布局稳定了跨文件比较，也改变了循环指令的取指位置与填充。原版 expand_tail 慢了 19.9%，上轮 expand 候选慢了 12.7%。上轮 mapping 候选在新布局下比同布局基线慢 2.74%，超出单项 2% 上限。禁止跨布局混算加速比，不能把此组结果当成本轮 GLM 优化收益。

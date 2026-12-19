@@ -1,0 +1,258 @@
+{
+  "workload": "ame_matmul",
+  "baseline": 19747,
+  "best": 12773,
+  "best_run": "20261219T134512454677-c81cc0ff",
+  "ranking": "accepted_best",
+  "validation": "passed",
+  "validation_reason": "released",
+  "boundary_rejected": [],
+  "best_source_sha256": {
+    "matmul.mlir": "e31bf0f9275695e3f0586690a87e558e37f272eb2ad9688323e55de4701b6961"
+  },
+  "speedup": 1.5459954591716902,
+  "evaluations": 6,
+  "compile_rate": 1.0,
+  "audit_rate": 1.0,
+  "functional_rate": 0.8333333333333334,
+  "acceptance_rate": 1.0,
+  "acceptance_checks": 2,
+  "profile_rate": 0.4,
+  "model_profile_rate": 0.3333333333333333,
+  "model_actions": {
+    "diff_runs": 2,
+    "get_hotspot_pcs": 2
+  },
+  "model_rounds": 6,
+  "backend": "gem5",
+  "actions": {
+    "diff_runs": 2,
+    "get_hotspot_pcs": 2
+  },
+  "invalid_request_rate": 0.0,
+  "saved_timing_runs": 1,
+  "hypothesis_hit_rate": 0.5,
+  "tagged_trials": 2,
+  "clients": [
+    "qoder"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "mcp"
+  ],
+  "history": [
+    {
+      "run_id": "20261219T133925538325-75ca2ce9",
+      "parent_run_id": null,
+      "origin": "model",
+      "hypothesis": "baseline",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 19747,
+      "target_decreased": null,
+      "instructions": 247,
+      "utilization": {
+        "effective_compute_util": 0.012963994530814807,
+        "mem_bw_util": 0.11352990327644705,
+        "roofline_efficiency": 0.012963994530814807,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.11667595077733327,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.1111111111111111,
+        "hybrid_overlap_ratio": 0.0024813895781637717,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 82.1% of DRAM, BW 11.4%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    {
+      "run_id": "20261219T134030733309-ccd806f5",
+      "parent_run_id": "20261219T133925538325-75ca2ce9",
+      "origin": "model",
+      "hypothesis": "[ame_insts] 仅提升只读 B 的 msettyp+mls.rm 出循环并以 iter_args 携带，A/输出/ACC 保持在循环内；每 tile 少 1 条 mls.rm 及其 dtype 配置，预期 ame_insts 112->96、store_load_pairs==0，ROI 预期下降约 15-20%",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 15954,
+      "target_decreased": null,
+      "instructions": 219,
+      "utilization": {
+        "effective_compute_util": 0.01604613263131503,
+        "mem_bw_util": 0.10259966152688979,
+        "roofline_efficiency": 0.01604613263131503,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.1143286949981196,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.14035087719298245,
+        "hybrid_overlap_ratio": 0.003134010279553717,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 89.8% of DRAM, BW 10.3%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    {
+      "run_id": "20261219T134418638868-7638a10e",
+      "parent_run_id": "20261219T134030733309-ccd806f5",
+      "origin": "model",
+      "hypothesis": "[committed_insts] 用 scf.while 指针迭代替代计数循环，去掉每 tile 的 addi 计数器，每 tile 12->11 条指令，预期 committed_insts 219->约203，ROI 约 -7%",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 15903,
+      "target_decreased": true,
+      "instructions": 215,
+      "utilization": {
+        "effective_compute_util": 0.016097591649374333,
+        "mem_bw_util": 0.10795919008992014,
+        "roofline_efficiency": 0.016097591649374333,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.11469534050179211,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.14035087719298248,
+        "hybrid_overlap_ratio": 0.007357102433503113,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 85.6% of DRAM, BW 10.8%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 219,
+      "after": 215
+    },
+    {
+      "run_id": "20261219T134512454677-c81cc0ff",
+      "parent_run_id": "20261219T134418638868-7638a10e",
+      "origin": "model",
+      "hypothesis": "[ame_insts] 把上一轮 lhs/tile/res 作为下一轮 mls.rm/mmov.m.a/mzero.2d.acc 的类型种子经 while iter_args 携带，msettyp×2+asettyp 提到循环外；每 tile 8->5 条矩阵指令，预期 ame_insts 97->约81、ROI 约 -30%",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 12773,
+      "target_decreased": null,
+      "instructions": 171,
+      "utilization": {
+        "effective_compute_util": 0.02004227667736632,
+        "mem_bw_util": 0.11092734674704455,
+        "roofline_efficiency": 0.02004227667736632,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.08643231817114225,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.23188405797101452,
+        "hybrid_overlap_ratio": 0.009159946762702575,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 82.6% of DRAM, BW 11.1%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    {
+      "run_id": "20261219T134832776652-46731e44",
+      "parent_run_id": "20261219T134512454677-c81cc0ff",
+      "origin": "model",
+      "hypothesis": "[committed_insts] while 循环体展开 x2（两 tile 共用指针/计数更新），迭代内用前一结果链式作类型种子，不增加栈存取；每 2 tile 少 1 条 addi 和 1 条 bnez，预期 committed_insts 171->约155、ROI 约 -2%",
+      "status": "failed",
+      "failed_stage": "functional",
+      "cycles": null,
+      "target_decreased": null
+    },
+    {
+      "run_id": "20261219T135026349414-d36d6179",
+      "parent_run_id": "20261219T134512454677-c81cc0ff",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] 把 A 的 mls.rm 提到 mzero.2d.acc 之前（两者无依赖），指令数不变；若矩阵加载可与清零重叠则每 tile 省约 100 周期（-12%），若矩阵单元串行则持平",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 12773,
+      "target_decreased": false,
+      "instructions": 171,
+      "utilization": {
+        "effective_compute_util": 0.02004227667736632,
+        "mem_bw_util": 0.10466413528536757,
+        "roofline_efficiency": 0.02004227667736632,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.08643231817114225,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": 0.23188405797101452,
+        "hybrid_overlap_ratio": 0.007829014327096219,
+        "missing_metrics": [
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 87.5% of DRAM, BW 10.5%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 12773,
+      "after": 12773
+    }
+  ],
+  "delta_effective_compute_util": 0.007078282146551514,
+  "delta_roofline_efficiency": 0.007078282146551514,
+  "noop_eval_count": 0,
+  "auto_parent_diff_coverage": 1.0,
+  "regression_hints": 0,
+  "regression_responses": 0,
+  "regression_response_rate": null,
+  "effective_eval_count": 5,
+  "precheck_calls": 13,
+  "precheck_caught_errors": 5,
+  "ame_register_transfer_count": 0,
+  "codegen_warning_count": 1,
+  "syntax_retry_count": 5,
+  "compile_fail_rate": 0.0,
+  "compile_fail_count": 0,
+  "source_audit_rejections": 0,
+  "functional_fail_count": 1,
+  "time_spent_on_syntax_vs_perf": {
+    "syntax_s": 1.879,
+    "evaluation_s": 24.926
+  },
+  "autonomy_check": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 28,
+    "logged_calls": 28,
+    "agent_prechecks": 13,
+    "agent_profiles": 4,
+    "agent_restores": 3,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 0.5,
+    "hypothesis_profile_hit_rate": 0.0,
+    "complete_loop": false,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  },
+  "final_matches_accepted": true
+}

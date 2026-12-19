@@ -5,6 +5,7 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import geometric_mean
 
+from core.auditor import digest
 from core.run_store import comparable, read, runs, save, task_dir
 from core.target_loader import identifier
 from evaluation.benchmark.gate import status, validate
@@ -39,6 +40,30 @@ def aggregate(rows, max_regression=0.02):
     }
 
 
+def bind_bundle(rows, directory):
+    """One explicit release directory across disjoint ABIs, no per-task substitutes."""
+    files = {
+        "source/" + p.name: digest(p)
+        for p in directory.glob("*.mlir")
+        if p.is_file() and not p.is_symlink()
+    }
+    used = set()
+    bound = []
+    for row in rows:
+        archived = row["source_files"]
+        if (
+            not archived
+            or sha(archived) != row["source"]
+            or any(files.get(k) != v for k, v in archived.items())
+        ):
+            raise ValueError("evaluated source differs from release bundle")
+        used.update(archived)
+        bound.append(dict(row, abi_source=row["source"], source=sha(files)))
+    if used != files.keys():
+        raise ValueError("untested MLIR in release bundle")
+    return bound
+
+
 def measure(task, run):
     root = task_dir(task)
     folder = root / identifier(run)
@@ -62,6 +87,7 @@ def measure(task, run):
             raise ValueError(f"release verification failed for {task}/{path.name}")
     files = read(folder / "artifacts.json")
     suite = read(folder / "suite.json")
+    sources = {k: v for k, v in files.items() if k.startswith("source/")}
     return dict(
         workload=row["workload_id"],
         target=row["target_id"],
@@ -69,7 +95,8 @@ def measure(task, run):
         task=task,
         run=run,
         baseline_run=baseline["run_id"],
-        source=sha({k: v for k, v in files.items() if k.startswith("source/")}),
+        source=sha(sources),
+        source_files=sources,
         input=suite["input"],
         input_sha256=next(
             c["input_sha256"] for c in suite["cases"] if c["id"] == "perf_0"
@@ -84,8 +111,14 @@ if __name__ == "__main__":
     parser.add_argument("runs", nargs="+", help="task/run_id")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--max-regression", type=float, default=0.02)
+    parser.add_argument(
+        "--bundle", type=Path, help="release directory for multiple kernel ABIs"
+    )
     args = parser.parse_args()
-    report = aggregate([measure(*r.split("/")) for r in args.runs], args.max_regression)
+    rows = [measure(*r.split("/")) for r in args.runs]
+    if args.bundle:
+        rows = bind_bundle(rows, args.bundle)
+    report = aggregate(rows, args.max_regression)
     save(args.out, report)
     if not all(v["passed"] for v in report.values()):
         raise SystemExit("regression limit exceeded")

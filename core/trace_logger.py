@@ -34,12 +34,17 @@ def record(task, mode, tool, args, result, duration):
             and os.getenv("AKO_CLIENT") != "offline-replay"
             else "script_replay"
         ),
+        source_sha256=result.get("source_sha256"),
+        diagnostic=result.get("diagnostic"),
         attempt_kind=result.get("attempt_kind"),
         budget_status=result.get("budget_status"),
         origin=os.getenv("AKO_ORIGIN", "unspecified"),
         group=os.getenv("AKO_GROUP"),
         round=os.getenv("AKO_ROUND"),
-        parent_run_id=result.get("parent_run_id") or os.getenv("AKO_PARENT_RUN"),
+        parent_run_id=result.get("parent_run_id")
+        or (result.get("diagnostic") or {}).get("parent_run_id")
+        or args.get("parent_run_id")
+        or os.getenv("AKO_PARENT_RUN"),
         tool=tool,
         arguments=args,
         hypothesis=args.get("hypothesis"),

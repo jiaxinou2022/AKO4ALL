@@ -11,10 +11,11 @@ import yaml
 
 from core.auditor import digest
 from core.target_loader import ROOT, identifier, load_workload
-from evaluation.workloads import moe, rms
+from evaluation.workloads import matmul, moe, rms
 from evaluation.benchmark.providers import mapping_sample
 
 REGISTRY = {
+    "ame_matmul_v1": (matmul, "matmul_oracle_v1", "exact_all_defined_bytes", ["tiles"]),
     "moe_mapping_v1": (
         moe,
         "mapping_oracle_v1",
@@ -210,10 +211,13 @@ class Suite:
                 digest(ROOT / "evaluation/benchmark/memory.py"),
                 digest(ROOT / "backends/gem5/guard.inc"),
                 digest(ROOT / "backends/gem5/special.sh"),
+                digest(ROOT / "backends/gem5/codegen.py"),
                 digest(ROOT / "backends/gem5/backend.py"),
                 digest(ROOT / "backends/gem5/probe.inc"),
-                digest(ROOT / "evaluation/workloads/rmsnorm/main.c")
-                if module == rms
+                digest(ROOT / "backends/gem5/ako_config.py"),
+                digest(ROOT / "backends/gem5/aligned.ld"),
+                digest(ROOT / "evaluation/workloads" / name / "main.c")
+                if module in (rms, matmul)
                 else None,
             ]
         )

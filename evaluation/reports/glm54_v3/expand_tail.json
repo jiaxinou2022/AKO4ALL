@@ -1,0 +1,328 @@
+{
+  "workload": "expand_tail",
+  "baseline": 80632,
+  "best": 22804,
+  "best_run": "20261219T133515180571-300da8a3",
+  "ranking": "accepted_best",
+  "validation": "passed",
+  "validation_reason": "released",
+  "boundary_rejected": [],
+  "best_source_sha256": {
+    "expand_to_fused.mlir": "d59ff90461218975c1557fff761e3108b9c2a7ff0eb75bbf53b003ffd6f2932a",
+    "get_fused_mapping.mlir": "092f96662926ab52c09d015b3236a69bbee96e17979d9580771721ba2949904c"
+  },
+  "speedup": 3.535870899842133,
+  "evaluations": 7,
+  "compile_rate": 1.0,
+  "audit_rate": 1.0,
+  "functional_rate": 1.0,
+  "acceptance_rate": 1.0,
+  "acceptance_checks": 2,
+  "profile_rate": 0.5714285714285714,
+  "model_profile_rate": 0.5714285714285714,
+  "model_actions": {
+    "diff_runs": 1,
+    "get_hotspot_pcs": 6
+  },
+  "model_rounds": 7,
+  "backend": "gem5",
+  "actions": {
+    "diff_runs": 1,
+    "get_hotspot_pcs": 6
+  },
+  "invalid_request_rate": 0.14285714285714285,
+  "saved_timing_runs": 0,
+  "hypothesis_hit_rate": 0.6666666666666666,
+  "tagged_trials": 6,
+  "clients": [
+    "qoder"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "mcp"
+  ],
+  "history": [
+    {
+      "run_id": "20261219T131447700709-3f8370d3",
+      "parent_run_id": null,
+      "origin": "model",
+      "hypothesis": "baseline",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 80632,
+      "target_decreased": null,
+      "instructions": 3345,
+      "utilization": {
+        "effective_compute_util": 0.00010987418146641533,
+        "mem_bw_util": 0.07925377796656413,
+        "roofline_efficiency": 0.0007906290306578034,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0003968647683301915,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 4.9608096041273936e-05,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 98.5% of DRAM, BW 7.9%. Check dynamic instructions, code size and stack reloads."
+      }
+    },
+    {
+      "run_id": "20261219T131614229037-831d6e22",
+      "parent_run_id": "20261219T131447700709-3f8370d3",
+      "origin": "model",
+      "hypothesis": "[committed_insts] Generic path byte tail (63 B rows, 6 routes, 378 iterations) replaced by unaligned 8 B copies: 7 aligned-prefix iterations + 1 overlapping final block at row_bytes-8, rows < 8 keep byte loop. Expect committed_insts 3345 -> ~700, ifetch_bytes 80576 -> ~17000, roi_cycles 80632 -> ~18000.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 58894,
+      "target_decreased": true,
+      "instructions": 2054,
+      "utilization": {
+        "effective_compute_util": 0.00015042916086528338,
+        "mem_bw_util": 0.060937075508540765,
+        "roofline_efficiency": 0.0010824532210411927,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0005433490678167555,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 6.791863347709444e-05,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 96.8% of DRAM, BW 6.1%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 3345,
+      "after": 2054
+    },
+    {
+      "run_id": "20261219T132604632337-4ee48c8a",
+      "parent_run_id": "20261219T131614229037-831d6e22",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] Replace byte stores in generic path with destination-aligned wide stores (lead bytes, 8-byte words, overlapping 4/2/1 tail) for both the copy tail and padding zero rows. Stores are DRAM transactions (~100 cycles each): expect dyn_stores ~594 -> ~200, data_write_bytes up, committed_insts 2054 -> ~2300, roi_cycles 58894 -> ~30000.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 45400,
+      "target_decreased": true,
+      "instructions": 2140,
+      "utilization": {
+        "effective_compute_util": 0.00019514041850220265,
+        "mem_bw_util": 0.05360166574889868,
+        "roofline_efficiency": 0.0014041850220264317,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0010572687224669603,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 0.00019823788546255506,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 94.5% of DRAM, BW 5.4%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 58894,
+      "after": 45400
+    },
+    {
+      "run_id": "20261219T132744043207-3a0fe4b8",
+      "parent_run_id": "20261219T132604632337-4ee48c8a",
+      "origin": "model",
+      "hypothesis": "[MemRead] Replace the 8-lbu word gather with two aligned ld + srl/sll/or funnel (last word keeps byte loads; unaligned-before-row source base falls back). Expect dyn_loads 435 -> ~220, committed_insts 2140 -> ~1750, roi_cycles 45400 -> ~24000.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 34708,
+      "target_decreased": false,
+      "instructions": 1598,
+      "utilization": {
+        "effective_compute_util": 0.0002552545522646076,
+        "mem_bw_util": 0.06772123861933847,
+        "roofline_efficiency": 0.0018367523337559065,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0013829664630632707,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 0.0002881180131381814,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 92.7% of DRAM, BW 6.8%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 68,
+      "after": 82
+    },
+    {
+      "run_id": "20261219T133054446478-4ff4ca39",
+      "parent_run_id": "20261219T132744043207-3a0fe4b8",
+      "origin": "model",
+      "hypothesis": "[committed_insts] Funnel loop unrolled x2 (step 16 + trailing single word), aligned-source path loops over all words without a separate last-word gather; last word keeps byte gather to stay inside the row. Expect committed_insts 1598 -> ~1470, committed_branches 250 -> ~230, roi_cycles 34708 -> ~31000.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 31337,
+      "target_decreased": true,
+      "instructions": 1560,
+      "utilization": {
+        "effective_compute_util": 0.00028271292721064557,
+        "mem_bw_util": 0.07031923126017167,
+        "roofline_efficiency": 0.0020343364074416823,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0010211570986373936,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 0.00019146695599451128,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 92.8% of DRAM, BW 7.0%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 1598,
+      "after": 1560
+    },
+    {
+      "run_id": "20261219T133515180571-300da8a3",
+      "parent_run_id": "20261219T133054446478-4ff4ca39",
+      "origin": "model",
+      "hypothesis": "[roi_cycles] Three-pass generic path: copy pass uses one AME 64 B block for rows whose tail >= 56 (overrun <= 8 B into row p+1, requires t+1<n and p+1<m), zero pass moved after copies (AME block when p+1<m), fix-up pass recopies first 64-tail bytes of every valid target. Expect committed_insts 1560 -> ~900, ame_insts 2 -> ~14, dyn_stores 138 -> ~90, roi_cycles 31337 -> ~20000.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 22804,
+      "target_decreased": true,
+      "instructions": 1096,
+      "utilization": {
+        "effective_compute_util": 0.00038850092089107174,
+        "mem_bw_util": 0.0757645314418523,
+        "roofline_efficiency": 0.0027955621820733205,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.0035081564637782846,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 0.0003069636905805999,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 89.7% of DRAM, BW 7.6%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 31337,
+      "after": 22804
+    },
+    {
+      "run_id": "20261219T133711136117-9a40b970",
+      "parent_run_id": "20261219T133515180571-300da8a3",
+      "origin": "model",
+      "hypothesis": "[committed_insts] Drop matrix iter_args across token/slot loops; rebuild zero matrix per valid route (msettyp+mzero) as block-loop seed to cut cross-loop register pressure and stack reloads. Expect ame_insts 4 -> ~12 (+~130 busy cycles), dynamic stack reloads ~70 -> ~40, committed_insts 1096 -> ~1000, roi_cycles 22804 -> ~20500.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 26971,
+      "target_decreased": false,
+      "instructions": 1132,
+      "utilization": {
+        "effective_compute_util": 0.0003284778094990916,
+        "mem_bw_util": 0.07240125968632975,
+        "roofline_efficiency": 0.0023636498461310296,
+        "bound_type": "ifetch_and_latency_bound",
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": 0.01008490601015906,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": 0.0011864595306069483,
+        "missing_metrics": [
+          "tile_efficiency",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only",
+        "bottleneck_hint": "IFetch 89.6% of DRAM, BW 7.2%. Check dynamic instructions, code size and stack reloads."
+      },
+      "before": 1096,
+      "after": 1132
+    }
+  ],
+  "delta_effective_compute_util": 0.0002786267394246564,
+  "delta_roofline_efficiency": 0.0020049331514155173,
+  "noop_eval_count": 0,
+  "auto_parent_diff_coverage": 1.0,
+  "regression_hints": 1,
+  "regression_responses": 1,
+  "regression_response_rate": 1.0,
+  "effective_eval_count": 7,
+  "precheck_calls": 10,
+  "precheck_caught_errors": 1,
+  "ame_register_transfer_count": 0,
+  "codegen_warning_count": 1,
+  "syntax_retry_count": 1,
+  "compile_fail_rate": 0.0,
+  "compile_fail_count": 0,
+  "source_audit_rejections": 0,
+  "functional_fail_count": 0,
+  "time_spent_on_syntax_vs_perf": {
+    "syntax_s": 6.403,
+    "evaluation_s": 55.183
+  },
+  "autonomy_check": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 29,
+    "logged_calls": 29,
+    "agent_prechecks": 10,
+    "agent_profiles": 7,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 0.16666666666666666,
+    "hypothesis_profile_hit_rate": 0.16666666666666666,
+    "complete_loop": false,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  },
+  "final_matches_accepted": true
+}

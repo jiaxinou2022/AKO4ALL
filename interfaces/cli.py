@@ -31,11 +31,17 @@ def main():
         if cmd in ("target-info", "eval", "precheck"):
             sub.add_argument("--target", "--target-id", dest="target_id")
         if cmd == "target-info":
+            sub.add_argument("--workload", dest="workload_id")
             sub.add_argument("--topic", dest="doc_topic")
         elif cmd == "restore":
             sub.add_argument("--run", dest="run_id")
             sub.add_argument("--dest", dest="dest_path")
         elif cmd == "precheck":
+            sub.add_argument(
+                "--codegen", action=argparse.BooleanOptionalAction, default=True
+            )
+            sub.add_argument("--parent", dest="parent_run_id")
+            sub.add_argument("--workload", dest="workload_id")
             sub.add_argument("--src", dest="source_path")
         elif cmd == "eval":
             sub.add_argument("--parent", dest="parent_run_id")
