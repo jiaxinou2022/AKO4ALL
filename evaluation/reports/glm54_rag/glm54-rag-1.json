@@ -1,0 +1,236 @@
+{
+  "task": "glm54-rag-1",
+  "workload": "ame_matmul",
+  "arm": [
+    true,
+    true
+  ],
+  "calls": 15,
+  "baseline_source": {
+    "source/matmul.mlir": "174f768aaa35bb59fbc1c5680e4ceb3b8e9a12fd47b5a62dbca663b7c36a456a"
+  },
+  "baseline_elf": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+  "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+  "first_three": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "full": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "elapsed_s": 3.247,
+  "attempts": [
+    {
+      "step": 4,
+      "run": "20261228T072946145896-ad87f433",
+      "parent": null,
+      "model_steps": 730,
+      "retired": 659,
+      "mma": 16,
+      "rvv": 0,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+      "source_sha256": {
+        "source/matmul.mlir": "174f768aaa35bb59fbc1c5680e4ceb3b8e9a12fd47b5a62dbca663b7c36a456a"
+      },
+      "spm_requests": 160
+    },
+    {
+      "step": 7,
+      "run": "20261228T073038312548-e8f14ce4",
+      "parent": "20261228T072946145896-ad87f433",
+      "model_steps": 427,
+      "retired": 343,
+      "mma": 4,
+      "rvv": 0,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "017f37b34c5b4cb3668c47adf008357339986afd7c24f4ff300a75ffbf066981",
+      "source_sha256": {
+        "source/matmul.mlir": "8869d3a7a86fcf8ac3bda8ff5cd9b6c90fe9e5980999a9685a58ca46c2ca45db"
+      },
+      "spm_requests": 148
+    },
+    {
+      "step": 13,
+      "run": "20261228T073355343785-6b5fe5bb",
+      "parent": "20261228T073038312548-e8f14ce4",
+      "model_steps": 427,
+      "retired": 343,
+      "mma": 4,
+      "rvv": 0,
+      "verdict": [
+        "unverified",
+        "pending acceptance"
+      ],
+      "stage": null,
+      "elf_sha256": "017f37b34c5b4cb3668c47adf008357339986afd7c24f4ff300a75ffbf066981",
+      "source_sha256": {
+        "source/matmul.mlir": "f3a9dc50db5ef1744f3d844b224f7e961fc96e65b8e993059ab404d45b5fb8c9"
+      },
+      "spm_requests": 148
+    }
+  ],
+  "search": [
+    {
+      "step": 2,
+      "kind": "hardware",
+      "query": "ame_matmul",
+      "ids": [
+        "bdl_matrix_tlb",
+        "bdl_dma",
+        "bdl_ppmu"
+      ],
+      "mode_replayed": "fallback"
+    }
+  ],
+  "auto": [
+    "ztt_batch",
+    "ztt_stride"
+  ],
+  "target_info": [
+    {
+      "step": 1,
+      "arguments": {
+        "task_id": "glm54-rag-1",
+        "target_id": "ra_cmodel",
+        "workload_id": "ame_matmul"
+      },
+      "cards": [
+        "ztt_batch",
+        "ztt_stride"
+      ],
+      "matches": []
+    },
+    {
+      "step": 10,
+      "arguments": {
+        "doc_topic": "hardware_constraints",
+        "target_id": "ra_cmodel",
+        "task_id": "glm54-rag-1",
+        "workload_id": "ame_matmul"
+      },
+      "cards": [],
+      "matches": []
+    }
+  ],
+  "diff_runs": 2,
+  "failed_calls": [],
+  "selected": "20261228T073038312548-e8f14ce4",
+  "speedup": 1.7096018735362997,
+  "release": {
+    "workload": "ame_matmul",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-1",
+    "run": "20261228T073038312548-e8f14ce4",
+    "baseline_run": "20261228T072946145896-ad87f433",
+    "source": "9f0d6addfc46e742f28f7fd10cc46d3fdbdc1b7f7716e20d0368f5036e72ff22",
+    "source_files": {
+      "source/matmul.mlir": "8869d3a7a86fcf8ac3bda8ff5cd9b6c90fe9e5980999a9685a58ca46c2ca45db"
+    },
+    "input": {
+      "adapter": "ame_matmul_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "baseline": 730,
+    "cycles": 427
+  },
+  "boundaries": {
+    "tiles_17_random": [
+      801,
+      447
+    ],
+    "tiles_17_diagonal": [
+      801,
+      447
+    ],
+    "tiles_1_random": [
+      208,
+      227
+    ],
+    "tiles_1_diagonal": [
+      208,
+      227
+    ],
+    "tiles_8_random": [
+      406,
+      298
+    ],
+    "tiles_8_diagonal": [
+      406,
+      298
+    ],
+    "tiles_9_random": [
+      503,
+      318
+    ],
+    "tiles_9_diagonal": [
+      503,
+      318
+    ],
+    "tiles_7_random": [
+      384,
+      284
+    ],
+    "tiles_7_diagonal": [
+      384,
+      284
+    ],
+    "tiles_15_random": [
+      704,
+      401
+    ],
+    "tiles_15_diagonal": [
+      704,
+      401
+    ],
+    "tiles_256_random": [
+      9839,
+      3809
+    ],
+    "tiles_256_diagonal": [
+      9839,
+      3809
+    ]
+  },
+  "checks": {
+    "acceptance": 19,
+    "release": 19
+  },
+  "restored_selected": true,
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 15,
+    "logged_calls": 15,
+    "agent_prechecks": 3,
+    "agent_profiles": 5,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 0.5,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

@@ -105,3 +105,9 @@ Status values: improved / no-change / regression / failed.
 - 从本机 TableGen 声明、lit 测试和验收源码构建语法库。268 个示例独立验证通过。9 条历史失败均命中，12 条新语法和类型错误验证修复代码。
 - 41 张硬件文档卡按目标分流，19 张归档。原始 BM25 命中 12/15，加入三个别名后命中 15/15。保留重排接口，后续用独立查询验证。
 - 89 项回归通过。[验收与重建](evaluation/reports/knowledge/README.md) · [检索报告](evaluation/reports/knowledge/retrieval_probe_report.md)
+
+## 2026-12-28 · GLM-5.4 检索与诊断对照
+
+- 八个 Windows Qoder 独立会话，24 次计时。按每任务三次有效计时对齐，语法与类型预检失败从 5/14 降至 3/27，任务内同类重复从 2/5 降至 0/3。三个现场错误均在下次预检通过，样本不足以区分两种诊断的独立效果。
+- 第 7 组矩阵 730 → 434 → 423 步。第 4 组展开 2,942 → 1,183 → 1,144 步，但 16–31 字节全部退化。第 2 组 1,229 步版本在 17–31 字节输出错误，复核改取 1,981 步版本。默认候选保持不变。
+- [对照报告与改进优先级](evaluation/reports/glm54_rag/README.md) · [同预算统计](evaluation/reports/glm54_rag/metrics.json)

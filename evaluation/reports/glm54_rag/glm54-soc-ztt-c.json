@@ -1,0 +1,304 @@
+{
+  "task": "glm54-soc-ztt-c",
+  "workload": "ame_matmul",
+  "arm": null,
+  "calls": 21,
+  "baseline_source": {
+    "source/matmul.mlir": "174f768aaa35bb59fbc1c5680e4ceb3b8e9a12fd47b5a62dbca663b7c36a456a"
+  },
+  "baseline_elf": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+  "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+  "first_three": {
+    "prechecks": 7,
+    "syntax": 4,
+    "repeated": 2,
+    "non_parser_failures": [],
+    "errors": [
+      {
+        "step": 7,
+        "family": "while_signature",
+        "repeat": false,
+        "next_precheck_ok": false,
+        "intervening_restore": false
+      },
+      {
+        "step": 8,
+        "family": "while_signature",
+        "repeat": true,
+        "next_precheck_ok": false,
+        "intervening_restore": true
+      },
+      {
+        "step": 10,
+        "family": "cmpi_comma",
+        "repeat": false,
+        "next_precheck_ok": false,
+        "intervening_restore": false
+      },
+      {
+        "step": 12,
+        "family": "cmpi_comma",
+        "repeat": true,
+        "next_precheck_ok": true,
+        "intervening_restore": true
+      }
+    ]
+  },
+  "full": {
+    "prechecks": 7,
+    "syntax": 4,
+    "repeated": 2,
+    "non_parser_failures": [],
+    "errors": [
+      {
+        "step": 7,
+        "family": "while_signature",
+        "repeat": false,
+        "next_precheck_ok": false,
+        "intervening_restore": false
+      },
+      {
+        "step": 8,
+        "family": "while_signature",
+        "repeat": true,
+        "next_precheck_ok": false,
+        "intervening_restore": true
+      },
+      {
+        "step": 10,
+        "family": "cmpi_comma",
+        "repeat": false,
+        "next_precheck_ok": false,
+        "intervening_restore": false
+      },
+      {
+        "step": 12,
+        "family": "cmpi_comma",
+        "repeat": true,
+        "next_precheck_ok": true,
+        "intervening_restore": true
+      }
+    ]
+  },
+  "elapsed_s": 3.394,
+  "attempts": [
+    {
+      "step": 4,
+      "run": "20261228T061225433040-fd47558a",
+      "parent": null,
+      "model_steps": 730,
+      "retired": 659,
+      "mma": 16,
+      "rvv": 0,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+      "source_sha256": {
+        "source/matmul.mlir": "174f768aaa35bb59fbc1c5680e4ceb3b8e9a12fd47b5a62dbca663b7c36a456a"
+      },
+      "spm_requests": 160
+    },
+    {
+      "step": 15,
+      "run": "20261228T061444276899-91815ca8",
+      "parent": "20261228T061225433040-fd47558a",
+      "model_steps": 444,
+      "retired": 399,
+      "mma": 4,
+      "rvv": 0,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "a6f8883082b8b4f5f9b1a0d5d074a8e70d739447331233ef4fef91393fbeabf6",
+      "source_sha256": {
+        "source/matmul.mlir": "14d906f8624478b2e1c979dfdc87dd67fa4103c651c62f3c46237c4b31f8f08b"
+      },
+      "spm_requests": 148
+    },
+    {
+      "step": 19,
+      "run": "20261228T061522981324-99371647",
+      "parent": "20261228T061444276899-91815ca8",
+      "model_steps": 429,
+      "retired": 355,
+      "mma": 4,
+      "rvv": 0,
+      "verdict": [
+        "failed",
+        "acceptance"
+      ],
+      "stage": null,
+      "elf_sha256": "f34dc4ef6acc655c37fca07288dc011c895a10bf7a3c7cb9da2caca9990e11a3",
+      "source_sha256": {
+        "source/matmul.mlir": "197d1931d5546fce9cfca9d81b9ce46d059a9e47981027dd7866cd39b512364a"
+      },
+      "spm_requests": 148
+    }
+  ],
+  "search": [],
+  "auto": [],
+  "target_info": [
+    {
+      "step": 1,
+      "arguments": {
+        "task_id": "glm54-soc-ztt-c",
+        "target_id": "ra_cmodel",
+        "workload_id": "ame_matmul"
+      },
+      "cards": [],
+      "matches": []
+    },
+    {
+      "step": 2,
+      "arguments": {
+        "doc_topic": "experience",
+        "target_id": "ra_cmodel",
+        "task_id": "glm54-soc-ztt-c",
+        "workload_id": "ame_matmul"
+      },
+      "cards": [],
+      "matches": []
+    },
+    {
+      "step": 11,
+      "arguments": {
+        "doc_topic": "mlir_idioms",
+        "target_id": "ra_cmodel",
+        "task_id": "glm54-soc-ztt-c",
+        "workload_id": "ame_matmul"
+      },
+      "cards": [],
+      "matches": []
+    }
+  ],
+  "diff_runs": 2,
+  "failed_calls": [
+    [
+      7,
+      "precheck_kernel",
+      "syntax_retry"
+    ],
+    [
+      8,
+      "precheck_kernel",
+      "syntax_retry"
+    ],
+    [
+      10,
+      "precheck_kernel",
+      "syntax_retry"
+    ],
+    [
+      12,
+      "precheck_kernel",
+      "syntax_retry"
+    ]
+  ],
+  "selected": "20261228T061444276899-91815ca8",
+  "speedup": 1.6441441441441442,
+  "release": {
+    "workload": "ame_matmul",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-soc-ztt-c",
+    "run": "20261228T061444276899-91815ca8",
+    "baseline_run": "20261228T061225433040-fd47558a",
+    "source": "fe3338ec20a73fd83a25d617c848e034a3269ab16903ec6334dfbac8a60d4594",
+    "source_files": {
+      "source/matmul.mlir": "14d906f8624478b2e1c979dfdc87dd67fa4103c651c62f3c46237c4b31f8f08b"
+    },
+    "input": {
+      "adapter": "ame_matmul_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "baseline": 730,
+    "cycles": 444
+  },
+  "boundaries": {
+    "tiles_17_random": [
+      801,
+      452
+    ],
+    "tiles_17_diagonal": [
+      801,
+      452
+    ],
+    "tiles_1_random": [
+      208,
+      236
+    ],
+    "tiles_1_diagonal": [
+      208,
+      236
+    ],
+    "tiles_8_random": [
+      406,
+      307
+    ],
+    "tiles_8_diagonal": [
+      406,
+      307
+    ],
+    "tiles_9_random": [
+      503,
+      327
+    ],
+    "tiles_9_diagonal": [
+      503,
+      327
+    ],
+    "tiles_7_random": [
+      384,
+      293
+    ],
+    "tiles_7_diagonal": [
+      384,
+      293
+    ],
+    "tiles_15_random": [
+      704,
+      410
+    ],
+    "tiles_15_diagonal": [
+      704,
+      410
+    ],
+    "tiles_256_random": [
+      9839,
+      3622
+    ],
+    "tiles_256_diagonal": [
+      9839,
+      3622
+    ]
+  },
+  "checks": {
+    "acceptance": 19,
+    "release": 19
+  },
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 21,
+    "logged_calls": 21,
+    "agent_prechecks": 7,
+    "agent_profiles": 5,
+    "agent_restores": 3,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 1.0,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "task": "glm54-rag-4",
+  "workload": "expand_tail",
+  "arm": [
+    true,
+    false
+  ],
+  "calls": 18,
+  "baseline_source": {
+    "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+  },
+  "baseline_elf": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+  "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+  "first_three": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "full": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "elapsed_s": 2.95,
+  "attempts": [
+    {
+      "step": 5,
+      "run": "20261228T073103755563-fd703a66",
+      "parent": null,
+      "model_steps": 2942,
+      "retired": 1181,
+      "mma": 0,
+      "rvv": 47,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+      },
+      "spm_requests": 51
+    },
+    {
+      "step": 11,
+      "run": "20261228T073209770655-e12bc88f",
+      "parent": "20261228T073103755563-fd703a66",
+      "model_steps": 1183,
+      "retired": 306,
+      "mma": 0,
+      "rvv": 44,
+      "verdict": [
+        "unverified",
+        "pending acceptance"
+      ],
+      "stage": null,
+      "elf_sha256": "fb948e89e0f0d577c521b582d0e3b28e65537eda95fc1271dc3547a2c69db23e",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "984fb0da20f5c992882ae84552157511bbd6fc83d244899e0f060d7eacb01224"
+      },
+      "spm_requests": 36
+    },
+    {
+      "step": 16,
+      "run": "20261228T073459569401-5f9edb97",
+      "parent": "20261228T073209770655-e12bc88f",
+      "model_steps": 1144,
+      "retired": 295,
+      "mma": 0,
+      "rvv": 44,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "7da6800b24dde5e7d7e706bdd841bac845c2b61950a058c17304011852033406",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "c02315e67d4b27ec1ce71dad69c86c4df752ffd8b074ced760aed9c763cb31d3"
+      },
+      "spm_requests": 36
+    }
+  ],
+  "search": [
+    {
+      "step": 3,
+      "kind": "hardware",
+      "query": "expand_to_fused_kernel expand_tail vector copy width stride alignment",
+      "ids": [
+        "bdl_ztt_load",
+        "bdl_rvv_width",
+        "bdl_rvv_io"
+      ],
+      "mode_replayed": "bm25"
+    },
+    {
+      "step": 9,
+      "kind": "syntax",
+      "query": "vector<32xi8> llvm.load alignment byte row",
+      "ids": [
+        "alignment",
+        "llvm.load",
+        "memref.prefetch"
+      ],
+      "mode_replayed": "bm25"
+    },
+    {
+      "step": 13,
+      "kind": "syntax",
+      "query": "vector.extractelt vector<8xi32> dynamic index",
+      "ids": [
+        "alignment",
+        "memref.extract_strided_metadata",
+        "memref.extract_aligned_pointer_as_index"
+      ],
+      "mode_replayed": "bm25"
+    },
+    {
+      "step": 14,
+      "kind": "hardware",
+      "query": "RVV integer subset approved vector operations extract element i32 load vle32",
+      "ids": [
+        "bdl_rvv_io",
+        "bdl_rvv_width",
+        "bdl_ztt_load"
+      ],
+      "mode_replayed": "bm25"
+    }
+  ],
+  "auto": [
+    "rvv_overlap",
+    "rvv_short"
+  ],
+  "target_info": [
+    {
+      "step": 1,
+      "arguments": {
+        "task_id": "glm54-rag-4"
+      },
+      "cards": [],
+      "matches": []
+    },
+    {
+      "step": 2,
+      "arguments": {
+        "task_id": "glm54-rag-4",
+        "target_id": "ra_cmodel",
+        "workload_id": "expand_tail"
+      },
+      "cards": [
+        "rvv_overlap",
+        "rvv_short"
+      ],
+      "matches": []
+    },
+    {
+      "step": 7,
+      "arguments": {
+        "doc_topic": "mlir_idioms",
+        "target_id": "ra_cmodel",
+        "task_id": "glm54-rag-4",
+        "workload_id": "expand_tail"
+      },
+      "cards": [],
+      "matches": []
+    },
+    {
+      "step": 8,
+      "arguments": {
+        "doc_topic": "experience",
+        "target_id": "ra_cmodel",
+        "task_id": "glm54-rag-4",
+        "workload_id": "expand_tail"
+      },
+      "cards": [
+        "rvv_overlap",
+        "rvv_short"
+      ],
+      "matches": [
+        "rvv_short",
+        "rvv_overlap"
+      ]
+    }
+  ],
+  "diff_runs": 2,
+  "failed_calls": [],
+  "selected": "20261228T073459569401-5f9edb97",
+  "speedup": 2.5716783216783217,
+  "release": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-4",
+    "run": "20261228T073459569401-5f9edb97",
+    "baseline_run": "20261228T073103755563-fd703a66",
+    "source": "8f59bfaedb0ddf55a5c179382cb57f78816c2eeff33b1d5087ae08568b4618e9",
+    "source_files": {
+      "source/expand_to_fused.mlir": "c02315e67d4b27ec1ce71dad69c86c4df752ffd8b074ced760aed9c763cb31d3"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1144
+  },
+  "boundaries": {
+    "width_7_sequential": [
+      965,
+      913
+    ],
+    "width_7_shuffled": [
+      965,
+      913
+    ],
+    "width_7_front_pad": [
+      965,
+      913
+    ],
+    "width_67_sequential": [
+      2228,
+      1640
+    ],
+    "width_67_shuffled": [
+      2228,
+      1640
+    ],
+    "width_67_front_pad": [
+      2228,
+      1640
+    ],
+    "width_65_sequential": [
+      2042,
+      1640
+    ],
+    "width_65_shuffled": [
+      2042,
+      1640
+    ],
+    "width_65_front_pad": [
+      2042,
+      1640
+    ],
+    "width_64_sequential": [
+      1883,
+      1048
+    ],
+    "width_64_shuffled": [
+      1883,
+      1048
+    ],
+    "width_64_front_pad": [
+      1883,
+      1048
+    ],
+    "width_63_sequential": [
+      2942,
+      1144
+    ],
+    "width_63_shuffled": [
+      2942,
+      1144
+    ],
+    "width_63_front_pad": [
+      2942,
+      1144
+    ],
+    "width_1_sequential": [
+      407,
+      355
+    ],
+    "width_1_shuffled": [
+      407,
+      355
+    ],
+    "width_1_front_pad": [
+      407,
+      355
+    ]
+  },
+  "checks": {
+    "acceptance": 25,
+    "release": 25
+  },
+  "restored_selected": true,
+  "width_baseline": {
+    "1": 407,
+    "2": 500,
+    "3": 593,
+    "4": 686,
+    "5": 779,
+    "6": 872,
+    "7": 965,
+    "8": 1058,
+    "9": 1151,
+    "10": 1244,
+    "11": 1337,
+    "12": 1430,
+    "13": 1523,
+    "14": 1616,
+    "15": 1709,
+    "16": 677,
+    "17": 763,
+    "18": 856,
+    "19": 949,
+    "20": 1042,
+    "21": 1135,
+    "22": 1205,
+    "23": 1321,
+    "24": 1391,
+    "25": 1507,
+    "26": 1623,
+    "27": 1716,
+    "28": 1786,
+    "29": 1879,
+    "30": 1995,
+    "31": 2088,
+    "32": 1079,
+    "33": 1194,
+    "34": 1287,
+    "35": 1380,
+    "36": 1473,
+    "37": 1543,
+    "38": 1659,
+    "39": 1752,
+    "40": 1822,
+    "41": 1938,
+    "42": 2031,
+    "43": 2078,
+    "44": 2171,
+    "45": 2310,
+    "46": 2380,
+    "47": 2496,
+    "48": 1481,
+    "49": 1619,
+    "50": 1712,
+    "51": 1805,
+    "52": 1875,
+    "53": 1991,
+    "54": 2084,
+    "55": 2154,
+    "56": 2201,
+    "57": 2363,
+    "58": 2456,
+    "59": 2572,
+    "60": 2619,
+    "61": 2758,
+    "62": 2828,
+    "63": 2944,
+    "64": 1883,
+    "65": 2038,
+    "66": 2108,
+    "67": 2224,
+    "4096": 103187
+  },
+  "width_scans": {
+    "20261228T073459569401-5f9edb97": {
+      "1": 355,
+      "2": 448,
+      "3": 541,
+      "4": 634,
+      "5": 727,
+      "6": 820,
+      "7": 913,
+      "8": 1006,
+      "9": 1099,
+      "10": 1192,
+      "11": 1285,
+      "12": 1378,
+      "13": 1471,
+      "14": 1564,
+      "15": 1657,
+      "16": 1750,
+      "17": 1843,
+      "18": 1936,
+      "19": 2029,
+      "20": 2122,
+      "21": 2215,
+      "22": 2308,
+      "23": 2401,
+      "24": 2494,
+      "25": 2587,
+      "26": 2680,
+      "27": 2773,
+      "28": 2866,
+      "29": 2959,
+      "30": 3052,
+      "31": 3145,
+      "32": 679,
+      "33": 1152,
+      "34": 1152,
+      "35": 1152,
+      "36": 1129,
+      "37": 1129,
+      "38": 1152,
+      "39": 1152,
+      "40": 1129,
+      "41": 1129,
+      "42": 1106,
+      "43": 1129,
+      "44": 1129,
+      "45": 1175,
+      "46": 1175,
+      "47": 1152,
+      "48": 1100,
+      "49": 1146,
+      "50": 1146,
+      "51": 1169,
+      "52": 1146,
+      "53": 1146,
+      "54": 1123,
+      "55": 1123,
+      "56": 1123,
+      "57": 1169,
+      "58": 1146,
+      "59": 1169,
+      "60": 1146,
+      "61": 1146,
+      "62": 1146,
+      "63": 1146,
+      "64": 1048,
+      "65": 1657,
+      "66": 1657,
+      "67": 1657,
+      "4096": 50944
+    }
+  },
+  "after_scan": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-4",
+    "run": "20261228T073459569401-5f9edb97",
+    "baseline_run": "20261228T073103755563-fd703a66",
+    "source": "8f59bfaedb0ddf55a5c179382cb57f78816c2eeff33b1d5087ae08568b4618e9",
+    "source_files": {
+      "source/expand_to_fused.mlir": "c02315e67d4b27ec1ce71dad69c86c4df752ffd8b074ced760aed9c763cb31d3"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1144
+  },
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 18,
+    "logged_calls": 18,
+    "agent_prechecks": 3,
+    "agent_profiles": 3,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 1.0,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "task": "glm54-rag-8",
+  "workload": "expand_tail",
+  "arm": [
+    true,
+    true
+  ],
+  "calls": 13,
+  "baseline_source": {
+    "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+  },
+  "baseline_elf": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+  "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+  "first_three": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "full": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "elapsed_s": 2.888,
+  "attempts": [
+    {
+      "step": 4,
+      "run": "20261228T073153032122-efed2d88",
+      "parent": null,
+      "model_steps": 2942,
+      "retired": 1181,
+      "mma": 0,
+      "rvv": 47,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+      },
+      "spm_requests": 51
+    },
+    {
+      "step": 7,
+      "run": "20261228T073242499264-9e1836c6",
+      "parent": "20261228T073153032122-efed2d88",
+      "model_steps": 1183,
+      "retired": 306,
+      "mma": 0,
+      "rvv": 44,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "fb948e89e0f0d577c521b582d0e3b28e65537eda95fc1271dc3547a2c69db23e",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "da6587504df8a1535e1aa1e91bc1e2382335655bab841ff0d9f2d7b52d74b1e0"
+      },
+      "spm_requests": 36
+    },
+    {
+      "step": 11,
+      "run": "20261228T073418930130-34a740ae",
+      "parent": "20261228T073242499264-9e1836c6",
+      "model_steps": 1215,
+      "retired": 316,
+      "mma": 0,
+      "rvv": 44,
+      "verdict": [
+        "unverified",
+        "pending acceptance"
+      ],
+      "stage": null,
+      "elf_sha256": "738e3779f3eb7381ac7891ef29576a7286c906ad97e5184c8f526d9cbb1e397b",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "a2c9b27d635bc7c4e5a5fe70c84e86f928bf53fc617d2ef30fa0e4bd4a7a4018"
+      },
+      "spm_requests": 36
+    }
+  ],
+  "search": [
+    {
+      "step": 2,
+      "kind": "hardware",
+      "query": "moe expand_to_fused expand_tail vector copy tail padding",
+      "ids": [
+        "bdl_rvv_width",
+        "bdl_rvv_io"
+      ],
+      "mode_replayed": "bm25"
+    }
+  ],
+  "auto": [
+    "rvv_overlap",
+    "rvv_short"
+  ],
+  "target_info": [
+    {
+      "step": 1,
+      "arguments": {
+        "task_id": "glm54-rag-8",
+        "target_id": "ra_cmodel",
+        "workload_id": "expand_tail"
+      },
+      "cards": [
+        "rvv_overlap",
+        "rvv_short"
+      ],
+      "matches": []
+    }
+  ],
+  "diff_runs": 2,
+  "failed_calls": [],
+  "selected": "20261228T073242499264-9e1836c6",
+  "speedup": 2.4868977176669484,
+  "release": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-8",
+    "run": "20261228T073242499264-9e1836c6",
+    "baseline_run": "20261228T073153032122-efed2d88",
+    "source": "ec181076ddd2323af6d6ba6658762a238961d6c9ddfa6592cdd6e4ba73bcb049",
+    "source_files": {
+      "source/expand_to_fused.mlir": "da6587504df8a1535e1aa1e91bc1e2382335655bab841ff0d9f2d7b52d74b1e0"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1183
+  },
+  "boundaries": {
+    "width_7_sequential": [
+      965,
+      949
+    ],
+    "width_7_shuffled": [
+      965,
+      949
+    ],
+    "width_7_front_pad": [
+      965,
+      949
+    ],
+    "width_67_sequential": [
+      2228,
+      1697
+    ],
+    "width_67_shuffled": [
+      2228,
+      1697
+    ],
+    "width_67_front_pad": [
+      2228,
+      1697
+    ],
+    "width_65_sequential": [
+      2042,
+      1697
+    ],
+    "width_65_shuffled": [
+      2042,
+      1697
+    ],
+    "width_65_front_pad": [
+      2042,
+      1697
+    ],
+    "width_64_sequential": [
+      1883,
+      1087
+    ],
+    "width_64_shuffled": [
+      1883,
+      1087
+    ],
+    "width_64_front_pad": [
+      1883,
+      1087
+    ],
+    "width_63_sequential": [
+      2942,
+      1183
+    ],
+    "width_63_shuffled": [
+      2942,
+      1183
+    ],
+    "width_63_front_pad": [
+      2942,
+      1183
+    ],
+    "width_1_sequential": [
+      407,
+      391
+    ],
+    "width_1_shuffled": [
+      407,
+      391
+    ],
+    "width_1_front_pad": [
+      407,
+      391
+    ]
+  },
+  "checks": {
+    "acceptance": 25,
+    "release": 25
+  },
+  "restored_selected": true,
+  "width_baseline": {
+    "1": 407,
+    "2": 500,
+    "3": 593,
+    "4": 686,
+    "5": 779,
+    "6": 872,
+    "7": 965,
+    "8": 1058,
+    "9": 1151,
+    "10": 1244,
+    "11": 1337,
+    "12": 1430,
+    "13": 1523,
+    "14": 1616,
+    "15": 1709,
+    "16": 677,
+    "17": 763,
+    "18": 856,
+    "19": 949,
+    "20": 1042,
+    "21": 1135,
+    "22": 1205,
+    "23": 1321,
+    "24": 1391,
+    "25": 1507,
+    "26": 1623,
+    "27": 1716,
+    "28": 1786,
+    "29": 1879,
+    "30": 1995,
+    "31": 2088,
+    "32": 1079,
+    "33": 1194,
+    "34": 1287,
+    "35": 1380,
+    "36": 1473,
+    "37": 1543,
+    "38": 1659,
+    "39": 1752,
+    "40": 1822,
+    "41": 1938,
+    "42": 2031,
+    "43": 2078,
+    "44": 2171,
+    "45": 2310,
+    "46": 2380,
+    "47": 2496,
+    "48": 1481,
+    "49": 1619,
+    "50": 1712,
+    "51": 1805,
+    "52": 1875,
+    "53": 1991,
+    "54": 2084,
+    "55": 2154,
+    "56": 2201,
+    "57": 2363,
+    "58": 2456,
+    "59": 2572,
+    "60": 2619,
+    "61": 2758,
+    "62": 2828,
+    "63": 2944,
+    "64": 1883,
+    "65": 2038,
+    "66": 2108,
+    "67": 2224,
+    "4096": 103187
+  },
+  "width_scans": {
+    "20261228T073242499264-9e1836c6": {
+      "1": 391,
+      "2": 484,
+      "3": 577,
+      "4": 670,
+      "5": 763,
+      "6": 856,
+      "7": 949,
+      "8": 1042,
+      "9": 1135,
+      "10": 1228,
+      "11": 1321,
+      "12": 1414,
+      "13": 1507,
+      "14": 1600,
+      "15": 1693,
+      "16": 1786,
+      "17": 1879,
+      "18": 1972,
+      "19": 2065,
+      "20": 2158,
+      "21": 2251,
+      "22": 2344,
+      "23": 2437,
+      "24": 2530,
+      "25": 2623,
+      "26": 2716,
+      "27": 2809,
+      "28": 2902,
+      "29": 2995,
+      "30": 3088,
+      "31": 3181,
+      "32": 709,
+      "33": 1191,
+      "34": 1191,
+      "35": 1191,
+      "36": 1168,
+      "37": 1168,
+      "38": 1191,
+      "39": 1191,
+      "40": 1168,
+      "41": 1168,
+      "42": 1145,
+      "43": 1168,
+      "44": 1168,
+      "45": 1214,
+      "46": 1214,
+      "47": 1191,
+      "48": 1139,
+      "49": 1185,
+      "50": 1185,
+      "51": 1208,
+      "52": 1185,
+      "53": 1185,
+      "54": 1162,
+      "55": 1162,
+      "56": 1162,
+      "57": 1208,
+      "58": 1185,
+      "59": 1208,
+      "60": 1185,
+      "61": 1185,
+      "62": 1185,
+      "63": 1185,
+      "64": 1087,
+      "65": 1714,
+      "66": 1714,
+      "67": 1714,
+      "4096": 53251
+    }
+  },
+  "after_scan": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-8",
+    "run": "20261228T073242499264-9e1836c6",
+    "baseline_run": "20261228T073153032122-efed2d88",
+    "source": "ec181076ddd2323af6d6ba6658762a238961d6c9ddfa6592cdd6e4ba73bcb049",
+    "source_files": {
+      "source/expand_to_fused.mlir": "da6587504df8a1535e1aa1e91bc1e2382335655bab841ff0d9f2d7b52d74b1e0"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1183
+  },
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 13,
+    "logged_calls": 13,
+    "agent_prechecks": 3,
+    "agent_profiles": 4,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 0.5,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

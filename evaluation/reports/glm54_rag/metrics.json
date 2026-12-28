@@ -1,0 +1,109 @@
+{
+  "history_full": {
+    "tasks": [
+      "glm54-soc-ztt-c",
+      "glm54-soc-ztt-d",
+      "glm54-soc-expand"
+    ],
+    "prechecks": 18,
+    "syntax": 9,
+    "repeated": 4,
+    "error_rate": 0.5,
+    "repeat_rate": 0.4444444444444444,
+    "next_ok_without_restore": 1,
+    "next_available_without_restore": 5
+  },
+  "history_equal": {
+    "tasks": [
+      "glm54-soc-ztt-c",
+      "glm54-soc-ztt-d",
+      "glm54-soc-expand"
+    ],
+    "prechecks": 14,
+    "syntax": 5,
+    "repeated": 2,
+    "error_rate": 0.35714285714285715,
+    "repeat_rate": 0.4,
+    "next_ok_without_restore": 1,
+    "next_available_without_restore": 3
+  },
+  "new": {
+    "tasks": [
+      "glm54-rag-1",
+      "glm54-rag-2",
+      "glm54-rag-3",
+      "glm54-rag-4",
+      "glm54-rag-5",
+      "glm54-rag-6",
+      "glm54-rag-7",
+      "glm54-rag-8"
+    ],
+    "prechecks": 27,
+    "syntax": 3,
+    "repeated": 0,
+    "error_rate": 0.1111111111111111,
+    "repeat_rate": 0.0,
+    "next_ok_without_restore": 3,
+    "next_available_without_restore": 3
+  },
+  "retrieval_on": {
+    "tasks": [
+      "glm54-rag-1",
+      "glm54-rag-4",
+      "glm54-rag-5",
+      "glm54-rag-8"
+    ],
+    "prechecks": 12,
+    "syntax": 0,
+    "repeated": 0,
+    "error_rate": 0.0,
+    "repeat_rate": null,
+    "next_ok_without_restore": 0,
+    "next_available_without_restore": 0
+  },
+  "retrieval_off": {
+    "tasks": [
+      "glm54-rag-2",
+      "glm54-rag-3",
+      "glm54-rag-6",
+      "glm54-rag-7"
+    ],
+    "prechecks": 15,
+    "syntax": 3,
+    "repeated": 0,
+    "error_rate": 0.2,
+    "repeat_rate": 0.0,
+    "next_ok_without_restore": 3,
+    "next_available_without_restore": 3
+  },
+  "diagnosis_on": {
+    "tasks": [
+      "glm54-rag-1",
+      "glm54-rag-3",
+      "glm54-rag-6",
+      "glm54-rag-8"
+    ],
+    "prechecks": 14,
+    "syntax": 2,
+    "repeated": 0,
+    "error_rate": 0.14285714285714285,
+    "repeat_rate": 0.0,
+    "next_ok_without_restore": 2,
+    "next_available_without_restore": 2
+  },
+  "diagnosis_off": {
+    "tasks": [
+      "glm54-rag-2",
+      "glm54-rag-4",
+      "glm54-rag-5",
+      "glm54-rag-7"
+    ],
+    "prechecks": 13,
+    "syntax": 1,
+    "repeated": 0,
+    "error_rate": 0.07692307692307693,
+    "repeat_rate": 0.0,
+    "next_ok_without_restore": 1,
+    "next_available_without_restore": 1
+  }
+}

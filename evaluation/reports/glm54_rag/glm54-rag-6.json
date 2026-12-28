@@ -1,0 +1,388 @@
+{
+  "task": "glm54-rag-6",
+  "workload": "expand_tail",
+  "arm": [
+    false,
+    true
+  ],
+  "calls": 11,
+  "baseline_source": {
+    "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+  },
+  "baseline_elf": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+  "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+  "first_three": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "full": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "elapsed_s": 2.899,
+  "attempts": [
+    {
+      "step": 3,
+      "run": "20261228T073128453668-def9b5fc",
+      "parent": null,
+      "model_steps": 2942,
+      "retired": 1181,
+      "mma": 0,
+      "rvv": 47,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+      },
+      "spm_requests": 51
+    },
+    {
+      "step": 6,
+      "run": "20261228T073232402702-06972cff",
+      "parent": "20261228T073128453668-def9b5fc",
+      "model_steps": 1975,
+      "retired": 402,
+      "mma": 0,
+      "rvv": 62,
+      "verdict": [
+        "unverified",
+        "pending acceptance"
+      ],
+      "stage": null,
+      "elf_sha256": "fb9a8d7f58451f9e4b626bf2eb010689b8475b28113a90cd6ec927930629040e",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "a823924b2f83d1b2328bec0d3f209adf20d008fa1f0f7b14c2c10a3060fb93ea"
+      },
+      "spm_requests": 66
+    },
+    {
+      "step": 9,
+      "run": "20261228T073349111009-29d2a9e6",
+      "parent": "20261228T073232402702-06972cff",
+      "model_steps": 1236,
+      "retired": 344,
+      "mma": 0,
+      "rvv": 52,
+      "verdict": [
+        "passed",
+        "released"
+      ],
+      "stage": null,
+      "elf_sha256": "1be479b591a2aa6bf6d023c19ecd72453d47c08ff522bf7c24e0fd7f8ea024f3",
+      "source_sha256": {
+        "source/expand_to_fused.mlir": "10ade1addf29723737d0919e4285823f99da7d4b3f0bdc121ded8a4c99624eba"
+      },
+      "spm_requests": 36
+    }
+  ],
+  "search": [],
+  "auto": [],
+  "target_info": [
+    {
+      "step": 1,
+      "arguments": {
+        "task_id": "glm54-rag-6",
+        "target_id": "ra_cmodel",
+        "workload_id": "expand_tail"
+      },
+      "cards": [],
+      "matches": []
+    }
+  ],
+  "diff_runs": 2,
+  "failed_calls": [],
+  "selected": "20261228T073349111009-29d2a9e6",
+  "speedup": 2.3802588996763756,
+  "release": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-6",
+    "run": "20261228T073349111009-29d2a9e6",
+    "baseline_run": "20261228T073128453668-def9b5fc",
+    "source": "937878106a12c1fe63bcde1848f5be69b68b93a71a055be48209c802e9b9a039",
+    "source_files": {
+      "source/expand_to_fused.mlir": "10ade1addf29723737d0919e4285823f99da7d4b3f0bdc121ded8a4c99624eba"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1236
+  },
+  "boundaries": {
+    "width_7_sequential": [
+      965,
+      1086
+    ],
+    "width_7_shuffled": [
+      965,
+      1086
+    ],
+    "width_7_front_pad": [
+      965,
+      1086
+    ],
+    "width_67_sequential": [
+      2228,
+      1759
+    ],
+    "width_67_shuffled": [
+      2228,
+      1759
+    ],
+    "width_67_front_pad": [
+      2228,
+      1759
+    ],
+    "width_65_sequential": [
+      2042,
+      1759
+    ],
+    "width_65_shuffled": [
+      2042,
+      1759
+    ],
+    "width_65_front_pad": [
+      2042,
+      1759
+    ],
+    "width_64_sequential": [
+      1883,
+      1563
+    ],
+    "width_64_shuffled": [
+      1883,
+      1563
+    ],
+    "width_64_front_pad": [
+      1883,
+      1563
+    ],
+    "width_63_sequential": [
+      2942,
+      1236
+    ],
+    "width_63_shuffled": [
+      2942,
+      1236
+    ],
+    "width_63_front_pad": [
+      2942,
+      1236
+    ],
+    "width_1_sequential": [
+      407,
+      564
+    ],
+    "width_1_shuffled": [
+      407,
+      564
+    ],
+    "width_1_front_pad": [
+      407,
+      564
+    ]
+  },
+  "checks": {
+    "acceptance": 25,
+    "release": 25
+  },
+  "restored_selected": true,
+  "width_baseline": {
+    "1": 407,
+    "2": 500,
+    "3": 593,
+    "4": 686,
+    "5": 779,
+    "6": 872,
+    "7": 965,
+    "8": 1058,
+    "9": 1151,
+    "10": 1244,
+    "11": 1337,
+    "12": 1430,
+    "13": 1523,
+    "14": 1616,
+    "15": 1709,
+    "16": 677,
+    "17": 763,
+    "18": 856,
+    "19": 949,
+    "20": 1042,
+    "21": 1135,
+    "22": 1205,
+    "23": 1321,
+    "24": 1391,
+    "25": 1507,
+    "26": 1623,
+    "27": 1716,
+    "28": 1786,
+    "29": 1879,
+    "30": 1995,
+    "31": 2088,
+    "32": 1079,
+    "33": 1194,
+    "34": 1287,
+    "35": 1380,
+    "36": 1473,
+    "37": 1543,
+    "38": 1659,
+    "39": 1752,
+    "40": 1822,
+    "41": 1938,
+    "42": 2031,
+    "43": 2078,
+    "44": 2171,
+    "45": 2310,
+    "46": 2380,
+    "47": 2496,
+    "48": 1481,
+    "49": 1619,
+    "50": 1712,
+    "51": 1805,
+    "52": 1875,
+    "53": 1991,
+    "54": 2084,
+    "55": 2154,
+    "56": 2201,
+    "57": 2363,
+    "58": 2456,
+    "59": 2572,
+    "60": 2619,
+    "61": 2758,
+    "62": 2828,
+    "63": 2944,
+    "64": 1883,
+    "65": 2038,
+    "66": 2108,
+    "67": 2224,
+    "4096": 103187
+  },
+  "width_scans": {
+    "20261228T073349111009-29d2a9e6": {
+      "1": 548,
+      "2": 635,
+      "3": 722,
+      "4": 809,
+      "5": 896,
+      "6": 983,
+      "7": 1070,
+      "8": 1157,
+      "9": 1244,
+      "10": 1331,
+      "11": 1418,
+      "12": 1505,
+      "13": 1592,
+      "14": 1679,
+      "15": 1766,
+      "16": 1144,
+      "17": 1190,
+      "18": 1190,
+      "19": 1190,
+      "20": 1167,
+      "21": 1167,
+      "22": 1190,
+      "23": 1213,
+      "24": 1167,
+      "25": 1213,
+      "26": 1213,
+      "27": 1190,
+      "28": 1190,
+      "29": 1190,
+      "30": 1190,
+      "31": 1190,
+      "32": 1124,
+      "33": 1228,
+      "34": 1228,
+      "35": 1228,
+      "36": 1205,
+      "37": 1205,
+      "38": 1228,
+      "39": 1228,
+      "40": 1205,
+      "41": 1205,
+      "42": 1182,
+      "43": 1205,
+      "44": 1205,
+      "45": 1251,
+      "46": 1251,
+      "47": 1228,
+      "48": 1176,
+      "49": 1222,
+      "50": 1222,
+      "51": 1245,
+      "52": 1222,
+      "53": 1222,
+      "54": 1199,
+      "55": 1199,
+      "56": 1199,
+      "57": 1245,
+      "58": 1222,
+      "59": 1245,
+      "60": 1222,
+      "61": 1222,
+      "62": 1222,
+      "63": 1222,
+      "64": 1547,
+      "65": 1760,
+      "66": 1760,
+      "67": 1760,
+      "4096": 54845
+    }
+  },
+  "after_scan": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-rag-6",
+    "run": "20261228T073349111009-29d2a9e6",
+    "baseline_run": "20261228T073128453668-def9b5fc",
+    "source": "937878106a12c1fe63bcde1848f5be69b68b93a71a055be48209c802e9b9a039",
+    "source_files": {
+      "source/expand_to_fused.mlir": "10ade1addf29723737d0919e4285823f99da7d4b3f0bdc121ded8a4c99624eba"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1236
+  },
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 11,
+    "logged_calls": 11,
+    "agent_prechecks": 3,
+    "agent_profiles": 3,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 1.0,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}
