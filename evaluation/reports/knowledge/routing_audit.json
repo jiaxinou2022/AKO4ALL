@@ -1,0 +1,913 @@
+{
+  "source_file": "new/BDLv1-mini-硬件与编程手册.pdf",
+  "source_sha256": "387cbbc7b8d8aa45f27fd9f9e2e65b07c49ce3103ebc82bc0381da8c62ea1661",
+  "leaf_sha256": "c6312d2d3bfc756cf1214525691b4e096a119fd239507f7dcdd375df7503ba93",
+  "coverage": [
+    {
+      "pages": [
+        1,
+        2
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Front matter and table of contents. No searchable facts."
+    },
+    {
+      "pages": [
+        3,
+        4
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_ddr",
+        "bdl_rvv_width"
+      ],
+      "rationale": "Board overview. Keep vector width and DDR assumptions only."
+    },
+    {
+      "pages": [
+        5,
+        10
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Board integration, boot, clocks, reset and interrupts. Not the runner ABI."
+    },
+    {
+      "pages": [
+        11,
+        16
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_cache",
+        "bdl_tcm",
+        "bdl_spm_banks",
+        "bdl_ddr",
+        "bdl_dma",
+        "bdl_event",
+        "bdl_mix",
+        "bdl_rvv_width",
+        "bdl_scalar",
+        "bdl_rvv_io"
+      ],
+      "rationale": "Compute, memory and synchronization. Quarantine board addresses."
+    },
+    {
+      "pages": [
+        17,
+        40
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_rvv_width",
+        "bdl_scalar",
+        "bdl_rvv_io",
+        "bdl_sfu",
+        "bdl_fp8",
+        "bdl_scale",
+        "bdl_quant",
+        "bdl_broadcast",
+        "bdl_fp_cfg",
+        "bdl_broadcast_cfg",
+        "bdl_vector_event"
+      ],
+      "rationale": "Vector scope and custom extension signatures. Archive unapproved forms."
+    },
+    {
+      "pages": [
+        41,
+        70
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_ztt_regs",
+        "bdl_un",
+        "bdl_ztt_tiles",
+        "bdl_ztt_types",
+        "bdl_ztt_load",
+        "bdl_ztt_store",
+        "bdl_ztt_mma",
+        "bdl_gettyp",
+        "bdl_transpose",
+        "bdl_mul",
+        "bdl_sparse_mma",
+        "bdl_groupmode",
+        "bdl_widen",
+        "bdl_factor",
+        "bdl_sparse_meta",
+        "bdl_matrix_event",
+        "bdl_fence",
+        "bdl_csr"
+      ],
+      "rationale": "Ztt instruction families. Only the attested leaf is usable here."
+    },
+    {
+      "pages": [
+        71,
+        72
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_un"
+      ],
+      "rationale": "CSR reference. Explain unsupported-state behavior, no CSR permission."
+    },
+    {
+      "pages": [
+        73,
+        74
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_ppmu"
+      ],
+      "rationale": "Address map used for conflict checks. Never copy into a kernel."
+    },
+    {
+      "pages": [
+        75,
+        80
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_spm_epoch",
+        "bdl_spm_route",
+        "bdl_matrix_tlb",
+        "bdl_event_debug",
+        "bdl_event"
+      ],
+      "rationale": "SPM lifecycle, routing and counter epochs. Omit register programming."
+    },
+    {
+      "pages": [
+        81,
+        88
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_matrix_tlb"
+      ],
+      "rationale": "Retain matrix translation ordering. Omit debug register dumps."
+    },
+    {
+      "pages": [
+        89,
+        91
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_dma",
+        "bdl_ppmu"
+      ],
+      "rationale": "Keep DMA completion and PPMU interfaces. Exclude reset controls."
+    },
+    {
+      "pages": [
+        92,
+        100
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_event_debug"
+      ],
+      "rationale": "Event phases and binding. Repeated channel slots remain offline."
+    },
+    {
+      "pages": [
+        101,
+        109
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Board peripherals, clock and storage controllers outside kernel ABI."
+    },
+    {
+      "pages": [
+        110,
+        116
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Debug access and interrupt routing outside kernel ABI."
+    },
+    {
+      "pages": [
+        117,
+        119
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_ppmu"
+      ],
+      "rationale": "Profiler slot semantics. Exclude board IRQ and external device controls."
+    },
+    {
+      "pages": [
+        120,
+        120
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_mix"
+      ],
+      "rationale": "Developer notes on data movement between compute units."
+    },
+    {
+      "pages": [
+        121,
+        121
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Physical floor plan, no execution contract."
+    },
+    {
+      "pages": [
+        122,
+        126
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_cache",
+        "bdl_spm_banks"
+      ],
+      "rationale": "Appendix component overview corroborates memory and cache organization."
+    },
+    {
+      "pages": [
+        127,
+        149
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Port wiring and board peripherals, not candidate operations."
+    },
+    {
+      "pages": [
+        150,
+        151
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_event_debug",
+        "bdl_ppmu",
+        "bdl_rvv_width",
+        "bdl_ztt_regs"
+      ],
+      "rationale": "Verify register geometry, event debug and profiler interfaces."
+    },
+    {
+      "pages": [
+        152,
+        157
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Board clock and reset sequencing, not candidate operations."
+    },
+    {
+      "pages": [
+        158,
+        164
+      ],
+      "disposition": "offline_only",
+      "entities": [],
+      "rationale": "Address duplicates and board peripherals. Do not reuse board addresses."
+    },
+    {
+      "pages": [
+        165,
+        167
+      ],
+      "disposition": "selected",
+      "entities": [
+        "bdl_tcm"
+      ],
+      "rationale": "Verify TCM mapping versus capacity. Exclude interrupt apertures."
+    }
+  ],
+  "normalized_sha256": "9690da1d86c5c6364790b4af13c501f4994d5f04941b6768ee88fc16a1413aba",
+  "signature_count": 53,
+  "counts": {
+    "common": 1,
+    "cmodel": 21,
+    "unimplemented_archive": 19
+  },
+  "conflicts": [
+    {
+      "field": "SPM.capacity_bytes",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p14",
+      "manual": 262144,
+      "model": 2097152,
+      "action": "Do not adopt board capacity or addresses. Keep ra_cmodel/hardware_spec.yaml."
+    },
+    {
+      "field": "TCM.capacity_bytes",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p14",
+      "manual": 32768,
+      "model": 1048576,
+      "action": "Do not adopt board capacity or addresses. Keep ra_cmodel/hardware_spec.yaml."
+    },
+    {
+      "field": "msettilem.funct7[31:25]",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p49-50",
+      "manual": "0x6b",
+      "model": "0x53",
+      "action": "Keep backends/cmodel/soc/ztt.S. Never substitute the PDF encoding."
+    },
+    {
+      "field": "msettilek.funct7[31:25]",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p49-50",
+      "manual": "0x6b",
+      "model": "0x53",
+      "action": "Keep backends/cmodel/soc/ztt.S. Never substitute the PDF encoding."
+    },
+    {
+      "field": "msettilen.funct7[31:25]",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p49-50",
+      "manual": "0x6b",
+      "model": "0x53",
+      "action": "Keep backends/cmodel/soc/ztt.S. Never substitute the PDF encoding."
+    },
+    {
+      "field": "SPM Data.base",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p73",
+      "manual": "0x00A00000",
+      "model": "0x10000000",
+      "action": "Keep backends/cmodel/soc/runner.cpp. Ignore board addresses."
+    },
+    {
+      "field": "PPMU Profiler.base",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p73",
+      "manual": "0x00C70000",
+      "model": "0x08020000",
+      "action": "Keep backends/cmodel/soc/runner.cpp. Ignore board addresses."
+    },
+    {
+      "field": "gem5_minor.L1",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p12",
+      "model": 0,
+      "action": "Exclude board cache information from gem5_minor and common."
+    },
+    {
+      "field": "gem5_minor.L2",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p12",
+      "model": 0,
+      "action": "Exclude board cache information from gem5_minor and common."
+    }
+  ],
+  "entities": [
+    {
+      "id": "bdl_spm_epoch",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p79-80",
+      "tokens": 128,
+      "evidence_anchors": [
+        "Bank",
+        "conflict",
+        "MRFD",
+        "complete",
+        "overflow",
+        "流水事件",
+        "清除"
+      ]
+    },
+    {
+      "id": "bdl_spm_route",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p78-80",
+      "tokens": 127,
+      "evidence_anchors": [
+        "Local",
+        "MRFD",
+        "配置冻结",
+        "quiesce",
+        "recovery",
+        "NoC"
+      ]
+    },
+    {
+      "id": "bdl_matrix_tlb",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p80,86",
+      "tokens": 131,
+      "evidence_anchors": [
+        "RVMMem",
+        "flush.done",
+        "PSLVERR",
+        "宏指令",
+        "排空"
+      ]
+    },
+    {
+      "id": "bdl_event_debug",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p80,100,151",
+      "tokens": 130,
+      "evidence_anchors": [
+        "EVENT_CTRL0",
+        "consumerMask",
+        "phaseValid",
+        "p0ArriveCnt",
+        "p1ArriveCnt",
+        "Query"
+      ]
+    },
+    {
+      "id": "bdl_cache",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p11-12,122",
+      "tokens": 153,
+      "evidence_anchors": [
+        "Uncache",
+        "master2",
+        "master3",
+        "master4",
+        "master5",
+        "I-Cache",
+        "D-Cache"
+      ]
+    },
+    {
+      "id": "bdl_tcm",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p12,14,165",
+      "tokens": 145,
+      "evidence_anchors": [
+        "紧耦合存储",
+        "ITCM",
+        "DTCM",
+        "有效容量",
+        "地址窗口"
+      ]
+    },
+    {
+      "id": "bdl_spm_banks",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p14-15,124",
+      "tokens": 149,
+      "evidence_anchors": [
+        "单端口",
+        "SRAM",
+        "Bank",
+        "读写互斥",
+        "连续分布",
+        "32B"
+      ]
+    },
+    {
+      "id": "bdl_ddr",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p3,16",
+      "tokens": 143,
+      "evidence_anchors": [
+        "DDR4-1600",
+        "CDC",
+        "50%",
+        "80%",
+        "12.8GB/s",
+        "5.12GB/s"
+      ]
+    },
+    {
+      "id": "bdl_dma",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p15-16,89",
+      "tokens": 159,
+      "evidence_anchors": [
+        "DMA",
+        "Img2col",
+        "FENCE",
+        "独立执行",
+        "Event",
+        "描述符",
+        "组完成位图",
+        "组错误位图"
+      ]
+    },
+    {
+      "id": "bdl_event",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p15-16,80",
+      "tokens": 155,
+      "evidence_anchors": [
+        "64个ID",
+        "多个生产者",
+        "多个消费者",
+        "Arrive",
+        "Event"
+      ]
+    },
+    {
+      "id": "bdl_mix",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p13-14,16,120",
+      "tokens": 161,
+      "evidence_anchors": [
+        "RVV",
+        "RVM",
+        "FENCE",
+        "vRF",
+        "交换",
+        "一致性"
+      ]
+    },
+    {
+      "id": "bdl_ppmu",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p73,89,117-118,151",
+      "tokens": 159,
+      "evidence_anchors": [
+        "PPMU",
+        "PAGE_SELECT",
+        "WORK_COUNTER",
+        "SNAPSHOT_COUNTER",
+        "Ping",
+        "Pong"
+      ]
+    },
+    {
+      "id": "bdl_rvv_width",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p3,12-13,17,150",
+      "tokens": 151,
+      "evidence_anchors": [
+        "VLEN",
+        "256bit",
+        "32B",
+        "64位元素",
+        "RVV"
+      ]
+    },
+    {
+      "id": "bdl_ztt_regs",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p41-42,44,150",
+      "tokens": 158,
+      "evidence_anchors": [
+        "M_COUNT",
+        "ACC_COUNT",
+        "M_ROW_BYTES",
+        "ACC_ROW_BYTES",
+        "ACC_BASE",
+        "mr5"
+      ]
+    },
+    {
+      "id": "bdl_un",
+      "target": "cmodel",
+      "reason": "Physical design reference only, no candidate ISA permission",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p46,69,72",
+      "tokens": 171,
+      "evidence_anchors": [
+        "amestatus",
+        "0x800",
+        "黏性",
+        "纯读取",
+        "UN",
+        "非法指令"
+      ]
+    },
+    {
+      "id": "bdl_scalar",
+      "target": "common",
+      "reason": "Pure scalar operations in both baseline manifests",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p11,17",
+      "tokens": 162,
+      "evidence_anchors": [
+        "RV64",
+        "整数加载",
+        "存储"
+      ]
+    },
+    {
+      "id": "bdl_rvv_io",
+      "target": "cmodel",
+      "reason": "RA candidate allowlist",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p11-12,17",
+      "tokens": 147,
+      "evidence_anchors": [
+        "连续",
+        "跨步",
+        "索引访存",
+        "vRF"
+      ]
+    },
+    {
+      "id": "bdl_ztt_tiles",
+      "target": "cmodel",
+      "reason": "Trusted SoC leaf only, candidate uses func.call",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p44,49-50",
+      "tokens": 193,
+      "evidence_anchors": [
+        "TMMAX",
+        "TKMAX",
+        "TNMAX",
+        "limit",
+        "实际生效值"
+      ]
+    },
+    {
+      "id": "bdl_ztt_types",
+      "target": "cmodel",
+      "reason": "Trusted SoC leaf only, candidate uses func.call",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p45,51-52",
+      "tokens": 165,
+      "evidence_anchors": [
+        "Sign",
+        "SAT",
+        "MBA",
+        "Size",
+        "低32位"
+      ]
+    },
+    {
+      "id": "bdl_ztt_load",
+      "target": "cmodel",
+      "reason": "Trusted SoC leaf only, candidate uses func.call",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p53",
+      "tokens": 184,
+      "evidence_anchors": [
+        "stride",
+        "XLEN",
+        "32B",
+        "MBA",
+        "角色"
+      ]
+    },
+    {
+      "id": "bdl_ztt_store",
+      "target": "cmodel",
+      "reason": "Trusted SoC leaf only, candidate uses func.call",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p53-54",
+      "tokens": 175,
+      "evidence_anchors": [
+        "有效元素",
+        "行序",
+        "Store",
+        "32位"
+      ]
+    },
+    {
+      "id": "bdl_ztt_mma",
+      "target": "cmodel",
+      "reason": "Trusted SoC leaf only, candidate uses func.call",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p46,55-56",
+      "tokens": 181,
+      "evidence_anchors": [
+        "点积",
+        "旧C",
+        "零初值",
+        "类型组合"
+      ]
+    },
+    {
+      "id": "bdl_gettyp",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p51-52",
+      "tokens": 124,
+      "evidence_anchors": [
+        "零扩展",
+        "初始状态",
+        "MBA"
+      ]
+    },
+    {
+      "id": "bdl_transpose",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p53-55",
+      "tokens": 119,
+      "evidence_anchors": [
+        "转置",
+        "源形状",
+        "Store"
+      ]
+    },
+    {
+      "id": "bdl_mul",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p56-57",
+      "tokens": 123,
+      "evidence_anchors": [
+        "零值",
+        "乘加",
+        "参考模型"
+      ]
+    },
+    {
+      "id": "bdl_sparse_mma",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p48-49,58-59",
+      "tokens": 134,
+      "evidence_anchors": [
+        "MXFP4",
+        "4:8",
+        "逻辑K"
+      ]
+    },
+    {
+      "id": "bdl_groupmode",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p46,59-60",
+      "tokens": 123,
+      "evidence_anchors": [
+        "四核协同",
+        "立即数",
+        "前序"
+      ]
+    },
+    {
+      "id": "bdl_widen",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p60-61",
+      "tokens": 134,
+      "evidence_anchors": [
+        "扩宽",
+        "重叠",
+        "目的组"
+      ]
+    },
+    {
+      "id": "bdl_factor",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p62-63",
+      "tokens": 123,
+      "evidence_anchors": [
+        "Factor",
+        "除以32",
+        "除以16"
+      ]
+    },
+    {
+      "id": "bdl_sparse_meta",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p48,64",
+      "tokens": 134,
+      "evidence_anchors": [
+        "Sparse",
+        "逻辑K",
+        "8的倍数"
+      ]
+    },
+    {
+      "id": "bdl_matrix_event",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p64-66",
+      "tokens": 132,
+      "evidence_anchors": [
+        "meventphase",
+        "Sync",
+        "eventTrigger"
+      ]
+    },
+    {
+      "id": "bdl_fence",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p66-67",
+      "tokens": 131,
+      "evidence_anchors": [
+        "pred",
+        "succ",
+        "访问集合"
+      ]
+    },
+    {
+      "id": "bdl_csr",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p67-69",
+      "tokens": 125,
+      "evidence_anchors": [
+        "写入意图",
+        "立即数",
+        "XLEN"
+      ]
+    },
+    {
+      "id": "bdl_sfu",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p19-24",
+      "tokens": 144,
+      "evidence_anchors": [
+        "NX",
+        "vstart",
+        "LMUL",
+        "FP32"
+      ]
+    },
+    {
+      "id": "bdl_fp8",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p25-27",
+      "tokens": 123,
+      "evidence_anchors": [
+        "FP16",
+        "BF16",
+        "E4M3",
+        "E5M2"
+      ]
+    },
+    {
+      "id": "bdl_scale",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p25,27-28",
+      "tokens": 133,
+      "evidence_anchors": [
+        "E8M0",
+        "mxElemFmt",
+        "qTypeMax"
+      ]
+    },
+    {
+      "id": "bdl_quant",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p25,28-32",
+      "tokens": 134,
+      "evidence_anchors": [
+        "E8M0",
+        "E4M3",
+        "vs1",
+        "FP16"
+      ]
+    },
+    {
+      "id": "bdl_broadcast",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p32-33",
+      "tokens": 129,
+      "evidence_anchors": [
+        "LMUL",
+        "vstart",
+        "重叠"
+      ]
+    },
+    {
+      "id": "bdl_fp_cfg",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p33-35",
+      "tokens": 115,
+      "evidence_anchors": [
+        "vfpcfg",
+        "fpRelu",
+        "sew16FpFmt",
+        "fpFlush",
+        "fpsat"
+      ]
+    },
+    {
+      "id": "bdl_broadcast_cfg",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p35-37",
+      "tokens": 129,
+      "evidence_anchors": [
+        "sourceId",
+        "executeMask",
+        "strideW"
+      ]
+    },
+    {
+      "id": "bdl_vector_event",
+      "target": "unimplemented_archive",
+      "reason": "No approved path in these kernel profiles for the documented variant",
+      "source_ref": "new/BDLv1-mini-硬件与编程手册.pdf#p37-40",
+      "tokens": 135,
+      "evidence_anchors": [
+        "eventId",
+        "masterId",
+        "expectCnt"
+      ]
+    }
+  ]
+}

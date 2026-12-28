@@ -1,0 +1,62 @@
+{
+  "compiler": "toolchains/buddy-0.1.7/bin/buddy-opt",
+  "compiler_sha256": "61e9d8b1669a27211effac0d9b441cbf315a1c6f9f3b134508db2f98b88d315d",
+  "dialects": {
+    "ame": {
+      "declarations": 12,
+      "with_examples": 12,
+      "examples": 23
+    },
+    "arith": {
+      "declarations": 56,
+      "with_examples": 56,
+      "examples": 110
+    },
+    "func": {
+      "declarations": 5,
+      "with_examples": 3,
+      "examples": 5
+    },
+    "llvm": {
+      "declarations": 73,
+      "with_examples": 45,
+      "examples": 69
+    },
+    "memref": {
+      "declarations": 30,
+      "with_examples": 26,
+      "examples": 49
+    },
+    "scf": {
+      "declarations": 12,
+      "with_examples": 7,
+      "examples": 12
+    }
+  },
+  "total": {
+    "declarations": 188,
+    "with_examples": 149,
+    "examples": 268
+  },
+  "indexed": 189,
+  "replay": {
+    "legacy": {
+      "glm54-soc-ztt-c": {
+        "while_signature": 2,
+        "cmpi_comma": 2
+      },
+      "glm54-soc-ztt-d": {
+        "while_signature": 1
+      },
+      "glm54-soc-expand": {
+        "for_state": 4
+      }
+    },
+    "compiler_routes": {
+      "arith.cmpi": 2,
+      "scf.while": 3,
+      "scf.for": 1,
+      "arith.index_cast": 3
+    }
+  }
+}

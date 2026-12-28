@@ -8,6 +8,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from core.knowledge import diagnostic_parser
 from core.target_loader import dependencies
 from core.target_guidance import syntax_issue
 
@@ -136,6 +137,36 @@ def check(source_path, pack, archive=None):
                     )
                 if "note" in err:
                     err["note"].pop("message", None)
+
+        if errors and stage == "mlir_verify":
+            err = errors[0]
+            parsed = diagnostic_parser.parse(raw, "\n".join(lines))
+            if err["error_kind"] != "ssa_redefined":
+                answer = diagnostic_parser.feedback(parsed, pack["target_id"])
+                if note and int(note[1]) == err["line"] and int(note[2]) == err["col"]:
+                    err.pop("note", None)
+                elif note:
+                    err["note"] = dict(line=int(note[1]), col=int(note[2]))
+                err["snippet_3lines"] = [
+                    answer.pop("source_line").split("//")[0].strip()[:100]
+                ]
+                err.update(answer)
+                if "rule" in err:
+                    if "conversions" in err:
+                        err["conversions"] = {
+                            f["op"]
+                            if f.get("condition") == "nonzero"
+                            else f.get("condition", f["op"]): f["example"]
+                            for f in err["conversions"]
+                        }
+                    err["quick_fix_hint"] = err.pop("rule")
+                    err["message"] = (
+                        f"got: {err['got_type']}, expected: {err['expected_type']}"
+                    )
+                else:
+                    err["message"] = parsed["raw_error"][:130]
+                    if "template" in err:
+                        err["quick_fix_hint"] = "Check the verified template."
 
     for name, raw in inputs.items():
         issue = structure(raw.decode())

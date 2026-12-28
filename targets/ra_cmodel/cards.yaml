@@ -44,21 +44,37 @@
 
 # Syntax patterns are shared by the RA profiles that use this Buddy toolchain.
 - id: while_signature
+  op: scf.while
+  contrast: |
+    WRONG scf.while (%i = %z) : i64 {
+    RIGHT scf.while (%i = %z) : (i64) -> i64 {
   keys: [scf.while, while, scf.condition]
   topic: mlir_idioms
-  rule: "Keep the parenthesized input list and the result arrow. Match condition and yield arity to the carried values."
+  rule: "Keep the parenthesized inputs and result arrow, matching condition and yield arity to carried values."
   block: true
 - id: for_state
+  op: scf.for
+  contrast: |
+    WRONG iter_args(%a = %z : i64)
+    RIGHT iter_args(%a = %z) -> (i64) : i64
   keys: [scf.for, iter_args, induction, scf.yield, 循环变量]
   topic: scf_idioms
-  rule: "Bind iter_args without types. Put the induction type after the result tuple. Omitting it defaults to index."
+  rule: "Bind iter_args without types and specify the induction type after the result tuple to override index."
   block: true
 - id: cmpi_comma
+  op: arith.cmpi
+  contrast: |
+    WRONG arith.cmpi sgt %n, %z : i64
+    RIGHT arith.cmpi sgt, %n, %z : i64
   keys: [arith.cmpi, cmpi, 比较]
   topic: mlir_idioms
   rule: "Separate the predicate and operands with commas."
   example: "%ok = arith.cmpi sgt, %n, %z : i64"
 - id: alignment
+  op: llvm.load
+  contrast: |
+    WRONG llvm.load %p {alignment = 1} : !llvm.ptr -> vector<16xi8>
+    RIGHT llvm.load %p <alignment = 1> : !llvm.ptr -> vector<16xi8>
   workload: expand_tail
   keys: [alignment, align, llvm.load, llvm.store, 对齐]
   topic: mlir_idioms

@@ -23,3 +23,5 @@ _bench_output.txt
 !/candidates/accepted_v2/
 !/candidates/accepted_cmodel/
 !/candidates/accepted_soc/
+
+/build/

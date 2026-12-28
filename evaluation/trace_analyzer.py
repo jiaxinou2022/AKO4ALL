@@ -238,6 +238,8 @@ def public_trace(root, path):
             event = json.loads(line)
             event["attempt_kind"] = attempt(event, root)
             row = {key: event.get(key) for key in fields}
+            if "knowledge_ids" in event:
+                row["knowledge_ids"] = event["knowledge_ids"]
             if "retrieved_card_ids" in event:
                 row["retrieved_card_ids"] = event["retrieved_card_ids"]
             if row.get("diagnostic"):

@@ -99,3 +99,9 @@ Status values: improved / no-change / regression / failed.
 
 - 为 get_target_info 增加按 workload 和 profile 筛选的经验及关键词查询。预检报错时返回匹配的 Buddy 示例。保留卡片 ID 用于后续复盘。
 - [回放与用法](docs/RA_SOC.md#target-pack-经验检索)记录了 9 条已知语法失败的匹配情况。尚未通过新 GLM 会话测量重试率变化。
+
+## 2026-12-28 · CModel 编译器诊断与硬件手册检索
+
+- 从本机 TableGen 声明、lit 测试和验收源码构建语法库。268 个示例独立验证通过。9 条历史失败均命中，12 条新语法和类型错误验证修复代码。
+- 41 张硬件文档卡按目标分流，19 张归档。原始 BM25 命中 12/15，加入三个别名后命中 15/15。保留重排接口，后续用独立查询验证。
+- 89 项回归通过。[验收与重建](evaluation/reports/knowledge/README.md) · [检索报告](evaluation/reports/knowledge/retrieval_probe_report.md)

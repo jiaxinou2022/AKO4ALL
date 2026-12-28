@@ -1,0 +1,4101 @@
+{
+  "ame.acquire": {
+    "op_name": "ame.acquire",
+    "dialect": "ame",
+    "assembly_format": "$rs1 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Scalar:$rs1"
+    ],
+    "result_constraints": [
+      "AME_Scalar:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%c0: i64) {\n  %ownership = ame.acquire %c0 : (i64) -> i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L67",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%zero: i64) {\n  %owner = ame.acquire %zero : (i64) -> i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L12",
+        "verified": true
+      }
+    ]
+  },
+  "ame.asettyp": {
+    "op_name": "ame.asettyp",
+    "dialect": "ame",
+    "assembly_format": "$acc_in `,` $rs1 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Accumulator:$acc_in",
+      "AME_Scalar:$rs1"
+    ],
+    "result_constraints": [
+      "AME_Accumulator:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%as: !acc, %dtype: i64) {\n  %cfg = ame.asettyp %as, %dtype : (!acc, i64) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L160",
+        "verified": true
+      },
+      {
+        "code": "!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%as0: !acc, %dtype: i64) {\n  %cfg0 = ame.asettyp %as0, %dtype : (!acc, i64) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L33",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mls.rm": {
+    "op_name": "ame.mls.rm",
+    "dialect": "ame",
+    "assembly_format": "$md_in `,` $base attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in",
+      "LLVM_DefaultPointer:$base"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%ac: !m, %ap: !llvm.ptr) {\n  %lhs = ame.mls.rm %ac, %ap : (!m, !llvm.ptr) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L162",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%bc: !m, %bp0: !llvm.ptr) {\n  %rhs = ame.mls.rm %bc, %bp0 : (!m, !llvm.ptr) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L163",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mmov.m.a": {
+    "op_name": "ame.mmov.m.a",
+    "dialect": "ame",
+    "assembly_format": "$md_in `,` $acc attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in",
+      "AME_Accumulator:$acc"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\n!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%cc: !m, %res: !acc) {\n  %tile = ame.mmov.m.a %cc, %res : (!m, !acc) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L165",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\n!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%cc0: !m, %res0: !acc) {\n  %tile0 = ame.mmov.m.a %cc0, %res0 : (!m, !acc) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L38",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mmulacc.2d": {
+    "op_name": "ame.mmulacc.2d",
+    "dialect": "ame",
+    "assembly_format": "$acc_in `,` $ms1 `,` $ms2 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Accumulator:$acc_in",
+      "AME_Matrix:$ms1",
+      "AME_Matrix:$ms2"
+    ],
+    "result_constraints": [
+      "AME_Accumulator:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\n!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%init: !acc, %lhs: !m, %rhs: !m) {\n  %res = ame.mmulacc.2d %init, %lhs, %rhs : (!acc, !m, !m) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L164",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\n!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%init0: !acc, %lhs0: !m, %rhs0: !m) {\n  %res0 = ame.mmulacc.2d %init0, %lhs0, %rhs0 : (!acc, !m, !m) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L37",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mornot.ew": {
+    "op_name": "ame.mornot.ew",
+    "dialect": "ame",
+    "assembly_format": "$md_in `,` $ms1 `,` $ms2 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in",
+      "AME_Matrix:$ms1",
+      "AME_Matrix:$ms2"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%config: !m) {\n  %ones = ame.mornot.ew %config, %config, %config : (!m, !m, !m) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L50",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nllvm.func @mornot_ew(%arg0: !m, %arg1: !m, %arg2: !m) -> !m {\n%result = ame.mornot.ew %arg0, %arg1, %arg2 : (!m, !m, !m) -> !m\nllvm.return %result : !m\n}",
+        "source_ref": "buddy-mlir/tests/Conversion/ame-operations.mlir#L523",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mprefixadd.row": {
+    "op_name": "ame.mprefixadd.row",
+    "dialect": "ame",
+    "assembly_format": "$md_in `,` $ms1 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in",
+      "AME_Matrix:$ms1"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%loaded: !m) {\n  %prefixes = ame.mprefixadd.row %loaded, %loaded : (!m, !m) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L117",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nllvm.func @mprefixadd_row(%arg0: !m, %arg1: !m) -> !m {\n%result = ame.mprefixadd.row %arg0, %arg1 : (!m, !m) -> !m\nllvm.return %result : !m\n}",
+        "source_ref": "buddy-mlir/tests/Conversion/ame-operations.mlir#L547",
+        "verified": true
+      }
+    ]
+  },
+  "ame.msettyp": {
+    "op_name": "ame.msettyp",
+    "dialect": "ame",
+    "assembly_format": "$md_in `,` $rs1 attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in",
+      "AME_Scalar:$rs1"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%seed: !m, %dtype: i64) {\n  %ac = ame.msettyp %seed, %dtype : (!m, i64) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L157",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%seed: !m, %dtype: i64) {\n  %bc = ame.msettyp %seed, %dtype : (!m, i64) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L158",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mss.rm": {
+    "op_name": "ame.mss.rm",
+    "dialect": "ame",
+    "assembly_format": "$ms `,` $base attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$ms",
+      "LLVM_DefaultPointer:$base"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%ones: !m, %ep: !llvm.ptr) {\n  ame.mss.rm %ones, %ep : (!m, !llvm.ptr) -> ()\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L55",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%ones: !m, %tp: !llvm.ptr) {\n  ame.mss.rm %ones, %tp : (!m, !llvm.ptr) -> ()\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L56",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mzero.2d.acc": {
+    "op_name": "ame.mzero.2d.acc",
+    "dialect": "ame",
+    "assembly_format": "$acc_in attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Accumulator:$acc_in"
+    ],
+    "result_constraints": [
+      "AME_Accumulator:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%cfg: !acc) {\n  %init = ame.mzero.2d.acc %cfg : (!acc) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L161",
+        "verified": true
+      },
+      {
+        "code": "!acc = !llvm.target<\"riscv.ztt.acc\", i32, 4, 4>\nfunc.func @example(%cfg0: !acc) {\n  %init0 = ame.mzero.2d.acc %cfg0 : (!acc) -> !acc\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L34",
+        "verified": true
+      }
+    ]
+  },
+  "ame.mzero.2d.m": {
+    "op_name": "ame.mzero.2d.m",
+    "dialect": "ame",
+    "assembly_format": "$md_in attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AME_Matrix:$md_in"
+    ],
+    "result_constraints": [
+      "AME_Matrix:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%ones: !m) {\n  %zeros = ame.mzero.2d.m %ones : (!m) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L77",
+        "verified": true
+      },
+      {
+        "code": "!m = !llvm.target<\"riscv.ztt.matrix\", i32, 4, 4>\nfunc.func @example(%config: !m) {\n  %zeros = ame.mzero.2d.m %config : (!m) -> !m\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L610",
+        "verified": true
+      }
+    ]
+  },
+  "ame.release": {
+    "op_name": "ame.release",
+    "dialect": "ame",
+    "assembly_format": "attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @ame_release() {\name.release : () -> ()\nllvm.return\n}",
+        "source_ref": "buddy-mlir/tests/Conversion/ame-operations.mlir#L19",
+        "verified": true
+      }
+    ]
+  },
+  "arith.addf": {
+    "op_name": "arith.addf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath",
+      "Floating point rounding mode:$roundingmode"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.addf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.addf",
+        "verified": true
+      },
+      {
+        "code": "func.func @add_lr(%arg0: f32, %arg1: f32) -> f32 {\n%0 = arith.addf %arg0, %arg1 : f32\nreturn %0 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Func/duplicate-function-elimination.mlir#L31",
+        "verified": true
+      }
+    ]
+  },
+  "arith.addi": {
+    "op_name": "arith.addi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`overflow` `` $overflowFlags^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "Integer overflow arith flags:$overflowFlags"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%tk: i64, %j: i64) {\n  %i = arith.addi %tk, %j : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_soc/expand_to_fused.mlir#L61",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%o1: i64, %c1: i64) {\n  %o2 = arith.addi %o1, %c1 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L192",
+        "verified": true
+      }
+    ]
+  },
+  "arith.addui_extended": {
+    "op_name": "arith.addui_extended",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($sum) `,` type($overflow)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$sum",
+      "BoolLike:$overflow"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_addui_extended(%arg0 : i64, %arg1 : i64) -> i64 {\n%sum, %overflow = arith.addui_extended %arg0, %arg1 : i64, i1\nreturn %sum : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L29",
+        "verified": true
+      },
+      {
+        "code": "func.func @adduiExtendedUnusedOverflowScalar(%arg0: i32, %arg1: i32) -> i32 {\n%sum, %overflow = arith.addui_extended %arg0, %arg1: i32, i1\nreturn %sum : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L2673",
+        "verified": true
+      }
+    ]
+  },
+  "arith.andi": {
+    "op_name": "arith.andi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%owner: i64, %one: i64) {\n  %bit = arith.andi %owner, %one : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L13",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%src_abs: i64, %c7: i64) {\n  %low3 = arith.andi %src_abs, %c7 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L161",
+        "verified": true
+      }
+    ]
+  },
+  "arith.bitcast": {
+    "op_name": "arith.bitcast",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "BitcastTypeConstraint:$in"
+    ],
+    "result_constraints": [
+      "BitcastTypeConstraint:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @bitcast(%arg : f32) -> i32 {\n%res = arith.bitcast %arg : f32 to i32\nreturn %res : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1190",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_bitcast0(%arg0 : i64) -> f64 {\n%0 = arith.bitcast %arg0 : i64 to f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1064",
+        "verified": true
+      }
+    ]
+  },
+  "arith.ceildivsi": {
+    "op_name": "arith.ceildivsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.ceildivsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.ceildivsi",
+        "verified": true
+      },
+      {
+        "code": "func.func @ceildivsi_self(%arg0 : i32) -> i32 {\n%0 = arith.ceildivsi %arg0, %arg0 : i32\nreturn %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4035",
+        "verified": true
+      }
+    ]
+  },
+  "arith.ceildivui": {
+    "op_name": "arith.ceildivui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.ceildivui %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.ceildivui",
+        "verified": true
+      },
+      {
+        "code": "func.func @ceildivui_self(%arg0 : i32) -> i32 {\n%0 = arith.ceildivui %arg0, %arg0 : i32\nreturn %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4027",
+        "verified": true
+      }
+    ]
+  },
+  "arith.cmpf": {
+    "op_name": "arith.cmpf",
+    "dialect": "arith",
+    "assembly_format": "$predicate `,` $lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "Arith_CmpFPredicateAttr:$predicate",
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "BoolLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_cmpf(%arg0 : f64, %arg1 : f64) -> i1 {\n%0 = arith.cmpf oeq, %arg0, %arg1 : f64\nreturn %0 : i1\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1148",
+        "verified": true
+      },
+      {
+        "code": "func.func @test1(%arg0: i32) -> i1 {\n%cst = arith.constant 0.000000e+00 : f64\n%1 = arith.uitofp %arg0: i32 to f64\n%2 = arith.cmpf ole, %1, %cst : f64\nreturn %2 : i1\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4268",
+        "verified": true
+      }
+    ]
+  },
+  "arith.cmpi": {
+    "op_name": "arith.cmpi",
+    "dialect": "arith",
+    "assembly_format": "$predicate `,` $lhs `,` $rhs attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "Arith_CmpIPredicateAttr:$predicate",
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "BoolLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%k: i64, %c1: i64) {\n  %many = arith.cmpi ugt, %k, %c1 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L17",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%e: i64, %c0: i64) {\n  %valid = arith.cmpi sge, %e, %c0 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L85",
+        "verified": true
+      }
+    ]
+  },
+  "arith.constant": {
+    "op_name": "arith.constant",
+    "dialect": "arith",
+    "assembly_format": "attr-dict $value",
+    "operand_constraints": [
+      "TypedAttrInterface:$value"
+    ],
+    "result_constraints": [
+      "AnyType:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example() {\n  %z = arith.constant 0 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_cmodel/expand_to_fused.mlir#L3",
+        "verified": true
+      },
+      {
+        "code": "func.func @example() {\n  %c1 = arith.constant 1 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L14",
+        "verified": true
+      }
+    ]
+  },
+  "arith.convertf": {
+    "op_name": "arith.convertf",
+    "dialect": "arith",
+    "assembly_format": "$in ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in",
+      "Floating point rounding mode:$roundingmode",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_convertf(%arg0 : f16) -> bf16 {\n%0 = arith.convertf %arg0 : f16 to bf16\nreturn %0 : bf16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L809",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_convertf_rounding_mode(%arg0 : bf16) -> f16 {\n%0 = arith.convertf %arg0 to_nearest_even : bf16 to f16\nreturn %0 : f16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L837",
+        "verified": true
+      }
+    ]
+  },
+  "arith.divf": {
+    "op_name": "arith.divf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath",
+      "Floating point rounding mode:$roundingmode"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.divf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.divf",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_divf(%arg0 : f64, %arg1 : f64) -> f64 {\n%0 = arith.divf %arg0, %arg1 : f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L611",
+        "verified": true
+      }
+    ]
+  },
+  "arith.divsi": {
+    "op_name": "arith.divsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`exact` $isExact^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.divsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.divsi",
+        "verified": true
+      },
+      {
+        "code": "func.func @divsi_self(%arg0 : i32) -> i32 {\n%0 = arith.divsi %arg0, %arg0 : i32\nreturn %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4019",
+        "verified": true
+      }
+    ]
+  },
+  "arith.divui": {
+    "op_name": "arith.divui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`exact` $isExact^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%i: i64, %k: i64) {\n  %token = arith.divui %i, %k : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L183",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%rest: i64, %c4: i64) {\n  %words4 = arith.divui %rest, %c4 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/expand_to_fused.mlir#L61",
+        "verified": true
+      }
+    ]
+  },
+  "arith.extf": {
+    "op_name": "arith.extf",
+    "dialect": "arith",
+    "assembly_format": "$in (`fastmath` `` $fastmath^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_extf(%arg0 : f32) -> f64 {\n%0 = arith.extf %arg0 : f32 to f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L721",
+        "verified": true
+      },
+      {
+        "code": "func.func @extf_f8E5M2_to_f32(%arg0 : f8E5M2) -> f32 {\n%0 = arith.extf %arg0 : f8E5M2 to f32\nreturn %0 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L654",
+        "verified": true
+      }
+    ]
+  },
+  "arith.extsi": {
+    "op_name": "arith.extsi",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "SignlessFixedWidthIntegerLike:$in"
+    ],
+    "result_constraints": [
+      "SignlessFixedWidthIntegerLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @extsi_scalar(%a : i16) -> i64 {\n%r = arith.extsi %a : i16 to i64\nreturn %r : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L350",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_extsi(%arg0 : i32) -> i64 {\n%0 = arith.extsi %arg0 : i32 to i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L697",
+        "verified": true
+      }
+    ]
+  },
+  "arith.extui": {
+    "op_name": "arith.extui",
+    "dialect": "arith",
+    "assembly_format": "$in (`nneg` $nonNeg^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "SignlessFixedWidthIntegerLike:$in",
+      "UnitAttr:$nonNeg"
+    ],
+    "result_constraints": [
+      "SignlessFixedWidthIntegerLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%m: i32) {\n  %row = arith.extui %m : i32 to i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_cmodel/expand_to_fused.mlir#L35",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%p32: i32) {\n  %p = arith.extui %p32 : i32 to i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L126",
+        "verified": true
+      }
+    ]
+  },
+  "arith.floordivsi": {
+    "op_name": "arith.floordivsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.floordivsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.floordivsi",
+        "verified": true
+      },
+      {
+        "code": "func.func @floordivsi_self(%arg0 : i32) -> i32 {\n%0 = arith.floordivsi %arg0, %arg0 : i32\nreturn %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4043",
+        "verified": true
+      }
+    ]
+  },
+  "arith.flush_denormals": {
+    "op_name": "arith.flush_denormals",
+    "dialect": "arith",
+    "assembly_format": "$operand (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$operand",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @flush_denormals_f32(%arg0: f32) -> f32 {\n%0 = arith.flush_denormals %arg0 : f32\nreturn %0 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-flush-denormals.mlir#L21",
+        "verified": true
+      },
+      {
+        "code": "func.func @flush_denormals_f16(%arg0: f16) -> f16 {\n%0 = arith.flush_denormals %arg0 : f16\nreturn %0 : f16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-flush-denormals.mlir#L53",
+        "verified": true
+      }
+    ]
+  },
+  "arith.fptosi": {
+    "op_name": "arith.fptosi",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in"
+    ],
+    "result_constraints": [
+      "SignlessFixedWidthIntegerLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @fptosi_i64_f64(%a : f64) -> i64 {\n%r = arith.fptosi %a : f64 to i64\nreturn %r : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L1110",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_fptosi(%arg0 : f64) -> i64 {\n%0 = arith.fptosi %arg0 : f64 to i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L930",
+        "verified": true
+      }
+    ]
+  },
+  "arith.fptoui": {
+    "op_name": "arith.fptoui",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in"
+    ],
+    "result_constraints": [
+      "SignlessFixedWidthIntegerLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @fptoui_i64_f64(%a : f64) -> i64 {\n%r = arith.fptoui %a : f64 to i64\nreturn %r : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L1058",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_fptoui(%arg0 : bf16) -> i8 {\n%0 = arith.fptoui %arg0 : bf16 to i8\nreturn %0 : i8\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L906",
+        "verified": true
+      }
+    ]
+  },
+  "arith.index_cast": {
+    "op_name": "arith.index_cast",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "IndexCastTypeConstraint:$in"
+    ],
+    "result_constraints": [
+      "IndexCastTypeConstraint:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_index_cast(%arg0 : index) -> i64 {\n%0 = arith.index_cast %arg0 : index to i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1172",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_index_cast1(%arg0 : index) -> i64 {\n%0 = arith.index_cast %arg0 : index to i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L978",
+        "verified": true
+      }
+    ]
+  },
+  "arith.index_castui": {
+    "op_name": "arith.index_castui",
+    "dialect": "arith",
+    "assembly_format": "$in (`nneg` $nonNeg^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "IndexCastTypeConstraint:$in",
+      "UnitAttr:$nonNeg"
+    ],
+    "result_constraints": [
+      "IndexCastTypeConstraint:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_indexui_cast1(%arg0 : index) -> i64 {\n%0 = arith.index_castui %arg0 : index to i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1026",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_index_castui0(%arg0 : i32) -> index {\n%0 = arith.index_castui %arg0 : i32 to index\nreturn %0 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L1002",
+        "verified": true
+      }
+    ]
+  },
+  "arith.maximumf": {
+    "op_name": "arith.maximumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.maximumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.maximumf",
+        "verified": true
+      },
+      {
+        "code": "func.func @maximumf(%a: f32, %b: f32) -> f32 {\n%result = arith.maximumf %a, %b : f32\nreturn %result : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L148",
+        "verified": true
+      }
+    ]
+  },
+  "arith.maximumnumf": {
+    "op_name": "arith.maximumnumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.maximumnumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.maximumnumf",
+        "verified": true
+      }
+    ]
+  },
+  "arith.maxnumf": {
+    "op_name": "arith.maxnumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.maxnumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.maxnumf",
+        "verified": true
+      },
+      {
+        "code": "func.func @maxnumf(%a: f32, %b: f32) -> f32 {\n%result = arith.maxnumf %a, %b : f32\nreturn %result : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L176",
+        "verified": true
+      }
+    ]
+  },
+  "arith.maxsi": {
+    "op_name": "arith.maxsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.maxsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.maxsi",
+        "verified": true
+      },
+      {
+        "code": "func.func @maxsi_scalar(%a : i64, %b : i64) -> i64 {\n%x = arith.maxsi %a, %b : i64\nreturn %x : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L576",
+        "verified": true
+      }
+    ]
+  },
+  "arith.maxui": {
+    "op_name": "arith.maxui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.maxui %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.maxui",
+        "verified": true
+      },
+      {
+        "code": "func.func @maxui_scalar(%a : i64, %b : i64) -> i64 {\n%x = arith.maxui %a, %b : i64\nreturn %x : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L544",
+        "verified": true
+      }
+    ]
+  },
+  "arith.minimumf": {
+    "op_name": "arith.minimumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.minimumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.minimumf",
+        "verified": true
+      },
+      {
+        "code": "func.func @minimumf(%a: f32, %b: f32) -> f32 {\n%result = arith.minimumf %a, %b : f32\nreturn %result : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L191",
+        "verified": true
+      }
+    ]
+  },
+  "arith.minimumnumf": {
+    "op_name": "arith.minimumnumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.minimumnumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.minimumnumf",
+        "verified": true
+      }
+    ]
+  },
+  "arith.minnumf": {
+    "op_name": "arith.minnumf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.minnumf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.minnumf",
+        "verified": true
+      },
+      {
+        "code": "func.func @minnumf(%a: f32, %b: f32) -> f32 {\n%result = arith.minnumf %a, %b : f32\nreturn %result : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops-min-max.mlir#L41",
+        "verified": true
+      }
+    ]
+  },
+  "arith.minsi": {
+    "op_name": "arith.minsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%left: i64, %eight: i64) {\n  %blk = arith.minsi %left, %eight : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_soc/matmul.mlir#L12",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.minsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.minsi",
+        "verified": true
+      }
+    ]
+  },
+  "arith.minui": {
+    "op_name": "arith.minui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%raw_end: i64, %length: i64) {\n  %end = arith.minui %raw_end, %length : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L168",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%head: i64, %tail_bytes: i64) {\n  %head_capped = arith.minui %head, %tail_bytes : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L165",
+        "verified": true
+      }
+    ]
+  },
+  "arith.mulf": {
+    "op_name": "arith.mulf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath",
+      "Floating point rounding mode:$roundingmode"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.mulf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.mulf",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_mulf(%arg0 : f64, %arg1 : f64) -> f64 {\n%0 = arith.mulf %arg0, %arg1 : f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L587",
+        "verified": true
+      }
+    ]
+  },
+  "arith.muli": {
+    "op_name": "arith.muli",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`overflow` `` $overflowFlags^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "Integer overflow arith flags:$overflowFlags"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%t: i64, %k: i64) {\n  %tk = arith.muli %t, %k : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L120",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%n: i64, %k: i64) {\n  %rows = arith.muli %n, %k : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_cmodel/expand_to_fused.mlir#L11",
+        "verified": true
+      }
+    ]
+  },
+  "arith.mulsi_extended": {
+    "op_name": "arith.mulsi_extended",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$low",
+      "Arith_SignlessIntegerOrIndexLike:$high"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @mulsiExtendedUnusedHigh(%arg0: i32) -> i32 {\n%low, %high = arith.mulsi_extended %arg0, %arg0: i32\nreturn %low : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L2949",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_mulsi_extended(%arg0 : i32, %arg1 : i32) -> i32 {\n%low, %high = arith.mulsi_extended %arg0, %arg1 : i32\nreturn %high : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L125",
+        "verified": true
+      }
+    ]
+  },
+  "arith.mului_extended": {
+    "op_name": "arith.mului_extended",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$low",
+      "Arith_SignlessIntegerOrIndexLike:$high"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @muluiExtendedUnusedHigh(%arg0: i32) -> i32 {\n%low, %high = arith.mului_extended %arg0, %arg0: i32\nreturn %low : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L3037",
+        "verified": true
+      },
+      {
+        "code": "func.func @muluiExtendedUnusedLow(%arg0: i32) -> i32 {\n%low, %high = arith.mului_extended %arg0, %arg0: i32\nreturn %high : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L3047",
+        "verified": true
+      }
+    ]
+  },
+  "arith.negf": {
+    "op_name": "arith.negf",
+    "dialect": "arith",
+    "assembly_format": "$operand (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$operand",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_negf(%arg0 : f64) -> f64 {\n%0 = arith.negf %arg0 : f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L485",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_negf() -> (f32) {\n%c = arith.constant 2.0 : f32\n%0 = arith.negf %c : f32\nreturn %0: f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L4748",
+        "verified": true
+      }
+    ]
+  },
+  "arith.ori": {
+    "op_name": "arith.ori",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%any0: i64, %target2: i64) {\n  %any1 = arith.ori %any0, %target2 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L472",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%any1: i64, %target3: i64) {\n  %any2 = arith.ori %any1, %target3 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L473",
+        "verified": true
+      }
+    ]
+  },
+  "arith.remf": {
+    "op_name": "arith.remf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.remf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.remf",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_remf(%arg0 : f64, %arg1 : f64) -> f64 {\n%0 = arith.remf %arg0, %arg1 : f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L635",
+        "verified": true
+      }
+    ]
+  },
+  "arith.remsi": {
+    "op_name": "arith.remsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.remsi %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.remsi",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_remsi(%arg0 : i64, %arg1 : i64) -> i64 {\n%0 = arith.remsi %arg0, %arg1 : i64\nreturn %0 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L257",
+        "verified": true
+      }
+    ]
+  },
+  "arith.remui": {
+    "op_name": "arith.remui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%tiles: i64, %four: i64) {\n  %rem = arith.remui %tiles, %four : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/matmul.mlir#L18",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%row_bytes: i64, %c4: i64) {\n  %rem4 = arith.remui %row_bytes, %c4 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L65",
+        "verified": true
+      }
+    ]
+  },
+  "arith.scaling_extf": {
+    "op_name": "arith.scaling_extf",
+    "dialect": "arith",
+    "assembly_format": "$in `,` $scale (`fastmath` `` $fastmath^)? attr-dict `:` type($in) `,` type($scale) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in",
+      "FloatLike:$scale",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @scaling_extf_to_f32(%arg0: f4E2M1FN, %arg1 : f8E8M0FNU) -> f32 {\n%0 = arith.scaling_extf %arg0, %arg1 : f4E2M1FN, f8E8M0FNU to f32\nreturn %0 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L464",
+        "verified": true
+      },
+      {
+        "code": "func.func @scaling_extf_to_f32_using_f16_scales(%arg0: f4E2M1FN, %arg1 : f16) -> f32 {\n%0 = arith.scaling_extf %arg0, %arg1 : f4E2M1FN, f16 to f32\nreturn %0 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L477",
+        "verified": true
+      }
+    ]
+  },
+  "arith.scaling_truncf": {
+    "op_name": "arith.scaling_truncf",
+    "dialect": "arith",
+    "assembly_format": "$in `,` $scale ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($in) `,` type($scale) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in",
+      "FloatLike:$scale",
+      "Floating point rounding mode:$roundingmode",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @scaling_truncf_f32_to_f4E2M1FN(%arg0 : f32, %arg1: f8E8M0FNU) -> f4E2M1FN {\n%0 = arith.scaling_truncf %arg0, %arg1 : f32, f8E8M0FNU to f4E2M1FN\nreturn %0 : f4E2M1FN\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L313",
+        "verified": true
+      },
+      {
+        "code": "func.func @scaling_truncf_f16_to_f4E2M1FN_using_f16_scales(%arg0: f16, %arg1 : f16) -> f4E2M1FN {\n%0 = arith.scaling_truncf %arg0, %arg1 : f16, f16 to f4E2M1FN\nreturn %0 : f4E2M1FN\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L352",
+        "verified": true
+      }
+    ]
+  },
+  "arith.select": {
+    "op_name": "arith.select",
+    "dialect": "arith",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "BoolLike:$condition",
+      "AnyType:$true_value",
+      "AnyType:$false_value"
+    ],
+    "result_constraints": [
+      "AnyType:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%valid: i1, %base: i64, %c0: i64) {\n  %selected = arith.select %valid, %base, %c0 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L361",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%valid0: i1, %base0: i64, %c0: i64) {\n  %selected0 = arith.select %valid0, %base0, %c0 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L625",
+        "verified": true
+      }
+    ]
+  },
+  "arith.shli": {
+    "op_name": "arith.shli",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`overflow` `` $overflowFlags^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "Integer overflow arith flags:$overflowFlags"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.shli %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.shli",
+        "verified": true
+      },
+      {
+        "code": "func.func @shli_scalar(%a : i64, %b : i64) -> i64 {\n%c = arith.shli %a, %b : i64\nreturn %c : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L756",
+        "verified": true
+      }
+    ]
+  },
+  "arith.shrsi": {
+    "op_name": "arith.shrsi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`exact` $isExact^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v1: i64, %c8: i64) {\n  %v2 = arith.shrsi %v1, %c8 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L194",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%v2: i64, %c8: i64) {\n  %v3 = arith.shrsi %v2, %c8 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L199",
+        "verified": true
+      }
+    ]
+  },
+  "arith.shrui": {
+    "op_name": "arith.shrui",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`exact` $isExact^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.shrui %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.shrui",
+        "verified": true
+      },
+      {
+        "code": "func.func @shrui_scalar(%a : i64, %b : i64) -> i64 {\n%c = arith.shrui %a, %b : i64\nreturn %c : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L796",
+        "verified": true
+      }
+    ]
+  },
+  "arith.sitofp": {
+    "op_name": "arith.sitofp",
+    "dialect": "arith",
+    "assembly_format": "$in attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "SignlessFixedWidthIntegerLike:$in"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @sitofp_i64_f64(%a : i64) -> f64 {\n%r = arith.sitofp %a : i64 to f64\nreturn %r : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L1023",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_sitofp(%arg0 : i16) -> f64 {\n%0 = arith.sitofp %arg0 : i16 to f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L882",
+        "verified": true
+      }
+    ]
+  },
+  "arith.subf": {
+    "op_name": "arith.subf",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "FloatLike:$lhs",
+      "FloatLike:$rhs",
+      "Floating point fast math flags:$fastmath",
+      "Floating point rounding mode:$roundingmode"
+    ],
+    "result_constraints": [
+      "FloatLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = arith.subf %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.subf",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_subf(%arg0 : f64, %arg1 : f64) -> f64 {\n%0 = arith.subf %arg0, %arg1 : f64\nreturn %0 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L563",
+        "verified": true
+      }
+    ]
+  },
+  "arith.subi": {
+    "op_name": "arith.subi",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs (`overflow` `` $overflowFlags^)? attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs",
+      "Integer overflow arith flags:$overflowFlags"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%last: i64, %j: i64) {\n  %i = arith.subi %last, %j : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_v2/get_fused_mapping.mlir#L173",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%i: i64, %c1: i64) {\n  %i_next = arith.subi %i, %c1 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/get_fused_mapping.mlir#L197",
+        "verified": true
+      }
+    ]
+  },
+  "arith.subui_extended": {
+    "op_name": "arith.subui_extended",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($diff) `,` type($borrow)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$diff",
+      "BoolLike:$borrow"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @test_subui_extended(%arg0 : i64, %arg1 : i64) -> i64 {\n%diff, %borrow = arith.subui_extended %arg0, %arg1 : i64, i1\nreturn %diff : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L53",
+        "verified": true
+      },
+      {
+        "code": "func.func @subuiExtendedSameOperand(%arg0: i32) -> (i32, i1) {\n%diff, %borrow = arith.subui_extended %arg0, %arg0: i32, i1\nreturn %diff, %borrow : i32, i1\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L2785",
+        "verified": true
+      }
+    ]
+  },
+  "arith.truncf": {
+    "op_name": "arith.truncf",
+    "dialect": "arith",
+    "assembly_format": "$in ($roundingmode^)? (`fastmath` `` $fastmath^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "FloatLike:$in",
+      "Floating point rounding mode:$roundingmode",
+      "Floating point fast math flags:$fastmath"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @truncf_f32(%arg0 : f32) -> bf16 {\n%0 = arith.truncf %arg0 : f32 to bf16\nreturn %0 : bf16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/expand-ops.mlir#L220",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_truncf(%arg0 : f32) -> bf16 {\n%0 = arith.truncf %arg0 : f32 to bf16\nreturn %0 : bf16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/ops.mlir#L775",
+        "verified": true
+      }
+    ]
+  },
+  "arith.trunci": {
+    "op_name": "arith.trunci",
+    "dialect": "arith",
+    "assembly_format": "$in (`overflow` `` $overflowFlags^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "SignlessFixedWidthIntegerLike:$in",
+      "Integer overflow arith flags:$overflowFlags"
+    ],
+    "result_constraints": [
+      "SignlessFixedWidthIntegerLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v1: i64) {\n  %b1 = arith.trunci %v1 : i64 to i8\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L190",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%v2: i64) {\n  %b2 = arith.trunci %v2 : i64 to i8\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L195",
+        "verified": true
+      }
+    ]
+  },
+  "arith.uitofp": {
+    "op_name": "arith.uitofp",
+    "dialect": "arith",
+    "assembly_format": "$in (`nneg` $nonNeg^)? attr-dict `:` type($in) `to` type($out)",
+    "operand_constraints": [
+      "SignlessFixedWidthIntegerLike:$in",
+      "UnitAttr:$nonNeg"
+    ],
+    "result_constraints": [
+      "FloatLike:$out"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @uitofp_i64_f64(%a : i64) -> f64 {\n%r = arith.uitofp %a : i64 to f64\nreturn %r : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L961",
+        "verified": true
+      },
+      {
+        "code": "func.func @uitofp_i64_f16(%a : i64) -> f16 {\n%r = arith.uitofp %a : i64 to f16\nreturn %r : f16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-wide-int.mlir#L999",
+        "verified": true
+      }
+    ]
+  },
+  "arith.xori": {
+    "op_name": "arith.xori",
+    "dialect": "arith",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($result)",
+    "operand_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$lhs",
+      "Arith_SignlessIntegerOrIndexLike:$rhs"
+    ],
+    "result_constraints": [
+      "Arith_SignlessIntegerOrIndexLike:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%valid: i1, %true: i1) {\n  %padding = arith.xori %valid, %true : i1\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L1000",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = arith.xori %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td#arith.xori",
+        "verified": true
+      }
+    ]
+  },
+  "func.call": {
+    "op_name": "func.call",
+    "dialect": "func",
+    "assembly_format": "$callee `(` $operands `)` prop-dict attr-dict `:` functional-type($operands, results)",
+    "operand_constraints": [
+      "FlatSymbolRefAttr:$callee",
+      "variadic of any non-token type:$operands",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs",
+      "UnitAttr:$no_inline"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func private @helper(!llvm.ptr,!llvm.ptr,!llvm.ptr,i64)\nfunc.func @probe(%pa: !llvm.ptr, %pb: !llvm.ptr, %po: !llvm.ptr, %rows: i64) {\n  func.call @helper(%pa, %pb, %po, %rows) : (!llvm.ptr, !llvm.ptr, !llvm.ptr, i64) -> ()\n  return\n}",
+        "source_ref": "targets/ra_cmodel/soc/matmul.mlir",
+        "verified": true
+      }
+    ]
+  },
+  "func.call_indirect": {
+    "op_name": "func.call_indirect",
+    "dialect": "func",
+    "assembly_format": "$callee `(` $callee_operands `)` oilist<`,`>( `arg_attrs` `=` $arg_attrs | `res_attrs` `=` $res_attrs ) attr-dict `:` type($callee)",
+    "operand_constraints": [
+      "FunctionType:$callee",
+      "variadic of any non-token type:$callee_operands",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": []
+  },
+  "func.constant": {
+    "op_name": "func.constant",
+    "dialect": "func",
+    "assembly_format": "attr-dict $value `:` type(results)",
+    "operand_constraints": [
+      "FlatSymbolRefAttr:$value"
+    ],
+    "result_constraints": [
+      "AnyType"
+    ],
+    "minimal_examples": []
+  },
+  "func.func": {
+    "op_name": "func.func",
+    "dialect": "func",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "SymbolNameAttr:$sym_name",
+      "type attribute of function type:$function_type",
+      "string attribute:$sym_visibility",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs",
+      "UnitAttr:$no_inline",
+      "any attribute implementing the `DLTIQueryInterface` attr interface:$dlti"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @example() {\n  %z = arith.constant 0 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted_cmodel/expand_to_fused.mlir#L3",
+        "verified": true
+      },
+      {
+        "code": "func.func @example() {\n  %c1 = arith.constant 1 : i64\n  return\n}",
+        "source_ref": "AKO4ALL/candidates/accepted/expand_to_fused.mlir#L14",
+        "verified": true
+      }
+    ]
+  },
+  "func.return": {
+    "op_name": "func.return",
+    "dialect": "func",
+    "assembly_format": "attr-dict ($operands^ `:` type($operands))?",
+    "operand_constraints": [
+      "variadic of any non-token type:$operands"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @no_expansion(%x: f32) -> f32 {\n%c = arith.constant 1.0 : f32\n%y = arith.addf %x, %c : f32\nfunc.return %y : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-unsupported-floats.mlir#L78",
+        "verified": true
+      },
+      {
+        "code": "func.func @no_promote_select(%c: i1, %x: bf16, %y: bf16) -> bf16 {\n%z = arith.select %c, %x, %y : bf16\nfunc.return %z : bf16\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/emulate-unsupported-floats.mlir#L91",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.add": {
+    "op_name": "llvm.add",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs ($overflowFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "LLVM_IntegerOverflowFlagsProp:$overflowFlags"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.add %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.add",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @dynamic_alloca(%size : i32) -> f32 {\n%0 = llvm.add %size, %size : i32\n%1 = llvm.alloca %0 x f32 : (i32) -> !llvm.ptr\n%2 = llvm.load %1 : !llvm.ptr -> f32\nllvm.return %2 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining.mlir#L209",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.addrspacecast": {
+    "op_name": "llvm.addrspacecast",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$arg"
+    ],
+    "result_constraints": [
+      "LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @fold_addrcast(%x : !llvm.ptr) -> !llvm.ptr {\n%c = llvm.addrspacecast %x : !llvm.ptr to !llvm.ptr\nllvm.return %c : !llvm.ptr\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L377",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @fold_addrcast2(%x : !llvm.ptr) -> !llvm.ptr {\n%c = llvm.addrspacecast %x : !llvm.ptr to !llvm.ptr<5>\n%d = llvm.addrspacecast %c : !llvm.ptr<5> to !llvm.ptr\nllvm.return %d : !llvm.ptr\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L387",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.alloca": {
+    "op_name": "llvm.alloca",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "AnySignlessInteger:$arraySize",
+      "64-bit signless integer attribute:$alignment",
+      "TypeAttr:$elem_type",
+      "UnitAttr:$inalloca"
+    ],
+    "result_constraints": [
+      "Res:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @alloca_dce() {\n%c1_i64 = arith.constant 1 : i64\n%0 = llvm.alloca %c1_i64 x i32 : (i64) -> !llvm.ptr\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L503",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @opaque_ptr_alloca(%arg0: i32) -> !llvm.ptr {\n%0 = llvm.alloca %arg0 x f32 : (i32) -> !llvm.ptr\nllvm.return %0 : !llvm.ptr\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/opaque-ptr.mlir#L25",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.and": {
+    "op_name": "llvm.and",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.and %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.and",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.ashr": {
+    "op_name": "llvm.ashr",
+    "dialect": "llvm",
+    "assembly_format": "(`exact` $isExact^)? $lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.bitcast": {
+    "op_name": "llvm.bitcast",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "LLVM_AnyNonAggregate:$arg"
+    ],
+    "result_constraints": [
+      "LLVM_AnyNonAggregate:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i32) {\n  %z = llvm.bitcast %x : i32 to i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.bitcast",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: i64) {\n  %z = llvm.bitcast %x : i64 to i32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.bitcast",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.blockaddress": {
+    "op_name": "llvm.blockaddress",
+    "dialect": "llvm",
+    "assembly_format": "$block_addr attr-dict `:` qualified(type($res))",
+    "operand_constraints": [
+      "LLVM_BlockAddressAttr:$block_addr"
+    ],
+    "result_constraints": [
+      "LLVM_AnyPointer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.blocktag": {
+    "op_name": "llvm.blocktag",
+    "dialect": "llvm",
+    "assembly_format": "$tag attr-dict",
+    "operand_constraints": [
+      "LLVM_BlockTagAttr:$tag"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @blockaddr_fn() {\nllvm.br ^bb1\n^bb1:\nllvm.blocktag <id = 0>\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L1247",
+        "verified": true
+      },
+      {
+        "code": "func.func @func(%arg0 : i32) -> i32  {\nllvm.blocktag <id = 1>\nllvm.return %arg0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining.mlir#L745",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.br": {
+    "op_name": "llvm.br",
+    "dialect": "llvm",
+    "assembly_format": "$dest (`(` $destOperands^ `:` type($destOperands) `)`)? (`loop_annotation` `=` $loop_annotation^)? attr-dict",
+    "operand_constraints": [
+      "variadic of LLVM dialect-compatible type:$destOperands",
+      "OptionalAttr:$loop_annotation"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @blockaddr_fn() {\nllvm.br ^bb1\n^bb1:\nllvm.blocktag <id = 0>\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L1247",
+        "verified": true
+      },
+      {
+        "code": "func.func @control_flow(%cond : i1) {\nllvm.br ^bb1\n^bb1:\nllvm.cond_br %cond, ^bb2, ^bb1\n^bb2:\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/terminator.mlir#L14",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.call": {
+    "op_name": "llvm.call",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "type attribute of LLVM function type:$var_callee_type",
+      "flat symbol reference attribute:$callee",
+      "variadic of LLVM dialect-compatible type:$callee_operands",
+      "LLVM fastmath flags:$fastmathFlags",
+      "LLVM Calling Convention specification:$CConv",
+      "LLVM Calling Convention specification:$TailCallKind",
+      "OptionalAttr:$memory_effects",
+      "UnitAttr:$convergent",
+      "UnitAttr:$no_unwind",
+      "UnitAttr:$will_return",
+      "UnitAttr:$noreturn",
+      "UnitAttr:$returns_twice",
+      "UnitAttr:$hot",
+      "UnitAttr:$cold",
+      "UnitAttr:$noduplicate",
+      "UnitAttr:$no_caller_saved_registers",
+      "UnitAttr:$nocallback",
+      "string attribute:$modular_format",
+      "array attribute:$nobuiltins",
+      "i32 dense array attribute:$allocsize",
+      "UnitAttr:$optsize",
+      "UnitAttr:$minsize",
+      "UnitAttr:$builtin",
+      "UnitAttr:$nobuiltin",
+      "UnitAttr:$save_reg_params",
+      "string attribute:$zero_call_used_regs",
+      "string attribute:$trap_func_name",
+      "dictionary of named attribute values:$default_func_attrs",
+      "UnitAttr:$uniform_work_group_size",
+      "variadic of LLVM dialect-compatible type:$op_bundle_operands",
+      "DenseI32ArrayAttr:$op_bundle_sizes",
+      "array attribute:$op_bundle_tags",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs",
+      "UnitAttr:$no_inline",
+      "UnitAttr:$always_inline",
+      "UnitAttr:$inline_hint",
+      "LLVM dialect access group metadata array:$access_groups",
+      "LLVM dialect alias scope array:$alias_scopes",
+      "LLVM dialect alias scope array:$noalias_scopes",
+      "LLVM dialect TBAA tag metadata array:$tbaa"
+    ],
+    "result_constraints": [
+      "LLVM dialect-compatible type:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @foo() -> i32\nllvm.func @test_none() -> i32 {\n%0 = llvm.call none @foo() : () -> i32\nllvm.return %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/tail-call-kinds.mlir#L4",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.cmpxchg": {
+    "op_name": "llvm.cmpxchg",
+    "dialect": "llvm",
+    "assembly_format": "(`weak` $weak^)? (`volatile` $volatile_^)? $ptr `,` $cmp `,` $val (`syncscope` `(` $syncscope^ `)`)? $success_ordering $failure_ordering prop-dict attr-dict `:` qualified(type($ptr)) `,` type($val)",
+    "operand_constraints": [
+      "LLVM_AnyPointer:$ptr",
+      "LLVM_AtomicCmpXchgType:$cmp",
+      "LLVM_AtomicCmpXchgType:$val",
+      "AtomicOrdering:$success_ordering",
+      "AtomicOrdering:$failure_ordering",
+      "string attribute:$syncscope",
+      "64-bit signless integer attribute:$alignment",
+      "UnitAttr:$weak",
+      "UnitAttr:$volatile_",
+      "LLVM dialect access group metadata array:$access_groups",
+      "LLVM dialect alias scope array:$alias_scopes",
+      "LLVM dialect alias scope array:$noalias_scopes",
+      "LLVM dialect TBAA tag metadata array:$tbaa"
+    ],
+    "result_constraints": [
+      "LLVM_AnyStruct:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @cmpxchg(%ptr : !llvm.ptr, %cmp : i32, %new : i32) {\n%0 = llvm.cmpxchg %ptr, %cmp, %new acq_rel monotonic : !llvm.ptr, i32\n%1 = llvm.cmpxchg weak volatile %ptr, %cmp, %new syncscope(\"singlethread\") acq_rel monotonic <alignment = 16> : !llvm.ptr, i32\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L590",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.comdat": {
+    "op_name": "llvm.comdat",
+    "dialect": "llvm",
+    "assembly_format": "($sym_visibility^)? $sym_name $body attr-dict",
+    "operand_constraints": [
+      "SymbolNameAttr:$sym_name",
+      "string attribute:$sym_visibility"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.comdat_selector": {
+    "op_name": "llvm.comdat_selector",
+    "dialect": "llvm",
+    "assembly_format": "($sym_visibility^)? $sym_name $comdat attr-dict",
+    "operand_constraints": [
+      "SymbolNameAttr:$sym_name",
+      "Comdat:$comdat",
+      "string attribute:$sym_visibility"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.cond_br": {
+    "op_name": "llvm.cond_br",
+    "dialect": "llvm",
+    "assembly_format": "$condition ( `weights` `(` $branch_weights^ `)` )? `,` $trueDest (`(` $trueDestOperands^ `:` type($trueDestOperands) `)`)? `,` $falseDest (`(` $falseDestOperands^ `:` type($falseDestOperands) `)`)? (`loop_annotation` `=` $loop_annotation^)? attr-dict",
+    "operand_constraints": [
+      "I1:$condition",
+      "variadic of LLVM dialect-compatible type:$trueDestOperands",
+      "variadic of LLVM dialect-compatible type:$falseDestOperands",
+      "i32 dense array attribute:$branch_weights",
+      "OptionalAttr:$loop_annotation"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @repeated_successor_no_args(%arg0: i1) {\nllvm.cond_br %arg0, ^bb1, ^bb1\n^bb1:\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/legalize-for-export.mlir#L22",
+        "verified": true
+      },
+      {
+        "code": "func.func @control_flow(%cond : i1) {\nllvm.br ^bb1\n^bb1:\nllvm.cond_br %cond, ^bb2, ^bb1\n^bb2:\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/terminator.mlir#L14",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.dso_local_equivalent": {
+    "op_name": "llvm.dso_local_equivalent",
+    "dialect": "llvm",
+    "assembly_format": "$function_name attr-dict `:` qualified(type($res))",
+    "operand_constraints": [
+      "FlatSymbolRefAttr:$function_name"
+    ],
+    "result_constraints": [
+      "LLVM_AnyPointer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.extractelement": {
+    "op_name": "llvm.extractelement",
+    "dialect": "llvm",
+    "assembly_format": "$vector `[` $position `:` type($position) `]` attr-dict `:` type($vector)",
+    "operand_constraints": [
+      "LLVM_AnyVector:$vector",
+      "AnySignlessInteger:$position"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.extractvalue": {
+    "op_name": "llvm.extractvalue",
+    "dialect": "llvm",
+    "assembly_format": "$container `` $position attr-dict `:` type($container) custom<InsertExtractValueElementType>(type($res), ref(type($container)), ref($position))",
+    "operand_constraints": [
+      "LLVM_AnyAggregate:$container",
+      "DenseI64ArrayAttr:$position"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @fold_extract_splat() -> f64 {\n%a = llvm.mlir.constant(dense<-8.900000e+01> : tensor<2xf64>) : !llvm.array<2 x f64>\n%b = llvm.extractvalue %a[1] : !llvm.array<2 x f64>\nllvm.return %b : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L225",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @fold_extract_const_array() -> f64 {\n%a = llvm.mlir.constant(dense<[-8.900000e+01, 5.000000e-01]> : tensor<2xf64>) : !llvm.array<2 x f64>\n%b = llvm.extractvalue %a[1] : !llvm.array<2 x f64>\nllvm.return %b : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L203",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fadd": {
+    "op_name": "llvm.fadd",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = llvm.fadd %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fadd",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @fold_extract_sparse() -> f32 {\n%0 = llvm.mlir.constant(sparse<[0], [4.2e+01]> : tensor<4xf32>) : !llvm.array<4 x f32>\n%1 = llvm.extractvalue %0[0] : !llvm.array<4 x f32>\n%2 = llvm.extractvalue %0[1] : !llvm.array<4 x f32>\n%3 = llvm.fadd %1, %2 : f32\nllvm.return %3 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L245",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fcmp": {
+    "op_name": "llvm.fcmp",
+    "dialect": "llvm",
+    "assembly_format": "custom<CmpPredicate>($predicate) $lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "FCmpPredicate:$predicate",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "1-bit signless integer or LLVM dialect-compatible vector of 1-bit signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.fdiv": {
+    "op_name": "llvm.fdiv",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = llvm.fdiv %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fdiv",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fmul": {
+    "op_name": "llvm.fmul",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = llvm.fmul %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fmul",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fneg": {
+    "op_name": "llvm.fneg",
+    "dialect": "llvm",
+    "assembly_format": "$operand (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$operand",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.fpext": {
+    "op_name": "llvm.fpext",
+    "dialect": "llvm",
+    "assembly_format": "$arg (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$arg",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32) {\n  %z = llvm.fpext %x : f32 to f64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fpext",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: f64) {\n  %z = llvm.fpext %x : f64 to f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fpext",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fptosi": {
+    "op_name": "llvm.fptosi",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$arg"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32) {\n  %z = llvm.fptosi %x : f32 to i32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fptosi",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fptoui": {
+    "op_name": "llvm.fptoui",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$arg"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32) {\n  %z = llvm.fptoui %x : f32 to i32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fptoui",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fptrunc": {
+    "op_name": "llvm.fptrunc",
+    "dialect": "llvm",
+    "assembly_format": "$arg (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$arg",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32) {\n  %z = llvm.fptrunc %x : f32 to f64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fptrunc",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: f64) {\n  %z = llvm.fptrunc %x : f64 to f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fptrunc",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.freeze": {
+    "op_name": "llvm.freeze",
+    "dialect": "llvm",
+    "assembly_format": "$val attr-dict `:` type($val)",
+    "operand_constraints": [
+      "LLVM_Type:$val"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @useFreezeOp(%arg0: i32) {\n%0 = llvm.freeze %arg0 : i32\n%1 = llvm.mlir.undef : i8\n%2 = llvm.freeze %1 : i8\n%3 = llvm.mlir.poison : i8\n%4 = llvm.freeze %3 : i8\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L722",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.frem": {
+    "op_name": "llvm.frem",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = llvm.frem %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.frem",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.fsub": {
+    "op_name": "llvm.fsub",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$lhs",
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$rhs",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: f32, %y: f32) {\n  %z = llvm.fsub %x, %y : f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.fsub",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.func": {
+    "op_name": "llvm.func",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "StrAttr:$sym_name",
+      "string attribute:$sym_visibility",
+      "type attribute of LLVM function type:$function_type",
+      "LLVM Linkage specification:$linkage",
+      "UnitAttr:$dso_local",
+      "LLVM Calling Convention specification:$CConv",
+      "symbol reference attribute:$comdat",
+      "UnitAttr:$convergent",
+      "flat symbol reference attribute:$personality",
+      "string attribute:$garbageCollector",
+      "array attribute:$passthrough",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs",
+      "LLVM function entry count profile metadata:$function_entry_count",
+      "OptionalAttr:$memory_effects",
+      "LLVM GlobalValue Visibility:$visibility_",
+      "UnitAttr:$arm_streaming",
+      "UnitAttr:$arm_locally_streaming",
+      "UnitAttr:$arm_streaming_compatible",
+      "UnitAttr:$arm_new_za",
+      "UnitAttr:$arm_in_za",
+      "UnitAttr:$arm_out_za",
+      "UnitAttr:$arm_inout_za",
+      "UnitAttr:$arm_preserves_za",
+      "string attribute:$section",
+      "LLVM GlobalValue UnnamedAddr:$unnamed_addr",
+      "64-bit signless integer attribute:$alignment",
+      "OptionalAttr:$vscale_range",
+      "OptionalAttr:$frame_pointer",
+      "string attribute:$target_cpu",
+      "string attribute:$tune_cpu",
+      "string attribute:$reciprocal_estimates",
+      "string attribute:$prefer_vector_width",
+      "LLVM target features attribute:$target_features",
+      "bool attribute:$no_signed_zeros_fp_math",
+      "OptionalAttr:$denormal_fpenv",
+      "string attribute:$fp_contract",
+      "string attribute:$instrument_function_entry",
+      "string attribute:$instrument_function_exit",
+      "UnitAttr:$no_inline",
+      "UnitAttr:$always_inline",
+      "UnitAttr:$inline_hint",
+      "UnitAttr:$no_unwind",
+      "UnitAttr:$will_return",
+      "UnitAttr:$noreturn",
+      "UnitAttr:$optimize_none",
+      "UnitAttr:$returns_twice",
+      "UnitAttr:$hot",
+      "UnitAttr:$cold",
+      "UnitAttr:$noduplicate",
+      "UnitAttr:$no_caller_saved_registers",
+      "UnitAttr:$nocallback",
+      "string attribute:$modular_format",
+      "array attribute:$nobuiltins",
+      "i32 dense array attribute:$allocsize",
+      "unit attribute:$optsize",
+      "unit attribute:$minsize",
+      "unit attribute:$save_reg_params",
+      "string attribute:$zero_call_used_regs",
+      "dictionary of named attribute values:$default_func_attrs",
+      "unit attribute:$uniform_work_group_size",
+      "Explicit vectorization compiler hint:$vec_type_hint",
+      "i32 dense array attribute:$work_group_size_hint",
+      "i32 dense array attribute:$reqd_work_group_size",
+      "32-bit signless integer attribute:$intel_reqd_sub_group_size",
+      "array of #llvm.func_metadata attributes:$function_metadata",
+      "OptionalAttr:$uwtable_kind",
+      "bool attribute:$use_sample_profile",
+      "bool attribute:$disable_tail_calls",
+      "string attribute:$sample_profile_suffix_elision_policy"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @ctor() {\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/global.mlir#L239",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @dtor() {\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/global.mlir#L256",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.getelementptr": {
+    "op_name": "llvm.getelementptr",
+    "dialect": "llvm",
+    "assembly_format": "($noWrapFlags^)? (`inrange` $inrange^)? $base `[` custom<GEPIndices>($dynamicIndices, $rawConstantIndices) `]` attr-dict `:` functional-type(operands, results) `,` $elem_type",
+    "operand_constraints": [
+      "LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$base",
+      "variadic of signless integer or LLVM dialect-compatible vector of signless integer:$dynamicIndices",
+      "DenseI32ArrayAttr:$rawConstantIndices",
+      "TypeAttr:$elem_type",
+      "GEPNoWrapFlagsProp:$noWrapFlags",
+      "A range of two integers, corresponding to LLVM's ConstantRange:$inrange"
+    ],
+    "result_constraints": [
+      "LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @fold_gep_inrange(%x : !llvm.ptr) -> !llvm.ptr {\n%0 = llvm.getelementptr inrange <i64, -4, 4> %x[0] : (!llvm.ptr) -> !llvm.ptr, i8\nllvm.return %0 : !llvm.ptr\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L422",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @opaque_ptr_gep(%arg0: !llvm.ptr, %arg1: i32) -> !llvm.ptr {\n%0 = llvm.getelementptr %arg0[%arg1] : (!llvm.ptr, i32) -> !llvm.ptr, f32\nllvm.return %0 : !llvm.ptr\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/opaque-ptr.mlir#L32",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.icmp": {
+    "op_name": "llvm.icmp",
+    "dialect": "llvm",
+    "assembly_format": "custom<CmpPredicate>($predicate) $lhs `,` $rhs attr-dict `:` type($lhs)",
+    "operand_constraints": [
+      "ICmpPredicate:$predicate",
+      "signless integer or LLVM dialect-compatible vector of signless integer or LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer or LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$rhs"
+    ],
+    "result_constraints": [
+      "1-bit signless integer or LLVM dialect-compatible vector of 1-bit signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @fold_icmp_eq(%arg0 : i32) -> i1 {\n%0 = llvm.icmp \"eq\" %arg0, %arg0 : i32\nllvm.return %0 : i1\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L4",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @fold_icmp_alloca() -> i1 {\n%c0 = llvm.mlir.zero : !llvm.ptr\n%c1 = arith.constant 1 : i64\n%0 = llvm.alloca %c1 x i32 : (i64) -> !llvm.ptr\n%1 = llvm.icmp \"ne\" %c0, %0 : !llvm.ptr\nllvm.return %1 : i1\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L24",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.indirectbr": {
+    "op_name": "llvm.indirectbr",
+    "dialect": "llvm",
+    "assembly_format": "$addr `:` type($addr) `,` custom<IndirectBrOpSucessors>(ref(type($addr)), $successors, $succOperands, type($succOperands)) attr-dict",
+    "operand_constraints": [
+      "LLVM_AnyPointer:$addr",
+      "variadic of any non-token type:$succOperands",
+      "DenseI32ArrayAttr:$indbr_operand_segments"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @ib1(%dest : !llvm.ptr) {\nllvm.indirectbr %dest : !llvm.ptr, []\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/indirectbr.mlir#L29",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.insertelement": {
+    "op_name": "llvm.insertelement",
+    "dialect": "llvm",
+    "assembly_format": "$value `,` $vector `[` $position `:` type($position) `]` attr-dict `:` type($vector)",
+    "operand_constraints": [
+      "LLVM_AnyVector:$vector",
+      "LLVM_PrimitiveType:$value",
+      "AnySignlessInteger:$position"
+    ],
+    "result_constraints": [
+      "LLVM_AnyVector:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.insertvalue": {
+    "op_name": "llvm.insertvalue",
+    "dialect": "llvm",
+    "assembly_format": "$value `,` $container `` $position attr-dict `:` type($container) custom<InsertExtractValueElementType>(type($value), ref(type($container)), ref($position))",
+    "operand_constraints": [
+      "LLVM_AnyAggregate:$container",
+      "LLVM_PrimitiveType:$value",
+      "DenseI64ArrayAttr:$position"
+    ],
+    "result_constraints": [
+      "LLVM_AnyAggregate:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @fold_unrelated_extractvalue(%arr: !llvm.array<4 x f32>) -> f32 {\n%f0 = arith.constant 0.0 : f32\n%2 = llvm.insertvalue %f0, %arr[0] : !llvm.array<4 x f32>\n%3 = llvm.extractvalue %2[1] : !llvm.array<4 x f32>\nllvm.return %3 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L179",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @no_fold_extractvalue(%arr: !llvm.array<4 x f32>) -> f32 {\n%f0 = arith.constant 0.0 : f32\n%0 = llvm.mlir.undef : !llvm.array<4 x !llvm.array<4 x f32>>\n%1 = llvm.insertvalue %f0, %0[0, 0] : !llvm.array<4 x !llvm.array<4 x f32>>\n%2 = llvm.insertvalue %arr, %1[0] : !llvm.array<4 x !llvm.array<4 x f32>>\n%3 = llvm.extractvalue %2[0, 0] : !llvm.array<4 x !llvm.array<4 x f32>>\nllvm.return %3 : f32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L148",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.invoke": {
+    "op_name": "llvm.invoke",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "type attribute of LLVM function type:$var_callee_type",
+      "flat symbol reference attribute:$callee",
+      "variadic of LLVM dialect-compatible type:$callee_operands",
+      "Array of dictionary attributes:$arg_attrs",
+      "Array of dictionary attributes:$res_attrs",
+      "variadic of LLVM dialect-compatible type:$normalDestOperands",
+      "variadic of LLVM dialect-compatible type:$unwindDestOperands",
+      "i32 dense array attribute:$branch_weights",
+      "LLVM Calling Convention specification:$CConv",
+      "dictionary of named attribute values:$default_func_attrs",
+      "UnitAttr:$uniform_work_group_size",
+      "variadic of LLVM dialect-compatible type:$op_bundle_operands",
+      "DenseI32ArrayAttr:$op_bundle_sizes",
+      "array attribute:$op_bundle_tags"
+    ],
+    "result_constraints": [
+      "LLVM dialect-compatible type:$result"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.landingpad": {
+    "op_name": "llvm.landingpad",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "UnitAttr:$cleanup",
+      "variadic of LLVM dialect-compatible type"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.linker_options": {
+    "op_name": "llvm.linker_options",
+    "dialect": "llvm",
+    "assembly_format": "$options attr-dict",
+    "operand_constraints": [
+      "StrArrayAttr:$options"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.load": {
+    "op_name": "llvm.load",
+    "dialect": "llvm",
+    "assembly_format": "(`volatile` $volatile_^)? $addr (`atomic` (`syncscope` `(` $syncscope^ `)`)? $ordering^)? oilist( `invariant` $invariant | `invariant_group` $invariantGroup | `dereferenceable` `` $dereferenceable | `noundef` $noundef | `range` `` $range ) prop-dict attr-dict `:` qualified(type($addr)) `->` type($res)",
+    "operand_constraints": [
+      "LLVM_AnyPointer:$addr",
+      "64-bit signless integer attribute:$alignment",
+      "UnitAttr:$volatile_",
+      "UnitAttr:$nontemporal",
+      "UnitAttr:$invariant",
+      "UnitAttr:$invariantGroup",
+      "Atomic ordering for LLVM's memory model:$ordering",
+      "string attribute:$syncscope",
+      "LLVM dereferenceable attribute:$dereferenceable",
+      "UnitAttr:$noundef",
+      "A range of two integers, corresponding to LLVM's ConstantRange:$range",
+      "LLVM dialect access group metadata array:$access_groups",
+      "LLVM dialect alias scope array:$alias_scopes",
+      "LLVM dialect alias scope array:$noalias_scopes",
+      "LLVM dialect TBAA tag metadata array:$tbaa"
+    ],
+    "result_constraints": [
+      "LLVM_LoadableType:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @load_dce(%x : !llvm.ptr) {\n%0 = llvm.load %x : !llvm.ptr -> i8\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/canonicalize.mlir#L483",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @inlinee(%ptr : !llvm.ptr) -> i32 {\n%0 = llvm.load %ptr : !llvm.ptr -> i32\nllvm.return %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining.mlir#L669",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.lshr": {
+    "op_name": "llvm.lshr",
+    "dialect": "llvm",
+    "assembly_format": "(`exact` $isExact^)? $lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.mlir.addressof": {
+    "op_name": "llvm.mlir.addressof",
+    "dialect": "llvm",
+    "assembly_format": "$global_name attr-dict `:` qualified(type($res))",
+    "operand_constraints": [
+      "FlatSymbolRefAttr:$global_name"
+    ],
+    "result_constraints": [
+      "LLVM_AnyPointer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.mlir.alias": {
+    "op_name": "llvm.mlir.alias",
+    "dialect": "llvm",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "TypeAttr:$alias_type",
+      "StrAttr:$sym_name",
+      "Linkage:$linkage",
+      "UnitAttr:$dso_local",
+      "TLS Mode:$tls_mode",
+      "LLVM GlobalValue UnnamedAddr:$unnamed_addr",
+      "LLVM GlobalValue Visibility:$visibility_",
+      "string attribute:$sym_visibility"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.mlir.constant": {
+    "op_name": "llvm.mlir.constant",
+    "dialect": "llvm",
+    "assembly_format": "`(` $value `)` attr-dict `:` type($res)",
+    "operand_constraints": [
+      "AnyAttr:$value"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @bar() -> (i32) {\n%0 = llvm.mlir.constant(1 : i32) : i32\nllvm.return %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining.mlir#L98",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @foo() -> (i32) attributes { no_inline } {\n%0 = llvm.mlir.constant(0 : i32) : i32\nllvm.return %0 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining.mlir#L93",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.mlir.ifunc": {
+    "op_name": "llvm.mlir.ifunc",
+    "dialect": "llvm",
+    "assembly_format": "($sym_visibility^)? custom<LLVMLinkage>($linkage) ($visibility_^)? ($unnamed_addr^)? $sym_name `:` $i_func_type `,` $resolver_type $resolver oilist<`,`>(`dso_local` $dso_local | `addr_space` `=` $address_space) attr-dict",
+    "operand_constraints": [
+      "SymbolNameAttr:$sym_name",
+      "TypeAttr:$i_func_type",
+      "FlatSymbolRefAttr:$resolver",
+      "TypeAttr:$resolver_type",
+      "Linkage:$linkage",
+      "UnitAttr:$dso_local",
+      "32-bit signless integer attribute whose value is non-negative:$address_space",
+      "LLVM GlobalValue UnnamedAddr:$unnamed_addr",
+      "LLVM GlobalValue Visibility:$visibility_",
+      "string attribute:$sym_visibility"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.mlir.metadata_as_value": {
+    "op_name": "llvm.mlir.metadata_as_value",
+    "dialect": "llvm",
+    "assembly_format": "$metadata attr-dict",
+    "operand_constraints": [
+      "LLVM_AnyMDAttr:$metadata"
+    ],
+    "result_constraints": [
+      "LLVM_MetadataType:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.mlir.none": {
+    "op_name": "llvm.mlir.none",
+    "dialect": "llvm",
+    "assembly_format": "attr-dict `:` type($res)",
+    "operand_constraints": [],
+    "result_constraints": [
+      "Token:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.mlir.poison": {
+    "op_name": "llvm.mlir.poison",
+    "dialect": "llvm",
+    "assembly_format": "attr-dict `:` type($res)",
+    "operand_constraints": [],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @useFreezeOp(%arg0: i32) {\n%0 = llvm.freeze %arg0 : i32\n%1 = llvm.mlir.undef : i8\n%2 = llvm.freeze %1 : i8\n%3 = llvm.mlir.poison : i8\n%4 = llvm.freeze %3 : i8\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L722",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.mlir.undef": {
+    "op_name": "llvm.mlir.undef",
+    "dialect": "llvm",
+    "assembly_format": "attr-dict `:` type($res)",
+    "operand_constraints": [],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @bitcastForeignConstantAttr() -> f64 {\n%0 = llvm.mlir.undef : i64\n%1 = arith.bitcast %0 : i64 to f64\nreturn %1 : f64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/Arith/canonicalize.mlir#L3441",
+        "verified": true
+      },
+      {
+        "code": "func.func @useFreezeOp(%arg0: i32) {\n%0 = llvm.freeze %arg0 : i32\n%1 = llvm.mlir.undef : i8\n%2 = llvm.freeze %1 : i8\n%3 = llvm.mlir.poison : i8\n%4 = llvm.freeze %3 : i8\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L722",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.mlir.zero": {
+    "op_name": "llvm.mlir.zero",
+    "dialect": "llvm",
+    "assembly_format": "attr-dict `:` type($res)",
+    "operand_constraints": [],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @zero() {\n%0 = llvm.mlir.zero : i8\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L544",
+        "verified": true
+      },
+      {
+        "code": "func.func @null() {\n%0 = llvm.mlir.zero : !llvm.ptr\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/roundtrip.mlir#L537",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.module_flags": {
+    "op_name": "llvm.module_flags",
+    "dialect": "llvm",
+    "assembly_format": "$flags attr-dict",
+    "operand_constraints": [
+      "ArrayAttr:$flags"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.mul": {
+    "op_name": "llvm.mul",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs ($overflowFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "LLVM_IntegerOverflowFlagsProp:$overflowFlags"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.mul %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.mul",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.named_metadata": {
+    "op_name": "llvm.named_metadata",
+    "dialect": "llvm",
+    "assembly_format": "$metadata_name $nodes attr-dict",
+    "operand_constraints": [
+      "StrAttr:$metadata_name",
+      "LLVM_MDNodeArrayAttr:$nodes"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.or": {
+    "op_name": "llvm.or",
+    "dialect": "llvm",
+    "assembly_format": "(`disjoint` $isDisjoint^)? $lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "UnitAttr:$isDisjoint"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @or_basic() -> i32 {\n%0 = llvm.mlir.constant(5 : i32) : i32\n%1 = llvm.mlir.constant(9 : i32) : i32\n%2 = llvm.or %0, %1 : i32\nllvm.return %2 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/constant-folding.mlir#L80",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.ptrtoaddr": {
+    "op_name": "llvm.ptrtoaddr",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "LLVM pointer type or LLVM dialect-compatible vector of LLVM pointer type:$arg"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.resume": {
+    "op_name": "llvm.resume",
+    "dialect": "llvm",
+    "assembly_format": "$value attr-dict `:` type($value)",
+    "operand_constraints": [
+      "LLVM_Type:$value"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.return": {
+    "op_name": "llvm.return",
+    "dialect": "llvm",
+    "assembly_format": "attr-dict ($arg^ `:` type($arg))?",
+    "operand_constraints": [
+      "LLVM dialect-compatible type:$arg"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @ctor() {\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/global.mlir#L239",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @dtor() {\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/global.mlir#L256",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.sdiv": {
+    "op_name": "llvm.sdiv",
+    "dialect": "llvm",
+    "assembly_format": "(`exact` $isExact^)? $lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.select": {
+    "op_name": "llvm.select",
+    "dialect": "llvm",
+    "assembly_format": "operands (`fastmath` `` $fastmathFlags^)? attr-dict `:` type($condition) `,` type($res)",
+    "operand_constraints": [
+      "1-bit signless integer or LLVM dialect-compatible vector of 1-bit signless integer:$condition",
+      "LLVM_Type:$trueValue",
+      "LLVM_Type:$falseValue",
+      "LLVM fastmath flags:$fastmathFlags"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @foo(%arg: i32)\nllvm.func @func(%cond: i1, %arg0: !llvm.ptr {llvm.noalias}, %arg1: !llvm.ptr) {\n%selected = llvm.select %cond, %arg0, %arg1 : i1, !llvm.ptr\n%2 = llvm.load %selected : !llvm.ptr -> i32\nllvm.call @foo(%2) : (i32) -> ()\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/inlining-alias-scopes.mlir#L541",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.sext": {
+    "op_name": "llvm.sext",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$arg"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i32) {\n  %z = llvm.sext %x : i32 to i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.sext",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.shl": {
+    "op_name": "llvm.shl",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs ($overflowFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "LLVM_IntegerOverflowFlagsProp:$overflowFlags"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.shl %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.shl",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @shl_basic() -> i32 {\n%0 = llvm.mlir.constant(1 : i32) : i32\n%1 = llvm.mlir.constant(1 : i32) : i32\n%2 = llvm.shl %0, %1 : i32\nllvm.return %2 : i32\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/constant-folding.mlir#L24",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.shufflevector": {
+    "op_name": "llvm.shufflevector",
+    "dialect": "llvm",
+    "assembly_format": "$v1 `,` $v2 $mask attr-dict `:` type($v1) custom<ShuffleType>(ref(type($v1)), type($res), ref($mask))",
+    "operand_constraints": [
+      "LLVM_AnyVector:$v1",
+      "LLVM_AnyVector:$v2",
+      "DenseI32ArrayAttr:$mask"
+    ],
+    "result_constraints": [
+      "LLVM_AnyVector:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.sitofp": {
+    "op_name": "llvm.sitofp",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$arg"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i32) {\n  %z = llvm.sitofp %x : i32 to f32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.sitofp",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.srem": {
+    "op_name": "llvm.srem",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.srem %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.srem",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.store": {
+    "op_name": "llvm.store",
+    "dialect": "llvm",
+    "assembly_format": "(`volatile` $volatile_^)? $value `,` $addr (`atomic` (`syncscope` `(` $syncscope^ `)`)? $ordering^)? oilist(`invariant_group` $invariantGroup) prop-dict attr-dict `:` type($value) `,` qualified(type($addr))",
+    "operand_constraints": [
+      "LLVM_LoadableType:$value",
+      "LLVM_AnyPointer:$addr",
+      "64-bit signless integer attribute:$alignment",
+      "UnitAttr:$volatile_",
+      "UnitAttr:$nontemporal",
+      "UnitAttr:$invariantGroup",
+      "Atomic ordering for LLVM's memory model:$ordering",
+      "string attribute:$syncscope",
+      "LLVM dialect access group metadata array:$access_groups",
+      "LLVM dialect alias scope array:$alias_scopes",
+      "LLVM dialect alias scope array:$noalias_scopes",
+      "LLVM dialect TBAA tag metadata array:$tbaa"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @opaque_ptr_store(%arg0: i32, %arg1: !llvm.ptr){\nllvm.store %arg0, %arg1 : i32, !llvm.ptr\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/opaque-ptr.mlir#L11",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @opaque_ptr_ptr_store(%arg0: !llvm.ptr, %arg1: !llvm.ptr) {\nllvm.store %arg0, %arg1 : !llvm.ptr, !llvm.ptr\nllvm.return\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/opaque-ptr.mlir#L18",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.sub": {
+    "op_name": "llvm.sub",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs ($overflowFlags^)? attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "LLVM_IntegerOverflowFlagsProp:$overflowFlags"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.sub %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.sub",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.switch": {
+    "op_name": "llvm.switch",
+    "dialect": "llvm",
+    "assembly_format": "$value `:` type($value) `,` $defaultDestination (`(` $defaultOperands^ `:` type($defaultOperands) `)`)? custom<SwitchOpCases>(ref(type($value)), $case_values, $caseDestinations, $caseOperands, type($caseOperands)) (`weights` `(` $branch_weights^ `)`)? attr-dict",
+    "operand_constraints": [
+      "AnySignlessInteger:$value",
+      "variadic of any non-token type:$defaultOperands",
+      "variadic of any non-token type:$caseOperands",
+      "integer elements attribute:$case_values",
+      "DenseI32ArrayAttr:$case_operand_segments",
+      "i32 dense array attribute:$branch_weights"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "llvm.trunc": {
+    "op_name": "llvm.trunc",
+    "dialect": "llvm",
+    "assembly_format": "$arg ($overflowFlags^)? attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$arg",
+      "LLVM_IntegerOverflowFlagsProp:$overflowFlags"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i32) {\n  %z = llvm.trunc %x : i32 to i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.trunc",
+        "verified": true
+      },
+      {
+        "code": "func.func @example(%x: i64) {\n  %z = llvm.trunc %x : i64 to i32\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.trunc",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.udiv": {
+    "op_name": "llvm.udiv",
+    "dialect": "llvm",
+    "assembly_format": "(`exact` $isExact^)? $lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs",
+      "UnitAttr:$isExact"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.uitofp": {
+    "op_name": "llvm.uitofp",
+    "dialect": "llvm",
+    "assembly_format": "(`nneg` $nonNeg^)? $arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$arg",
+      "UnitAttr:$nonNeg"
+    ],
+    "result_constraints": [
+      "floating point LLVM type or LLVM dialect-compatible vector of floating point LLVM type:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.urem": {
+    "op_name": "llvm.urem",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.urem %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.urem",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.va_arg": {
+    "op_name": "llvm.va_arg",
+    "dialect": "llvm",
+    "assembly_format": "$arg attr-dict `:` functional-type($arg, $res)",
+    "operand_constraints": [
+      "LLVM_AnyPointer:$arg"
+    ],
+    "result_constraints": [
+      "LLVM_Type:$res"
+    ],
+    "minimal_examples": []
+  },
+  "llvm.xor": {
+    "op_name": "llvm.xor",
+    "dialect": "llvm",
+    "assembly_format": "$lhs `,` $rhs attr-dict `:` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$lhs",
+      "signless integer or LLVM dialect-compatible vector of signless integer:$rhs"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i64, %y: i64) {\n  %z = llvm.xor %x, %y : i64\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.xor",
+        "verified": true
+      }
+    ]
+  },
+  "llvm.zext": {
+    "op_name": "llvm.zext",
+    "dialect": "llvm",
+    "assembly_format": "(`nneg` $nonNeg^)? $arg attr-dict `:` type($arg) `to` type($res)",
+    "operand_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$arg",
+      "UnitAttr:$nonNeg"
+    ],
+    "result_constraints": [
+      "signless integer or LLVM dialect-compatible vector of signless integer:$res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "llvm.func @zext_neg() -> i64 {\n%0 = llvm.mlir.constant(-1 : i32) : i32\n%1 = llvm.zext %0 : i32 to i64\nllvm.return %1 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/constant-folding.mlir#L13",
+        "verified": true
+      },
+      {
+        "code": "llvm.func @zext_basic() -> i64 {\n%0 = llvm.mlir.constant(1 : i32) : i32\n%1 = llvm.zext %0 : i32 to i64\nllvm.return %1 : i64\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/LLVMIR/constant-folding.mlir#L4",
+        "verified": true
+      }
+    ]
+  },
+  "memref.alloc": {
+    "op_name": "memref.alloc",
+    "dialect": "memref",
+    "assembly_format": "`(`$dynamicSizes`)` (`` `[` $symbolOperands^ `]`)? (`alignment` `=` $alignment^)? attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "variadic of index:$dynamicSizes",
+      "variadic of index:$symbolOperands",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [
+      "Res:$memref"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @alloc_i128() {\n%m = memref.alloc() : memref<4xi128, 1>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/emulate-wide-int.mlir#L73",
+        "verified": true
+      },
+      {
+        "code": "func.func @lower_to_llvm() {\n%0 = memref.alloc() : memref<2048xi8>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/transform-ops.mlir#L668",
+        "verified": true
+      }
+    ]
+  },
+  "memref.alloca": {
+    "op_name": "memref.alloca",
+    "dialect": "memref",
+    "assembly_format": "`(`$dynamicSizes`)` (`` `[` $symbolOperands^ `]`)? (`alignment` `=` $alignment^)? attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "variadic of index:$dynamicSizes",
+      "variadic of index:$symbolOperands",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [
+      "Res:$memref"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @alloca() -> memref<4x8xf32> {\n%0 = memref.alloca() : memref<4x8xf32>\nreturn %0 : memref<4x8xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/flatten_memref.mlir#L289",
+        "verified": true
+      },
+      {
+        "code": "func.func @alloca_to_global_dynamic_shape(%arg0: index) {\n%alloca = memref.alloca(%arg0) : memref<?xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/transform-ops.mlir#L111",
+        "verified": true
+      }
+    ]
+  },
+  "memref.alloca_scope": {
+    "op_name": "memref.alloca_scope",
+    "dialect": "memref",
+    "assembly_format": "custom parser",
+    "operand_constraints": [],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_alloca_scope() {\nmemref.alloca_scope {\nmemref.alloca_scope.return\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L206",
+        "verified": true
+      }
+    ]
+  },
+  "memref.alloca_scope.return": {
+    "op_name": "memref.alloca_scope.return",
+    "dialect": "memref",
+    "assembly_format": "attr-dict ($results^ `:` type($results))?",
+    "operand_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_alloca_scope() {\nmemref.alloca_scope {\nmemref.alloca_scope.return\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L206",
+        "verified": true
+      }
+    ]
+  },
+  "memref.assume_alignment": {
+    "op_name": "memref.assume_alignment",
+    "dialect": "memref",
+    "assembly_format": "$memref `,` $alignment attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "AnyMemRef:$memref",
+      "32-bit signless integer attribute whose value is positive:$alignment"
+    ],
+    "result_constraints": [
+      "AnyMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @assume_alignment(%0: memref<4x4xf16>) {\n%1 = memref.assume_alignment %0, 16 : memref<4x4xf16>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L316",
+        "verified": true
+      },
+      {
+        "code": "func.func @fold_assume_alignment_chain(%0: memref<128xf32>) -> memref<128xf32> {\n%1 = memref.assume_alignment %0, 16 : memref<128xf32>\n%2 = memref.assume_alignment %1, 16 : memref<128xf32>\nreturn %2 : memref<128xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1665",
+        "verified": true
+      }
+    ]
+  },
+  "memref.atomic_rmw": {
+    "op_name": "memref.atomic_rmw",
+    "dialect": "memref",
+    "assembly_format": "$kind $value `,` $memref `[` $indices `]` attr-dict `:` `(` type($value) `,` type($memref) `)` `->` type($result)",
+    "operand_constraints": [
+      "AtomicRMWKindAttr:$kind",
+      "signless integer or floating-point:$value",
+      "the reference to read from and write to:$memref",
+      "variadic of index:$indices"
+    ],
+    "result_constraints": [
+      "signless integer or floating-point:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @atomic_rmw(%I: memref<10xf32>, %val: f32, %i : index) {\n%x = memref.atomic_rmw addf %val, %I[%i] : (f32, memref<10xf32>) -> f32\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L585",
+        "verified": true
+      },
+      {
+        "code": "func.func @atomicrmw_cast_fold(%arg0 : f32, %arg1 : memref<4xf32>, %c : index) {\n%v = memref.cast %arg1 : memref<4xf32> to memref<?xf32>\n%a = memref.atomic_rmw addf %arg0, %v[%c] : (f32, memref<?xf32>) -> f32\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L825",
+        "verified": true
+      }
+    ]
+  },
+  "memref.atomic_yield": {
+    "op_name": "memref.atomic_yield",
+    "dialect": "memref",
+    "assembly_format": "$result attr-dict `:` type($result)",
+    "operand_constraints": [
+      "AnyType:$result"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "memref.cast": {
+    "op_name": "memref.cast",
+    "dialect": "memref",
+    "assembly_format": "$source attr-dict `:` type($source) `to` type($dest)",
+    "operand_constraints": [
+      "AnyRankedOrUnrankedMemRef:$source"
+    ],
+    "result_constraints": [
+      "AnyRankedOrUnrankedMemRef:$dest"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_dealloc() {\n%0 = memref.alloc() : memref<2xf32>\n%1 = memref.cast %0 : memref<2xf32> to memref<*xf32>\nmemref.dealloc %1 : memref<*xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L197",
+        "verified": true
+      },
+      {
+        "code": "func.func @no_fold_of_store(%arg : memref<32xi8>, %holder: memref<memref<?xi8>>) {\n%0 = memref.cast %arg : memref<32xi8> to memref<?xi8>\nmemref.store %0, %holder[] : memref<memref<?xi8>>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L237",
+        "verified": true
+      }
+    ]
+  },
+  "memref.collapse_shape": {
+    "op_name": "memref.collapse_shape",
+    "dialect": "memref",
+    "assembly_format": "$src $reassociation attr-dict `:` type($src) `into` type($result)",
+    "operand_constraints": [
+      "AnyStridedMemRef:$src",
+      "IndexListArrayAttr:$reassociation"
+    ],
+    "result_constraints": [
+      "AnyStridedMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @collapse_shape_identity_fold(%arg0 : memref<5xi8>) -> memref<5xi8> {\n%0 = memref.collapse_shape %arg0 [[0]] : memref<5xi8> into memref<5xi8>\nreturn %0 : memref<5xi8>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L6",
+        "verified": true
+      },
+      {
+        "code": "func.func @collapse_shape_to_dynamic\n(%arg0: memref<?x?x?x4x?xf32>) -> memref<?x?x?xf32> {\n%0 = memref.collapse_shape %arg0 [[0], [1], [2, 3, 4]] :\nmemref<?x?x?x4x?xf32> into memref<?x?x?xf32>\nreturn %0 : memref<?x?x?xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L535",
+        "verified": true
+      }
+    ]
+  },
+  "memref.copy": {
+    "op_name": "memref.copy",
+    "dialect": "memref",
+    "assembly_format": "$source `,` $target attr-dict `:` type($source) `to` type($target)",
+    "operand_constraints": [
+      "the memref to copy from:$source",
+      "the memref to copy to:$target"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @self_copy(%m1: memref<?xf32>) {\nmemref.copy %m1, %m1 : memref<?xf32> to memref<?xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L850",
+        "verified": true
+      },
+      {
+        "code": "func.func @memref_copy_i4(%arg0: memref<32x128xi4, 1>, %arg1: memref<32x128xi4>) {\nmemref.copy %arg0, %arg1 : memref<32x128xi4, 1> to memref<32x128xi4>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/emulate-narrow-type.mlir#L686",
+        "verified": true
+      }
+    ]
+  },
+  "memref.dealloc": {
+    "op_name": "memref.dealloc",
+    "dialect": "memref",
+    "assembly_format": "$memref attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "Arg:$memref"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_dealloc() {\n%0 = memref.alloc() : memref<2xf32>\n%1 = memref.cast %0 : memref<2xf32> to memref<*xf32>\nmemref.dealloc %1 : memref<*xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L197",
+        "verified": true
+      },
+      {
+        "code": "func.func @func_alloc() {\n%mr0 = memref.alloc() : memref<2xf32>\n%mr1 = memref.alloc() : memref<2xf32>\nmemref.dealloc %mr0 : memref<2xf32>\nmemref.dealloc %mr1 : memref<2xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/transform-ops.mlir#L40",
+        "verified": true
+      }
+    ]
+  },
+  "memref.dim": {
+    "op_name": "memref.dim",
+    "dialect": "memref",
+    "assembly_format": "attr-dict $source `,` $index `:` type($source)",
+    "operand_constraints": [
+      "AnyNon0RankedOrUnrankedMemRef:$source",
+      "Index:$index"
+    ],
+    "result_constraints": [
+      "Index:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @dim_const(%m: memref<3x5xi32>) -> index {\n%c0 = arith.constant 0 : index\n%0 = memref.dim %m, %c0 : memref<3x5xi32>\nreturn %0 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/int-range-inference.mlir#L6",
+        "verified": true
+      },
+      {
+        "code": "func.func @dim_out_of_bounds(%m : memref<7x8xf32>) -> index {\n%idx = arith.constant 7 : index\n%0 = memref.dim %m, %idx : memref<7x8xf32>\nreturn %0 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/resolve-dim-ops.mlir#L7",
+        "verified": true
+      }
+    ]
+  },
+  "memref.distinct_objects": {
+    "op_name": "memref.distinct_objects",
+    "dialect": "memref",
+    "assembly_format": "$operands attr-dict `:` type($operands)",
+    "operand_constraints": [
+      "variadic of memref of any non-token type values:$operands"
+    ],
+    "result_constraints": [
+      "variadic of memref of any non-token type values:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @distinct_objects(%arg0: memref<?xf16>, %arg1: memref<?xf32>, %arg2: memref<?xf64>) -> (memref<?xf16>, memref<?xf32>, memref<?xf64>) {\n%1, %2, %3 = memref.distinct_objects %arg0, %arg1, %arg2 : memref<?xf16>, memref<?xf32>, memref<?xf64>\nreturn %1, %2, %3 : memref<?xf16>, memref<?xf32>, memref<?xf64>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L324",
+        "verified": true
+      }
+    ]
+  },
+  "memref.expand_shape": {
+    "op_name": "memref.expand_shape",
+    "dialect": "memref",
+    "assembly_format": "$src $reassociation `output_shape` custom<DynamicIndexList>($output_shape, $static_output_shape) attr-dict `:` type($src) `into` type($result)",
+    "operand_constraints": [
+      "AnyStridedMemRef:$src",
+      "IndexListArrayAttr:$reassociation",
+      "variadic of index:$output_shape",
+      "DenseI64ArrayAttr:$static_output_shape"
+    ],
+    "result_constraints": [
+      "AnyStridedMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @expand_shape(%m: memref<?xf32>, %sz0: index) -> memref<?x5xf32> {\n%0 = memref.expand_shape %m [[0, 1]] output_shape [%sz0, 5] : memref<?xf32> into memref<?x5xf32>\nreturn %0 : memref<?x5xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/runtime-verification.mlir#L12",
+        "verified": true
+      },
+      {
+        "code": "func.func @expand_shape_identity_fold(%arg0 : memref<5x4xi8>) -> memref<5x4xi8> {\n%0 = memref.expand_shape %arg0 [[0], [1]] output_shape [5, 4] : memref<5x4xi8> into memref<5x4xi8>\nreturn %0 : memref<5x4xi8>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L15",
+        "verified": true
+      }
+    ]
+  },
+  "memref.extract_aligned_pointer_as_index": {
+    "op_name": "memref.extract_aligned_pointer_as_index",
+    "dialect": "memref",
+    "assembly_format": "$source `:` type($source) `->` type(results) attr-dict",
+    "operand_constraints": [
+      "AnyRankedOrUnrankedMemRef:$source"
+    ],
+    "result_constraints": [
+      "Index:$aligned_pointer"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_extract_aligned_pointer(%src : memref<?xf32>) -> index {\n%0 = memref.extract_aligned_pointer_as_index %src : memref<?xf32> -> index\nreturn %0 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L650",
+        "verified": true
+      },
+      {
+        "code": "func.func @extract_aligned_pointer_as_index(%arg0: memref<f32>) -> index {\n%c = memref.subview %arg0[] [] [] : memref<f32> to memref<f32>\n%r = memref.extract_aligned_pointer_as_index %arg0: memref<f32> -> index\nreturn %r : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/expand-strided-metadata.mlir#L871",
+        "verified": true
+      }
+    ]
+  },
+  "memref.extract_strided_metadata": {
+    "op_name": "memref.extract_strided_metadata",
+    "dialect": "memref",
+    "assembly_format": "$source `:` type($source) `->` type(results) attr-dict",
+    "operand_constraints": [
+      "AnyStridedMemRef:$source"
+    ],
+    "result_constraints": [
+      "strided memref of any non-token type values of rank 0:$base_buffer",
+      "Index:$offset",
+      "variadic of index:$sizes",
+      "variadic of index:$strides"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @extract_strided_metadata_of_memory_space_cast_no_base(%base: memref<20xf32>)\n-> (index, index, index) {\n%memory_space_cast = memref.memory_space_cast %base : memref<20xf32> to memref<20xf32, 1>\n%base_buffer, %offset, %size, %stride = memref.extract_strided_metadata %memory_space_cast :\nmemref<20xf32, 1> -> memref<f32, 1>, index, index, index\nreturn %offset, %size, %stride : index, index, index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/expand-strided-metadata.mlir#L1424",
+        "verified": true
+      },
+      {
+        "code": "func.func @extract_strided_metadata_of_memory_space_cast(%base: memref<20xf32>)\n-> (memref<f32, 1>, index, index, index) {\n%memory_space_cast = memref.memory_space_cast %base : memref<20xf32> to memref<20xf32, 1>\n%base_buffer, %offset, %size, %stride = memref.extract_strided_metadata %memory_space_cast :\nmemref<20xf32, 1> -> memref<f32, 1>, index, index, index\nreturn %base_buffer, %offset, %size, %stride :\nmemref<f32, 1>, index, index, index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/expand-strided-metadata.mlir#L1402",
+        "verified": true
+      }
+    ]
+  },
+  "memref.generic_atomic_rmw": {
+    "op_name": "memref.generic_atomic_rmw",
+    "dialect": "memref",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "the reference to read from and write to:$memref",
+      "variadic of index:$indices"
+    ],
+    "result_constraints": [
+      "signless integer or floating-point:$result"
+    ],
+    "minimal_examples": []
+  },
+  "memref.get_global": {
+    "op_name": "memref.get_global",
+    "dialect": "memref",
+    "assembly_format": "$name `:` type($result) attr-dict",
+    "operand_constraints": [
+      "FlatSymbolRefAttr:$name"
+    ],
+    "result_constraints": [
+      "AnyStaticShapeMemRef:$result"
+    ],
+    "minimal_examples": []
+  },
+  "memref.global": {
+    "op_name": "memref.global",
+    "dialect": "memref",
+    "assembly_format": "($sym_visibility^)? (`constant` $constant^)? $sym_name `:` custom<GlobalMemrefOpTypeAndInitialValue>($type, $initial_value) (`alignment` `=` $alignment^)? attr-dict",
+    "operand_constraints": [
+      "SymbolNameAttr:$sym_name",
+      "string attribute:$sym_visibility",
+      "MemRefTypeAttr:$type",
+      "any attribute:$initial_value",
+      "UnitAttr:$constant",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "memref.load": {
+    "op_name": "memref.load",
+    "dialect": "memref",
+    "assembly_format": "$memref `[` $indices `]` oilist( `alignment` `(` $alignment `)` | `nontemporal` `(` custom<BoolAttr>($nontemporal) `)` | `invariant` `(` custom<BoolAttr>($invariant) `)` ) attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "the reference to load from:$memref",
+      "variadic of index:$indices",
+      "bool attribute:$nontemporal",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment",
+      "bool attribute:$invariant"
+    ],
+    "result_constraints": [
+      "AnyType:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @rank_zero_memref() -> i4 {\n%0 = memref.alloc() : memref<i4>\n%1 = memref.load %0[] : memref<i4>\nreturn %1 : i4\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/emulate-narrow-type.mlir#L180",
+        "verified": true
+      },
+      {
+        "code": "func.func @load_i128(%m: memref<4xi128, 1>) {\n%c0 = arith.constant 0 : index\n%v = memref.load %m[%c0] : memref<4xi128, 1>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/emulate-wide-int.mlir#L81",
+        "verified": true
+      }
+    ]
+  },
+  "memref.memory_space_cast": {
+    "op_name": "memref.memory_space_cast",
+    "dialect": "memref",
+    "assembly_format": "$source attr-dict `:` type($source) `to` type($dest)",
+    "operand_constraints": [
+      "AnyRankedOrUnrankedMemRef:$source"
+    ],
+    "result_constraints": [
+      "AnyRankedOrUnrankedMemRef:$dest"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @fold_trivial_memory_space_cast(%arg : memref<?xf32>) -> memref<?xf32> {\n%0 = memref.memory_space_cast %arg : memref<?xf32> to memref<?xf32>\nreturn %0 : memref<?xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1548",
+        "verified": true
+      },
+      {
+        "code": "func.func @memref_memory_space_cast(%src : memref<?xf32>) -> memref<?xf32, 1> {\n%dst = memref.memory_space_cast %src : memref<?xf32> to memref<?xf32, 1>\nreturn %dst : memref<?xf32, 1>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L656",
+        "verified": true
+      }
+    ]
+  },
+  "memref.prefetch": {
+    "op_name": "memref.prefetch",
+    "dialect": "memref",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "prefetch address:$memref",
+      "variadic of index:$indices",
+      "BoolAttr:$isWrite",
+      "32-bit signless integer attribute whose minimum value is 0 whose maximum value is 3:$localityHint",
+      "BoolAttr:$isDataCache"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @prefetch_from_memref(%input: memref<4x8xf32>, %row: index, %col: index) {\nmemref.prefetch %input[%row, %col], read, locality<3>, data : memref<4x8xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/flatten_memref.mlir#L403",
+        "verified": true
+      },
+      {
+        "code": "func.func @test_prefetch(%base : memref<8x8xf32>, %offset : index) {\n%c1 = arith.constant 1 : index\nmemref.prefetch %base[%offset, %c1], read, locality<3>, data\n: memref<8x8xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/extract-address-computations.mlir#L224",
+        "verified": true
+      }
+    ]
+  },
+  "memref.rank": {
+    "op_name": "memref.rank",
+    "dialect": "memref",
+    "assembly_format": "$memref attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "AnyRankedOrUnrankedMemRef:$memref"
+    ],
+    "result_constraints": [
+      "Index"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @fold_rank_memref(%arg0 : memref<?x?xf32>) -> (index) {\n%rank_0 = memref.rank %arg0 : memref<?x?xf32>\nreturn %rank_0 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L759",
+        "verified": true
+      },
+      {
+        "code": "func.func @rank(%t : memref<4x4x?xf32>) {\n%0 = \"memref.rank\"(%t) : (memref<4x4x?xf32>) -> index\n%1 = memref.rank %t : memref<4x4x?xf32>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L572",
+        "verified": true
+      }
+    ]
+  },
+  "memref.realloc": {
+    "op_name": "memref.realloc",
+    "dialect": "memref",
+    "assembly_format": "$source (`(` $dynamicResultSize^ `)`)? (`alignment` `=` $alignment^)? attr-dict `:` type($source) `to` type(results)",
+    "operand_constraints": [
+      "Arg:$source",
+      "index:$dynamicResultSize",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [
+      "Res"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_realloc_ds(%src : memref<?xf32>) -> memref<4xf32>{\n%0 = memref.realloc %src: memref<?xf32> to memref<4xf32>\nreturn %0 : memref<4xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L637",
+        "verified": true
+      },
+      {
+        "code": "func.func @memref_realloc_ss(%src : memref<2xf32>) -> memref<4xf32>{\n%0 = memref.realloc %src : memref<2xf32> to memref<4xf32>\nreturn %0 : memref<4xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L625",
+        "verified": true
+      }
+    ]
+  },
+  "memref.reinterpret_cast": {
+    "op_name": "memref.reinterpret_cast",
+    "dialect": "memref",
+    "assembly_format": "$source `to` `offset` `` `:` custom<DynamicIndexList>($offsets, $static_offsets) `` `,` `sizes` `` `:` custom<DynamicIndexList>($sizes, $static_sizes) `` `,` `strides` `` `:` custom<DynamicIndexList>($strides, $static_strides) attr-dict `:` type($source) `to` type($result)",
+    "operand_constraints": [
+      "Arg:$source",
+      "variadic of index:$offsets",
+      "variadic of index:$sizes",
+      "variadic of index:$strides",
+      "DenseI64ArrayAttr:$static_offsets",
+      "DenseI64ArrayAttr:$static_sizes",
+      "DenseI64ArrayAttr:$static_strides"
+    ],
+    "result_constraints": [
+      "AnyStridedMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @reinterpret_noop(%arg : memref<2x3x4xf32>) -> memref<2x3x4xf32> {\n%0 = memref.reinterpret_cast %arg to offset: [0], sizes: [2, 3, 4], strides: [12, 4, 1] : memref<2x3x4xf32> to memref<2x3x4xf32>\nreturn %0 : memref<2x3x4xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1158",
+        "verified": true
+      },
+      {
+        "code": "func.func @reinterpret_of_cast(%arg : memref<?xi8>, %size: index) -> memref<?xi8> {\n%0 = memref.cast %arg : memref<?xi8> to memref<5xi8>\n%1 = memref.reinterpret_cast %0 to offset: [0], sizes: [%size], strides: [1] : memref<5xi8> to memref<?xi8>\nreturn %1 : memref<?xi8>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1196",
+        "verified": true
+      }
+    ]
+  },
+  "memref.reshape": {
+    "op_name": "memref.reshape",
+    "dialect": "memref",
+    "assembly_format": "$source `(` $shape `)` attr-dict `:` functional-type(operands, results)",
+    "operand_constraints": [
+      "AnyRankedOrUnrankedMemRef:$source",
+      "dynamically-sized shape:$shape"
+    ],
+    "result_constraints": [
+      "AnyRankedOrUnrankedMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_reshape(%input: memref<*xf32>,\n%shape: memref<3xi32>) -> memref<?x?x8xf32> {\n%result = memref.reshape %input(%shape)\n: (memref<*xf32>, memref<3xi32>) -> memref<?x?x8xf32>\nreturn %result : memref<?x?x8xf32>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/expand-ops.mlir#L14",
+        "verified": true
+      },
+      {
+        "code": "func.func @dim_of_memref_reshape_i32(%arg0: memref<*xf32>, %arg1: memref<?xi32>)\n-> index {\n%c3 = arith.constant 3 : index\n%0 = memref.reshape %arg0(%arg1)\n: (memref<*xf32>, memref<?xi32>) -> memref<*xf32>\n%1 = memref.dim %0, %c3 : memref<*xf32>\nreturn %1 : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L304",
+        "verified": true
+      }
+    ]
+  },
+  "memref.store": {
+    "op_name": "memref.store",
+    "dialect": "memref",
+    "assembly_format": "$value `,` $memref `[` $indices `]` oilist( `alignment` `(` $alignment `)` | `nontemporal` `(` custom<BoolAttr>($nontemporal) `)` ) attr-dict `:` type($memref)",
+    "operand_constraints": [
+      "AnyType:$value",
+      "the reference to store to:$memref",
+      "variadic of index:$indices",
+      "bool attribute:$nontemporal",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @empty_else(%cond: i1, %v : memref<i1>) {\nscf.if %cond {\nmemref.store %cond, %v[] : memref<i1>\n} else {\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/canonicalize.mlir#L254",
+        "verified": true
+      },
+      {
+        "code": "func.func @rank_zero_memref_store(%arg0: i4) -> () {\n%0 = memref.alloc() : memref<i4>\nmemref.store %arg0, %0[] : memref<i4>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/emulate-narrow-type-non-atomic.mlir#L106",
+        "verified": true
+      }
+    ]
+  },
+  "memref.subview": {
+    "op_name": "memref.subview",
+    "dialect": "memref",
+    "assembly_format": "$source `` custom<DynamicIndexList>($offsets, $static_offsets) custom<DynamicIndexList>($sizes, $static_sizes) custom<DynamicIndexList>($strides, $static_strides) attr-dict `:` type($source) `to` type($result)",
+    "operand_constraints": [
+      "AnyMemRef:$source",
+      "variadic of index:$offsets",
+      "variadic of index:$sizes",
+      "variadic of index:$strides",
+      "DenseI64ArrayAttr:$static_offsets",
+      "DenseI64ArrayAttr:$static_sizes",
+      "DenseI64ArrayAttr:$static_strides"
+    ],
+    "result_constraints": [
+      "AnyMemRef:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @subview(%memref: memref<1xf32>, %offset: index) {\nmemref.subview %memref[%offset] [1] [1] :\nmemref<1xf32> to\nmemref<1xf32, strided<[1], offset: ?>>\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/runtime-verification.mlir#L23",
+        "verified": true
+      },
+      {
+        "code": "func.func @extract_aligned_pointer_as_index(%arg0: memref<f32>) -> index {\n%c = memref.subview %arg0[] [] [] : memref<f32> to memref<f32>\n%r = memref.extract_aligned_pointer_as_index %arg0: memref<f32> -> index\nreturn %r : index\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/expand-strided-metadata.mlir#L871",
+        "verified": true
+      }
+    ]
+  },
+  "memref.transpose": {
+    "op_name": "memref.transpose",
+    "dialect": "memref",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "AnyStridedMemRef:$in",
+      "AffineMapAttr:$permutation"
+    ],
+    "result_constraints": [
+      "AnyStridedMemRef"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @memref_transpose_map(%src : memref<?x?xf32>) -> memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>> {\n%dst = memref.transpose %src (i, j) -> (j, i) : memref<?x?xf32> to memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>>\nreturn %dst : memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L662",
+        "verified": true
+      },
+      {
+        "code": "func.func @memref_transpose_map_with_memory_space(%src : memref<?x?xf32, 1>) -> memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>, 1> {\n%dst = memref.transpose %src (i, j) -> (j, i) : memref<?x?xf32, 1> to memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>, 1>\nreturn %dst : memref<?x?xf32, affine_map<(d0, d1)[s0] -> (d1 * s0 + d0)>, 1>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/ops.mlir#L668",
+        "verified": true
+      }
+    ]
+  },
+  "memref.view": {
+    "op_name": "memref.view",
+    "dialect": "memref",
+    "assembly_format": "$source `[` $byte_shift `]` `` `[` $sizes `]` attr-dict `:` type($source) `to` type(results)",
+    "operand_constraints": [
+      "1D memref of 8-bit signless integer values:$source",
+      "Index:$byte_shift",
+      "variadic of index:$sizes"
+    ],
+    "result_constraints": [
+      "AnyMemRef"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @non_fold_view_non_zero_offset(%0: memref<128xi8>) -> memref<128xi8> {\n%c1 = arith.constant 1 : index\n%res = memref.view %0[%c1][] : memref<128xi8> to memref<128xi8>\nreturn %res : memref<128xi8>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1704",
+        "verified": true
+      },
+      {
+        "code": "func.func @fold_view_same_source_result_types(%0: memref<128xi8>) -> memref<128xi8> {\n%c0 = arith.constant 0 : index\n%res = memref.view %0[%c0][] : memref<128xi8> to memref<128xi8>\nreturn %res : memref<128xi8>\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/MemRef/canonicalize.mlir#L1692",
+        "verified": true
+      }
+    ]
+  },
+  "scf.condition": {
+    "op_name": "scf.condition",
+    "dialect": "scf",
+    "assembly_format": "`(` $condition `)` attr-dict ($args^ `:` type($args))?",
+    "operand_constraints": [
+      "I1:$condition",
+      "variadic of any non-token type:$args"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.while (%iv = %z) : (i64) -> i64 {\n  %go = arith.cmpi slt, %iv, %n : i64\n  scf.condition(%go) %iv : i64 } do { ^bb0(%i: i64):\n  %next = arith.addi %i, %one : i64\n  scf.yield %next : i64\n}\nreturn }",
+        "source_ref": "targets/ra_cmodel/docs/mlir_idioms.md",
+        "verified": true
+      }
+    ]
+  },
+  "scf.execute_region": {
+    "op_name": "scf.execute_region",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "UnitAttr:$no_inline"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type"
+    ],
+    "minimal_examples": []
+  },
+  "scf.for": {
+    "op_name": "scf.for",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "AnySignlessIntegerOrIndex:$lowerBound",
+      "AnySignlessIntegerOrIndex:$upperBound",
+      "AnySignlessIntegerOrIndex:$step",
+      "variadic of any non-token type:$initArgs",
+      "UnitAttr:$unsignedCmp"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.for %i = %z to %n step %one iter_args(%acc = %z) -> (i64) : i64 {\n  %next = arith.addi %acc, %i : i64\n  scf.yield %next : i64\n}\nreturn }",
+        "source_ref": "targets/ra_cmodel/docs/scf_idioms.md",
+        "verified": true
+      },
+      {
+        "code": "func.func @loop_unroll_and_jam_zero_trip_count() {\n%c0 = arith.constant 0 : index\nscf.for %arg0 = %c0 to %c0 step %c0 {\n%0 = arith.addi %arg0, %arg0 : index\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/transform-ops.mlir#L656",
+        "verified": true
+      }
+    ]
+  },
+  "scf.forall": {
+    "op_name": "scf.forall",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "variadic of index:$dynamicLowerBound",
+      "variadic of index:$dynamicUpperBound",
+      "variadic of index:$dynamicStep",
+      "DenseI64ArrayAttr:$staticLowerBound",
+      "DenseI64ArrayAttr:$staticUpperBound",
+      "DenseI64ArrayAttr:$staticStep",
+      "variadic of ranked tensor of any non-token type values:$outputs",
+      "Device Mapping array attribute:$mapping"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": []
+  },
+  "scf.forall.in_parallel": {
+    "op_name": "scf.forall.in_parallel",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "scf.if": {
+    "op_name": "scf.if",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "I1:$condition"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @empty_if1(%cond: i1) {\nscf.if %cond {\nscf.yield\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/canonicalize.mlir#L226",
+        "verified": true
+      },
+      {
+        "code": "func.func @empty_if2(%cond: i1) {\nscf.if %cond {\nscf.yield\n} else {\nscf.yield\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/canonicalize.mlir#L239",
+        "verified": true
+      }
+    ]
+  },
+  "scf.index_switch": {
+    "op_name": "scf.index_switch",
+    "dialect": "scf",
+    "assembly_format": "$arg attr-dict (`->` type($results)^)? custom<SwitchCases>($cases, $caseRegions) `\\n` `` `default` $defaultRegion",
+    "operand_constraints": [
+      "Index:$arg",
+      "DenseI64ArrayAttr:$cases"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": []
+  },
+  "scf.parallel": {
+    "op_name": "scf.parallel",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "variadic of index:$lowerBound",
+      "variadic of index:$upperBound",
+      "variadic of index:$step",
+      "variadic of any non-token type:$initVals",
+      "UnitAttr:$unsignedCmp"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @parallel_explicit_yield(\n%arg0: index, %arg1: index, %arg2: index) {\nscf.parallel (%i0) = (%arg0) to (%arg1) step (%arg2) {\nscf.reduce\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/ops.mlir#L137",
+        "verified": true
+      },
+      {
+        "code": "func.func @std_parallel_loop_unsigned(%arg0 : index, %arg1 : index,\n%arg2 : index) {\nscf.parallel unsigned (%i0) = (%arg0) to (%arg1) step (%arg2) {\nscf.reduce\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/ops.mlir#L445",
+        "verified": true
+      }
+    ]
+  },
+  "scf.reduce": {
+    "op_name": "scf.reduce",
+    "dialect": "scf",
+    "assembly_format": "(`(` $operands^ `:` type($operands) `)`)? $reductions attr-dict",
+    "operand_constraints": [
+      "variadic of any non-token type:$operands"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @parallel_explicit_yield(\n%arg0: index, %arg1: index, %arg2: index) {\nscf.parallel (%i0) = (%arg0) to (%arg1) step (%arg2) {\nscf.reduce\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/ops.mlir#L137",
+        "verified": true
+      },
+      {
+        "code": "func.func @std_parallel_loop_unsigned(%arg0 : index, %arg1 : index,\n%arg2 : index) {\nscf.parallel unsigned (%i0) = (%arg0) to (%arg1) step (%arg2) {\nscf.reduce\n}\nreturn\n}",
+        "source_ref": "llvm-project/mlir/test/Dialect/SCF/ops.mlir#L445",
+        "verified": true
+      }
+    ]
+  },
+  "scf.reduce.return": {
+    "op_name": "scf.reduce.return",
+    "dialect": "scf",
+    "assembly_format": "$result attr-dict `:` type($result)",
+    "operand_constraints": [
+      "AnyType:$result"
+    ],
+    "result_constraints": [],
+    "minimal_examples": []
+  },
+  "scf.while": {
+    "op_name": "scf.while",
+    "dialect": "scf",
+    "assembly_format": "custom parser",
+    "operand_constraints": [
+      "variadic of any non-token type:$inits"
+    ],
+    "result_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.while (%iv = %z) : (i64) -> i64 {\n  %go = arith.cmpi slt, %iv, %n : i64\n  scf.condition(%go) %iv : i64 } do { ^bb0(%i: i64):\n  %next = arith.addi %i, %one : i64\n  scf.yield %next : i64\n}\nreturn }",
+        "source_ref": "targets/ra_cmodel/docs/mlir_idioms.md",
+        "verified": true
+      }
+    ]
+  },
+  "scf.yield": {
+    "op_name": "scf.yield",
+    "dialect": "scf",
+    "assembly_format": "attr-dict ($results^ `:` type($results))?",
+    "operand_constraints": [
+      "variadic of any non-token type:$results"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.for %i = %z to %n step %one iter_args(%acc = %z) -> (i64) : i64 {\n  %next = arith.addi %acc, %i : i64\n  scf.yield %next : i64\n}\nreturn }",
+        "source_ref": "targets/ra_cmodel/docs/scf_idioms.md",
+        "verified": true
+      },
+      {
+        "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.while (%iv = %z) : (i64) -> i64 {\n  %go = arith.cmpi slt, %iv, %n : i64\n  scf.condition(%go) %iv : i64 } do { ^bb0(%i: i64):\n  %next = arith.addi %i, %one : i64\n  scf.yield %next : i64\n}\nreturn }",
+        "source_ref": "targets/ra_cmodel/docs/mlir_idioms.md",
+        "verified": true
+      }
+    ]
+  }
+}

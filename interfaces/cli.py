@@ -19,6 +19,7 @@ def main():
     commands = parser.add_subparsers(required=True)
     for cmd, tool in (
         ("target-info", "get_target_info"),
+        ("search-knowledge", "search_knowledge"),
         ("restore", "restore_run"),
         ("precheck", "precheck_kernel"),
         ("eval", "eval_kernel"),
@@ -28,12 +29,19 @@ def main():
         sub = commands.add_parser(cmd, argument_default=argparse.SUPPRESS)
         sub.set_defaults(tool=tool)
         sub.add_argument("--task", "--task-id", dest="task_id")
-        if cmd in ("target-info", "eval", "precheck"):
+        if cmd in ("target-info", "eval", "precheck", "search-knowledge"):
             sub.add_argument("--target", "--target-id", dest="target_id")
         if cmd == "target-info":
             sub.add_argument("--workload", dest="workload_id")
             sub.add_argument("--topic", dest="doc_topic")
+            sub.add_argument("--src", dest="source_path")
             sub.add_argument("--query", help="RA lesson keyword or MLIR operation")
+        elif cmd == "search-knowledge":
+            sub.add_argument("--query", required=True)
+            sub.add_argument("--kind")
+            sub.add_argument("--scope")
+            sub.add_argument("--dialect")
+            sub.add_argument("--top-k", type=int)
         elif cmd == "restore":
             sub.add_argument("--run", dest="run_id")
             sub.add_argument("--dest", dest="dest_path")

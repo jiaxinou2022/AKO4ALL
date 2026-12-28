@@ -1,0 +1,13 @@
+- {from_type_pattern: index, to_type_pattern: "i(32|64)", conversion_op: arith.index_cast, one_line_example: "%out = arith.index_cast %v : index to {dst}"}
+- {from_type_pattern: "i(32|64)", to_type_pattern: index, conversion_op: arith.index_cast, one_line_example: "%out = arith.index_cast %v : {src} to index"}
+- {from_type_pattern: i32, to_type_pattern: i64, conversion_op: arith.extsi, one_line_example: "%out = arith.extsi %v : i32 to i64", condition: signed}
+- {from_type_pattern: i32, to_type_pattern: i64, conversion_op: arith.extui, one_line_example: "%out = arith.extui %v : i32 to i64", condition: unsigned}
+- {from_type_pattern: i64, to_type_pattern: i32, conversion_op: arith.trunci, one_line_example: "%out = arith.trunci %v : i64 to i32", condition: check range}
+- from_type_pattern: '!llvm\.target<"riscv\.ztt\.acc",.*>'
+  to_type_pattern: '!llvm\.target<"riscv\.ztt\.matrix",.*>'
+  conversion_op: ame.mmov.m.a
+  one_line_example: '%out = ame.mmov.m.a %dst, %v : ({dst}, {src}) -> {dst}'
+  target: gem5_minor
+- {from_type_pattern: "i(8|16|32|64)", to_type_pattern: i1, conversion_op: arith.cmpi, one_line_example: "%out = arith.cmpi ne, %v, %zero : {src}", condition: nonzero}
+- {from_type_pattern: "i(8|16|32|64)", to_type_pattern: i1, conversion_op: llvm.icmp, one_line_example: '%out = llvm.icmp "ne" %v, %zero : {src}', condition: nonzero}
+- {from_type_pattern: i64, to_type_pattern: '!llvm\.ptr', conversion_op: llvm.getelementptr, one_line_example: '%out = llvm.getelementptr %base[%v] : (!llvm.ptr, i64) -> !llvm.ptr, i8', condition: "Byte offset relative to a valid input base. Never use llvm.inttoptr."}

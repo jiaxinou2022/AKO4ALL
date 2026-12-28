@@ -62,6 +62,10 @@ def record(task, mode, tool, args, result, duration):
     )
     if tool == "get_target_info" and "retrieved_cards" in result:
         row["retrieved_card_ids"] = [card["id"] for card in result["retrieved_cards"]]
+    if tool in ("get_target_info", "search_knowledge"):
+        lookup = result.get("knowledge", result)
+        if "matches" in lookup:
+            row["knowledge_ids"] = [c["id"] for c in lookup["matches"]]
     if not isinstance(row["hypothesis"], str):
         row["hypothesis"] = None
     if tool == "eval_kernel" and result.get("run_id"):

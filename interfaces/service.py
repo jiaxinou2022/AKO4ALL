@@ -13,6 +13,7 @@ from pathlib import Path
 
 from backends.registry import get_backend
 from core import diagnostics, profiler_service, run_store
+from core.knowledge import diagnostic_parser, index_store
 from backends.gem5.codegen import assembly
 from evaluation.ame_codegen_probe import diagnose
 from core.asm_analyzer import analyze_ame
@@ -30,7 +31,8 @@ from core.target_loader import (
 from evaluation.benchmark import gate
 from evaluation.benchmark.suite import Suite, public, public_catalog
 from core.target_loader import workload_target
-from core.target_guidance import retrieve, syntax_cards
+from core.target_guidance import dialect_rules, retrieve, syntax_cards
+from core.knowledge.schema import count_tokens
 from core.trace_logger import record
 from core.utilization import utilization
 
@@ -57,33 +59,85 @@ def survival(workload):
     )
 
 
+def _search(
+    query,
+    kind="all",
+    top_k=3,
+    target_id="ame_current",
+    scope=None,
+    dialect=None,
+    task_id="global",
+):
+    """Search local Buddy syntax or target hardware. Set target_id explicitly. Fuzzy results are suggestions."""
+    return index_store.search_knowledge(
+        query, kind, top_k, target=target_id, scope=scope, dialect=dialect
+    )
+
+
+def search_knowledge(
+    query,
+    kind="all",
+    top_k=3,
+    target_id="ame_current",
+    scope=None,
+    dialect=None,
+    task_id="global",
+):
+    return invoke("search_knowledge", locals())
+
+
 def _target(
     target_id="ame_current",
     doc_topic=None,
     task_id="global",
     workload_id=None,
     query=None,
+    source_path=None,
 ):
     """Read target rules first. For ra_cmodel pass workload_id for lessons or query an operation such as scf.for."""
     pack = workload_target(target_id, workload_id)
-    if query is not None and target_id != "ra_cmodel":
-        raise ValueError("query is supported only for ra_cmodel")
     guidance = {}
+    dialects = dialect_rules(pack, source_path, workload_id)
+    if dialects:
+        guidance["dialect_rules"] = dialects
     topic = doc_topic or ("soc" if "soc_profile" in pack["hardware_spec"] else "INDEX")
     scoped = target_id == "ra_cmodel" and topic == "experience" and workload_id
     if target_id == "ra_cmodel" and (query is not None or scoped or not doc_topic):
         guidance["retrieved_cards"] = retrieve(
             pack, workload_id, query=query, history=bool(scoped)
         )
+    if query is not None or doc_topic:
+        lookup = query or doc_topic
+        if scoped and not query:
+            lookup = " ".join(c["id"] for c in guidance["retrieved_cards"]) or topic
+        result = _search(lookup, target_id=target_id)
+        if scoped and not query:
+            ids = {c["id"] for c in guidance["retrieved_cards"]}
+            result["matches"] = [c for c in result["matches"] if c["id"] in ids]
+        guidance["knowledge"] = result
+    try:
+        doc = (
+            read_doc(target_id, topic)
+            if not scoped
+            else "See retrieved_cards for this workload and profile."
+        )
+    except (FileNotFoundError, ValueError):
+        doc = "Use knowledge.matches and suggested_terms to refine this topic."
+    else:
+        # A real legacy document is more useful than an unrelated spelling guess.
+        if not query and guidance.get("knowledge", {}).get("mode") == "fallback":
+            guidance.pop("knowledge")
     if target_id == "ame_current":
         hw = pack["hardware_spec"]
         hw["memory_hierarchy"].pop("SPM", None)
         hw["compute_units"].pop("vector", None)
-    return dict(
+    info = dict(
         status="ok",
         **(
             {"survival_card": survival(workload_id)}
-            if target_id == "ame_current" and workload_id != "rmsnorm"
+            if target_id == "ame_current"
+            and workload_id != "rmsnorm"
+            and (not source_path or "ame" in dialects)
             else {}
         ),
         targets=list_targets(),
@@ -112,11 +166,36 @@ def _target(
             if line[:1].isdigit()
         ][:4],
         extensions=pack["isa_manifest"]["extensions"],
-        doc="See retrieved_cards for this workload and profile."
-        if scoped
-        else read_doc(target_id, topic),
+        doc=doc,
         **guidance,
     )
+    if not doc_topic and not query:
+        # Default context has a fixed budget. Explicit searches are separate.
+        def size():
+            selected = {
+                k: info[k]
+                for k in (
+                    "dialect_rules",
+                    "survival_card",
+                    "retrieved_cards",
+                    "top_pitfalls",
+                )
+                if k in info
+            }
+            return count_tokens(json.dumps(selected, ensure_ascii=False))
+
+        if source_path and "ame" not in dialects and target_id == "ame_current":
+            info["top_pitfalls"] = info["top_pitfalls"][1:]
+        if "soc_profile" in pack["hardware_spec"] and workload_id == "ame_matmul":
+            info["top_pitfalls"] = [
+                info["top_pitfalls"][0],
+                "Only the trusted native leaf performs packed accesses.",
+            ]
+        while size() > 600 and info["top_pitfalls"]:
+            info["top_pitfalls"].pop()
+        while size() > 600 and info.get("retrieved_cards"):
+            info["retrieved_cards"].pop()
+    return info
 
 
 def _eval(
@@ -529,6 +608,19 @@ def _precheck(
                     data["codegen"] = {"pass": True}
                 except Exception as exc:
                     kind = "audit_fail"
+                    log = root / "build.log"
+                    stderr = (
+                        log.read_text(errors="replace") if log.is_file() else str(exc)
+                    )
+                    if diagnostic_parser.LOCATION.search(stderr):
+                        parsed = diagnostic_parser.parse(
+                            stderr, (folder / names[0]).read_text()
+                        )
+                        data["compiler_error"] = dict(
+                            line=parsed["line"],
+                            col=parsed["col"],
+                            **diagnostic_parser.feedback(parsed, target_id),
+                        )
                     data.update(
                         {"pass": False, "stage": "codegen", "reason": str(exc)[-500:]}
                     )
@@ -563,6 +655,16 @@ def _precheck(
                         ),
                     )
                 except (OSError, subprocess.SubprocessError) as exc:
+                    stderr = getattr(exc, "stderr", None) or str(exc)
+                    if isinstance(stderr, bytes):
+                        stderr = stderr.decode(errors="replace")
+                    if diagnostic_parser.LOCATION.search(stderr):
+                        parsed = diagnostic_parser.parse(stderr, src.read_text())
+                        data["compiler_error"] = dict(
+                            line=parsed["line"],
+                            col=parsed["col"],
+                            **diagnostic_parser.feedback(parsed, target_id),
+                        )
                     data["codegen_probe"] = dict(status="error", reason=str(exc)[:300])
                 if findings:
                     kind = "codegen_warning"
@@ -642,6 +744,7 @@ def _restore(task_id, run_id, dest_path):
 
 
 TOOLS = {
+    "search_knowledge": _search,
     "precheck_kernel": _precheck,
     "restore_run": _restore,
     "get_target_info": _target,
@@ -852,6 +955,7 @@ def get_target_info(
     task_id="global",
     workload_id=None,
     query=None,
+    source_path=None,
 ):
     return invoke("get_target_info", locals())
 

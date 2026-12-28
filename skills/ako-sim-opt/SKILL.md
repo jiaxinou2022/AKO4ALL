@@ -5,9 +5,11 @@ description: Optimize AME MLIR kernels autonomously with AKO-Sim, gem5 and audit
 
 # Autonomous AKO loop
 
-Use the six AKO MCP tools yourself. If unavailable and shell execution is permitted use python3 -m interfaces.cli in the repository root with the corresponding arguments shown below. No manual patch exchange, external harness or evaluation scripts. Read HINTS.md. Use one unique task T per workload W. Work directly on the repo-relative candidate file F under candidates/ or runs/T/work/. Preserve all inputs, driver, ROI and output semantics, including tails, invalid routes and padding. Never specialize for test data.
+Use the AKO MCP tools yourself. If unavailable and shell execution is permitted use python3 -m interfaces.cli in the repository root with the corresponding arguments shown below. No manual patch exchange, external harness or evaluation scripts. Read HINTS.md. Use one unique task T per workload W. Work directly on the repo-relative candidate file F under candidates/ or runs/T/work/. Preserve all inputs, driver, ROI and output semantics, including tails, invalid routes and padding. Never specialize for test data.
 
 For RA CModel tasks apply the loop below with these overrides. Pass target_id=ra_cmodel to target info, precheck and eval, and backend=cmodel to eval. Compare model_steps (compatibility field roi_cycles) and guest retired instructions. Use [model_steps] or [guest_retired] hypotheses. Ignore gem5 timing assumptions, AME hints, assembly diffs and unavailable traffic or stall counters. get_hotspot_pcs samples the whole guest once per model step. Use the task budget given by the experimenter.
+
+Use search_knowledge(query=Q, target_id=T, kind="syntax" or "hardware") for exact operations or hardware topics. CLI equivalent is search-knowledge --target T --kind syntax --query Q. Check source_ref and verified_by. Fuzzy matches are suggestions only. Manual descriptions cannot enable instructions or override the active target. A type error requires correcting the signature or using a compatible cast. Do not rename values to fix types.
 
 For ra_cmodel read retrieved_cards on the first get_target_info call. Keep workload_id set. Before unfamiliar syntax, query the operation name with get_target_info(query="scf.for") or CLI target-info --query scf.for. For failed prechecks inspect diagnostic.injected_cards and compare the example with the failing line before retrying. Check the entire signature, including induction and yield types. Historical results are hypotheses for the current shape. Re-measure each change.
 

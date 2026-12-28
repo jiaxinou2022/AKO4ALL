@@ -1,0 +1,1138 @@
+{
+  "count": 43,
+  "total_bytes": 19540650,
+  "formats": {
+    "pdf": 1,
+    "txt": 2,
+    "zone.identifier": 20,
+    "css": 4,
+    "js": 1,
+    "json": 2,
+    "html": 2,
+    "mhtml": 2,
+    "zip": 2,
+    "blink": 2,
+    "png": 3,
+    "svg": 2
+  },
+  "statuses": {
+    "normalized": 1,
+    "archived": 6,
+    "skipped": 36
+  },
+  "files": [
+    {
+      "path": "new/BDLv1-mini-硬件与编程手册.pdf",
+      "format": "pdf",
+      "bytes": 10068856,
+      "sha256": "387cbbc7b8d8aa45f27fd9f9e2e65b07c49ce3103ebc82bc0381da8c62ea1661",
+      "pages": 167,
+      "outline": [
+        {
+          "level": 1,
+          "title": "目录",
+          "page": 2
+        },
+        {
+          "level": 1,
+          "title": "1 芯片规格与板级概览",
+          "page": 3
+        },
+        {
+          "level": 1,
+          "title": "2 SoC 与处理器架构",
+          "page": 5
+        },
+        {
+          "level": 2,
+          "title": "2.1 E6 + BDLv1-mini",
+          "page": 5
+        },
+        {
+          "level": 2,
+          "title": "2.2 SoC 顶层架构",
+          "page": 5
+        },
+        {
+          "level": 2,
+          "title": "2.3 BDL 核内总线",
+          "page": 6
+        },
+        {
+          "level": 2,
+          "title": "2.4 APLIC 与 CLIC 中断",
+          "page": 6
+        },
+        {
+          "level": 2,
+          "title": "2.5 时钟",
+          "page": 7
+        },
+        {
+          "level": 2,
+          "title": "2.6 硬复位",
+          "page": 8
+        },
+        {
+          "level": 2,
+          "title": "2.7 软复位",
+          "page": 8
+        },
+        {
+          "level": 3,
+          "title": "2.7.1 SoC 系统",
+          "page": 8
+        },
+        {
+          "level": 3,
+          "title": "2.7.2 BDLv1-mini 核内",
+          "page": 9
+        },
+        {
+          "level": 2,
+          "title": "2.8 Boot 流程",
+          "page": 10
+        },
+        {
+          "level": 1,
+          "title": "3 存储层级",
+          "page": 11
+        },
+        {
+          "level": 2,
+          "title": "同步机制",
+          "page": 16
+        },
+        {
+          "level": 1,
+          "title": "4 指令规范",
+          "page": 17
+        },
+        {
+          "level": 2,
+          "title": "4.1 标量 RV64GCB",
+          "page": 17
+        },
+        {
+          "level": 2,
+          "title": "4.2 向量 RVV 与自定义扩展",
+          "page": 17
+        },
+        {
+          "level": 2,
+          "title": "4.3 矩阵 Ztt",
+          "page": 41
+        },
+        {
+          "level": 1,
+          "title": "5 软件可见 CSR",
+          "page": 71
+        },
+        {
+          "level": 2,
+          "title": "5.1 标量 CSR",
+          "page": 71
+        },
+        {
+          "level": 2,
+          "title": "5.2 向量 CSR",
+          "page": 71
+        },
+        {
+          "level": 2,
+          "title": "5.3 矩阵 CSR",
+          "page": 72
+        },
+        {
+          "level": 1,
+          "title": "6 SoC 地址映射",
+          "page": 73
+        },
+        {
+          "level": 1,
+          "title": "7 APB 与 MMIO 寄存器",
+          "page": 75
+        },
+        {
+          "level": 2,
+          "title": "7.1 SPM",
+          "page": 75
+        },
+        {
+          "level": 2,
+          "title": "7.2 Event APB",
+          "page": 80
+        },
+        {
+          "level": 2,
+          "title": "7.3 Matrix",
+          "page": 80
+        },
+        {
+          "level": 2,
+          "title": "7.4 Vector",
+          "page": 86
+        },
+        {
+          "level": 2,
+          "title": "7.5 DMA",
+          "page": 89
+        },
+        {
+          "level": 2,
+          "title": "7.6 PPMU",
+          "page": 89
+        },
+        {
+          "level": 2,
+          "title": "7.7 E6 config · SysCtrl",
+          "page": 90
+        },
+        {
+          "level": 2,
+          "title": "7.8 Event Debug",
+          "page": 91
+        },
+        {
+          "level": 2,
+          "title": "7.9 Boot ROM",
+          "page": 100
+        },
+        {
+          "level": 2,
+          "title": "7.10 GPIO0",
+          "page": 100
+        },
+        {
+          "level": 2,
+          "title": "7.11 GPIO1",
+          "page": 101
+        },
+        {
+          "level": 2,
+          "title": "7.12 UART0",
+          "page": 101
+        },
+        {
+          "level": 2,
+          "title": "7.13 UART1",
+          "page": 102
+        },
+        {
+          "level": 2,
+          "title": "7.14 I2C0",
+          "page": 102
+        },
+        {
+          "level": 2,
+          "title": "7.15 I2C1",
+          "page": 103
+        },
+        {
+          "level": 2,
+          "title": "7.16 CRU",
+          "page": 104
+        },
+        {
+          "level": 2,
+          "title": "7.17 DDR Controller",
+          "page": 105
+        },
+        {
+          "level": 2,
+          "title": "7.18 DDR PHY",
+          "page": 106
+        },
+        {
+          "level": 2,
+          "title": "7.19 GMAC0",
+          "page": 106
+        },
+        {
+          "level": 2,
+          "title": "7.20 GMAC1",
+          "page": 107
+        },
+        {
+          "level": 2,
+          "title": "7.21 Watchdog",
+          "page": 108
+        },
+        {
+          "level": 2,
+          "title": "7.22 QSPI0 Controller",
+          "page": 108
+        },
+        {
+          "level": 2,
+          "title": "7.23 QSPI1 Controller",
+          "page": 109
+        },
+        {
+          "level": 2,
+          "title": "7.24 Debug · 共享",
+          "page": 110
+        },
+        {
+          "level": 2,
+          "title": "7.25 CLIC · core0",
+          "page": 113
+        },
+        {
+          "level": 2,
+          "title": "7.26 APLIC · cfg0",
+          "page": 114
+        },
+        {
+          "level": 2,
+          "title": "7.27 CLINT · 共享",
+          "page": 115
+        },
+        {
+          "level": 2,
+          "title": "7.28 CLIC · core1",
+          "page": 115
+        },
+        {
+          "level": 2,
+          "title": "7.29 APLIC · cfg1",
+          "page": 116
+        },
+        {
+          "level": 2,
+          "title": "7.30 PPMU Profiler",
+          "page": 117
+        },
+        {
+          "level": 2,
+          "title": "7.31 SoC IRQ CSR",
+          "page": 118
+        },
+        {
+          "level": 2,
+          "title": "7.32 SYS DMA",
+          "page": 118
+        },
+        {
+          "level": 2,
+          "title": "7.33 SD / eMMC",
+          "page": 119
+        },
+        {
+          "level": 1,
+          "title": "8 软件开发注意事项",
+          "page": 120
+        },
+        {
+          "level": 1,
+          "title": "附录 A 后端版图示意",
+          "page": 121
+        },
+        {
+          "level": 1,
+          "title": "附录 B 模块与端口参考",
+          "page": 122
+        },
+        {
+          "level": 2,
+          "title": "B.1 处理器模块",
+          "page": 122
+        },
+        {
+          "level": 2,
+          "title": "B.2 SoC 模块与接口",
+          "page": 127
+        }
+      ],
+      "status": "normalized",
+      "destination": "cmodel",
+      "blocks": {
+        "paragraph": 2807,
+        "heading": 734,
+        "table": 318,
+        "code": 138
+      },
+      "joined_tables": 40,
+      "reason": "Current manual. Card-level routing and conflicts are decided against local target manifests."
+    },
+    {
+      "path": "old/BDLv1-mini/README.txt",
+      "format": "txt",
+      "bytes": 629,
+      "sha256": "e54d0d34d194cecaecac979d2bf95fe1ddce25e1a939a75cc0b8f86bf9f1a001",
+      "pages": null,
+      "outline": [],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/BDLv1-mini/README.txt:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini/assets/performance-tools.css",
+      "format": "css",
+      "bytes": 7868,
+      "sha256": "2a54ee1db6d7d201a237ff4f6a70022b9c7ca33146f38d78b658e63aee75432e",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/BDLv1-mini/assets/performance-tools.css:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini/assets/performance-tools.js",
+      "format": "js",
+      "bytes": 31444,
+      "sha256": "4204c652cf5da454e53e059891c4ef1ea817bb0755ab08e4bac5e5d7da04efe6",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/BDLv1-mini/assets/performance-tools.js:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini/export-info.json",
+      "format": "json",
+      "bytes": 1712,
+      "sha256": "0d490c3a1112deb4784d304ffbe0c3fc5486a4d272c7d4fcf012f7d5317efa97",
+      "pages": null,
+      "outline": [],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/BDLv1-mini/export-info.json:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini/index.html",
+      "format": "html",
+      "bytes": 2950601,
+      "sha256": "817c406d9621ac025813f6ec7278b5635e1c50307e3b6e004f2f619f462f7735",
+      "pages": null,
+      "outline": [
+        {
+          "line": 411,
+          "level": 2,
+          "title": "投片节点"
+        },
+        {
+          "line": 413,
+          "level": 1,
+          "title": "硬件详情"
+        },
+        {
+          "line": 419,
+          "level": 2,
+          "title": "芯片规格"
+        },
+        {
+          "line": 421,
+          "level": 3,
+          "title": "计算能力"
+        },
+        {
+          "line": 423,
+          "level": 4,
+          "title": "向量算力"
+        },
+        {
+          "line": 424,
+          "level": 4,
+          "title": "矩阵算力"
+        },
+        {
+          "line": 425,
+          "level": 3,
+          "title": "DDR 内存"
+        },
+        {
+          "line": 426,
+          "level": 3,
+          "title": "芯片架构"
+        },
+        {
+          "line": 428,
+          "level": 2,
+          "title": "全系统 PCB 示意图 概念示意图，非最终设计"
+        },
+        {
+          "line": 430,
+          "level": 3,
+          "title": "板级器件与接口"
+        },
+        {
+          "line": 430,
+          "level": 3,
+          "title": "当前效果图的范围"
+        },
+        {
+          "line": 437,
+          "level": 2,
+          "title": "E6+BDLv1-mini 架构"
+        },
+        {
+          "line": 592,
+          "level": 2,
+          "title": "存储层级"
+        },
+        {
+          "line": 597,
+          "level": 3,
+          "title": "BDL-v1-mini 存储层级图"
+        },
+        {
+          "line": 929,
+          "level": 4,
+          "title": "访存路径与指令"
+        },
+        {
+          "line": 945,
+          "level": 2,
+          "title": "指令规范"
+        },
+        {
+          "line": 958,
+          "level": 3,
+          "title": "标准 RVV 1.0 指令集规范"
+        },
+        {
+          "line": 967,
+          "level": 3,
+          "title": "类型描述符：Md 与 Ad"
+        },
+        {
+          "line": 971,
+          "level": 4,
+          "title": "Md · M 操作数类型"
+        },
+        {
+          "line": 979,
+          "level": 4,
+          "title": "Ad · ACC 累加器类型"
+        },
+        {
+          "line": 1003,
+          "level": 3,
+          "title": "向量指令图谱"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "配置"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "计算"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "访存"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "同步"
+        },
+        {
+          "line": 1003,
+          "level": 3,
+          "title": "矩阵指令图谱"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "配置"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "计算"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "访存"
+        },
+        {
+          "line": 1003,
+          "level": 4,
+          "title": "同步"
+        },
+        {
+          "line": 1011,
+          "level": 3,
+          "title": "Vector 扩展指令"
+        },
+        {
+          "line": 1018,
+          "level": 2,
+          "title": "CSR 列表"
+        },
+        {
+          "line": 1019,
+          "level": 3,
+          "title": "标量 CSR（RV64GCB）"
+        },
+        {
+          "line": 1022,
+          "level": 3,
+          "title": "E6 config · APB 寄存器"
+        },
+        {
+          "line": 1023,
+          "level": 3,
+          "title": "E6 私有外设 · MMIO 寄存器"
+        },
+        {
+          "line": 1025,
+          "level": 3,
+          "title": "向量 CSR（RVV）"
+        },
+        {
+          "line": 1025,
+          "level": 3,
+          "title": "矩阵 CSR（RVM）"
+        },
+        {
+          "line": 1031,
+          "level": 2,
+          "title": "注意事项"
+        },
+        {
+          "line": 1034,
+          "level": 3,
+          "title": "功能警告"
+        },
+        {
+          "line": 1039,
+          "level": 3,
+          "title": "入门须知"
+        },
+        {
+          "line": 1044,
+          "level": 3,
+          "title": "高手经验"
+        },
+        {
+          "line": 1054,
+          "level": 2,
+          "title": "后端布局"
+        },
+        {
+          "line": 1110,
+          "level": 2,
+          "title": "FPGA 性能采样"
+        },
+        {
+          "line": 1118,
+          "level": 3,
+          "title": "提交任务"
+        },
+        {
+          "line": 1165,
+          "level": 3,
+          "title": "任务队列"
+        },
+        {
+          "line": 1195,
+          "level": 3,
+          "title": "任务归档"
+        },
+        {
+          "line": 1219,
+          "level": 2,
+          "title": "北京时间 实时"
+        },
+        {
+          "line": 1220,
+          "level": 2,
+          "title": "当前查看方案"
+        },
+        {
+          "line": 1221,
+          "level": 2,
+          "title": "项目资料"
+        },
+        {
+          "line": 1223,
+          "level": 2,
+          "title": "指令导航"
+        },
+        {
+          "line": 1229,
+          "level": 3,
+          "title": "存储全局地址"
+        },
+        {
+          "line": 1254,
+          "level": 3,
+          "title": "指令 CSR"
+        },
+        {
+          "line": 1255,
+          "level": 2,
+          "title": "PCB 示意图（非最终设计）· 立体视角"
+        }
+      ],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/BDLv1-mini/index.html:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini/page.mhtml",
+      "format": "mhtml",
+      "bytes": 1086114,
+      "sha256": "d6190fc3123050d0b8d62da48685882d873b5f672ffb5c340a0ad0893e2ddf31",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy browser snapshot. Normalized sibling index.html instead."
+    },
+    {
+      "path": "old/BDLv1-mini/page.mhtml:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/BDLv1-mini (2).zip",
+      "format": "zip",
+      "bytes": 2063676,
+      "sha256": "a6aef94e5ada6721c5a3bf928788722571eed02616194e7b39d3cc9fef549202",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy archive. Expanded snapshot is inventoried separately. No extraction."
+    },
+    {
+      "path": "old/BDLv1-mini.zip",
+      "format": "zip",
+      "bytes": 2063676,
+      "sha256": "a6aef94e5ada6721c5a3bf928788722571eed02616194e7b39d3cc9fef549202",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy archive. Expanded snapshot is inventoried separately. No extraction."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/README.txt",
+      "format": "txt",
+      "bytes": 624,
+      "sha256": "7b0fec6354c7d381d63067309bf14e3fccd05bb4a3136f25554fcab0153618bc",
+      "pages": null,
+      "outline": [],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/README.txt:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/01b20bb94df07551_css-99cbcca7-4af2-44cc-b80a-d38c6c01fe8f_mhtml.blink",
+      "format": "blink",
+      "bytes": 207,
+      "sha256": "d9f33ef56073ff957a3b038e97bd7048d9f8d528caee97bd4bbc40960aaf9889",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/01b20bb94df07551_css-99cbcca7-4af2-44cc-b80a-d38c6c01fe8f_mhtml.blink:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/09a4aaed4e3292e3_index-domready.3e022997.css",
+      "format": "css",
+      "bytes": 27908,
+      "sha256": "937d6c46f0d1a411541903b5af941cdddbe8e40b069016bb7bf79a54fdb80a94",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/09a4aaed4e3292e3_index-domready.3e022997.css:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/117be24f626d77db_css-796b3cdf-f583-47e4-a375-578da46fce23_mhtml.blink",
+      "format": "blink",
+      "bytes": 207,
+      "sha256": "d9f33ef56073ff957a3b038e97bd7048d9f8d528caee97bd4bbc40960aaf9889",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/117be24f626d77db_css-796b3cdf-f583-47e4-a375-578da46fce23_mhtml.blink:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/35bff45576dc668f_e5db1b74c97b49b8426b8e841c552e14.png",
+      "format": "png",
+      "bytes": 4117,
+      "sha256": "62d35aacc549c0b4fccfec395790cb35929135ea333fbe8132df54332c3517d0",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/35bff45576dc668f_e5db1b74c97b49b8426b8e841c552e14.png:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/3db7e8bb9c9863f2_favicon.svg",
+      "format": "svg",
+      "bytes": 2138,
+      "sha256": "ab8b24d9c8863b8961221e3a64e349d7bc8d7a1f2d10ea5b96049ad1740efdba",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/3db7e8bb9c9863f2_favicon.svg:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/3f4c034e5721b011_4114111aa6d64c6a7383f625eab39c10.png",
+      "format": "png",
+      "bytes": 3377,
+      "sha256": "21f2cc4092f4df1549cb2a1dd3031bb316fe32ce7cbea585a0e149fb943a91f0",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/3f4c034e5721b011_4114111aa6d64c6a7383f625eab39c10.png:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/47bc85a5a6fc1fe4_index.css",
+      "format": "css",
+      "bytes": 381008,
+      "sha256": "19923357314e948c9f8d832394f52cfddfcaf9a43c7539fde4cad4cf92cbf73f",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/47bc85a5a6fc1fe4_index.css:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/6a5e4a8a75620d73_logo.svg",
+      "format": "svg",
+      "bytes": 90508,
+      "sha256": "1a673e3bdf04303717df8696fa111fe19d6e92bb8ded43ccd484456231fed84f",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/6a5e4a8a75620d73_logo.svg:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/adc6c897f6534429_theme-gitea-auto.css",
+      "format": "css",
+      "bytes": 24094,
+      "sha256": "fe59e648c75ae11360838d32134045be249d288e45cf62d9fc825ab53e5206c9",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/adc6c897f6534429_theme-gitea-auto.css:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/c701791c90ead899_favicon.png",
+      "format": "png",
+      "bytes": 4335,
+      "sha256": "cbe472b55c0b2f2e57db58e991fc457e136fbaf246f54aaf7631ff089c76344f",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy presentation asset, excluded from technical text."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/assets/c701791c90ead899_favicon.png:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/export-report.json",
+      "format": "json",
+      "bytes": 697,
+      "sha256": "c098ea1a6089abca6583785b3c8fd5f3d233dd5eaab9e3b06905711bc6369548",
+      "pages": null,
+      "outline": [],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/export-report.json:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/index.html",
+      "format": "html",
+      "bytes": 73225,
+      "sha256": "7dce974fc38fa71703a3b5de8570b90d1559a9d6fcb913004db9821cff4ccc0b",
+      "pages": null,
+      "outline": [
+        {
+          "line": 349,
+          "level": 2,
+          "title": "2 发布 13 Git 标签"
+        },
+        {
+          "line": 385,
+          "level": 4,
+          "title": "BDL-mini systemC v0.3.1 · 31a9b3e / E6 OS 稳定"
+        },
+        {
+          "line": 435,
+          "level": 1,
+          "title": "BDL-mini systemC v0.3.1：E6 裸机与 OS"
+        },
+        {
+          "line": 438,
+          "level": 2,
+          "title": "本版 RTL 来源与变化"
+        },
+        {
+          "line": 495,
+          "level": 2,
+          "title": "解压和检查"
+        },
+        {
+          "line": 502,
+          "level": 2,
+          "title": "启动 E6 OS"
+        },
+        {
+          "line": 509,
+          "level": 2,
+          "title": "运行自己的程序"
+        },
+        {
+          "line": 519,
+          "level": 2,
+          "title": "Profiler波形"
+        },
+        {
+          "line": 537,
+          "level": 2,
+          "title": "RTL自动更新"
+        },
+        {
+          "line": 539,
+          "level": 2,
+          "title": "范围"
+        }
+      ],
+      "status": "archived",
+      "destination": "archive_unimplemented",
+      "reason": "Superseded export or its metadata, excluded from active blocks."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/index.html:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/page.mhtml",
+      "format": "mhtml",
+      "bytes": 653629,
+      "sha256": "b047d93f49dd07c2a592e7fc0ff68cbfc8f24dcd5cf5a1eee75f00a11eab35b5",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Legacy browser snapshot. Normalized sibling index.html instead."
+    },
+    {
+      "path": "old/ra-mini-systemc-v0.3.1/page.mhtml:Zone.Identifier",
+      "format": "zone.identifier",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pages": null,
+      "outline": [],
+      "status": "skipped",
+      "destination": "skip",
+      "reason": "Windows download metadata"
+    }
+  ]
+}

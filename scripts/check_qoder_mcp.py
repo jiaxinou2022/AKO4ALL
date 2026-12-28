@@ -57,6 +57,7 @@ def check():
     names = {x["name"] for x in replies[2]["tools"]}
     assert names == {
         "get_target_info",
+        "search_knowledge",
         "eval_kernel",
         "precheck_kernel",
         "restore_run",

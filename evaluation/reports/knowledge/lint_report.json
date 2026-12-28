@@ -1,0 +1,27 @@
+{
+  "files": 3,
+  "total": 41,
+  "targets": {
+    "unimplemented_archive": 19,
+    "cmodel": 21,
+    "common": 1
+  },
+  "scopes": {
+    "isa_semantics": 26,
+    "hw_microarch": 4,
+    "memory_hierarchy": 5,
+    "sync_and_state": 6
+  },
+  "verified_by": {
+    "doc_unverified": 41
+  },
+  "page_bounds_checked": true,
+  "active_ids": 22,
+  "body_tokens": {
+    "min": 115,
+    "max": 193,
+    "in_100_400": 41
+  },
+  "errors": [],
+  "passed": true
+}
