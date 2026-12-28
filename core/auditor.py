@@ -65,7 +65,14 @@ def audit_source(folder, manifest):
             r"(?:%[\w.]+\s*=\s*arith\.constant\s+-?\d+[^\n]*\n\s*){40,}", code
         ):
             raise ValueError("suspicious literal result table")
-        if not re.search(r"llvm\.load|\.mls\.", code):
+        if "Ztt-v0.7-signed-i8" in manifest.get("extensions", []):
+            if not re.search(r"func\.call\s+@ako_ztt\(", code):
+                raise ValueError("native path requires func.call @ako_ztt")
+            if re.search(
+                r"@(?!(?:ako_ztt|ako_kernel)\b)|llvm\.(?:store|load|inttoptr)", code
+            ):
+                raise ValueError("use only the approved Ztt leaf for packed accesses")
+        elif not re.search(r"llvm\.load|\.mls\.", code):
             raise ValueError("no input load")
 
 

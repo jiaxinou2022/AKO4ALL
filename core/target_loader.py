@@ -82,6 +82,44 @@ def workload_target(target_id, workload_id):
         if workload_id == "ame_matmul":
             tc.update(source_files=["matmul.mlir"])
             pack["isa_manifest"]["inputs"] = {"matmul.mlir": ["a", "b"]}
+        profile = os.environ.get("AKO_RA_PROFILE", "runtime")
+        if profile == "runtime":
+            return pack
+        if profile not in ("soc1", "soc2", "soc4"):
+            raise ValueError("AKO_RA_PROFILE must be runtime, soc1, soc2 or soc4")
+        native = workload_id == "ame_matmul"
+        harts = int(profile[-1]) if native else 1
+        runner = (
+            Path(
+                os.environ.get("AKO_SOC_BUILD", ROOT / "runs/cmodel-soc/build")
+            ).resolve()
+            / "ako-soc-runner"
+        )
+        base = "backends/cmodel/soc/"
+        tc.update(
+            build=["bash", base + "build.sh"],
+            roi_driver=base + "driver.S",
+            linker_script=base + "link.ld",
+        )
+        tc["trusted_sha256"].update(
+            json.loads((TARGETS / target_id / "soc/trusted.json").read_text())
+        )
+        tc["simulators"]["cmodel"] = dict(
+            engine="KmhSoc::step",
+            profile=profile,
+            harts=str(harts),
+            runner=str(runner),
+            sha256=digest(runner) if runner.is_file() else "missing",
+        )
+        pack["hardware_spec"]["soc_profile"] = dict(
+            mode=profile,
+            active_hart_limit=harts,
+            ppmu="page 0 CPU awake",
+            prepacked=native,
+        )
+        if native:
+            tc["source_dir"] = "targets/ra_cmodel/soc"
+            pack["isa_manifest"]["extensions"].append("Ztt-v0.7-signed-i8")
         return pack
     if workload_id == "sf_row":
         from core.auditor import digest

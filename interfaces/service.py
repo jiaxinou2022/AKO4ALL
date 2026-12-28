@@ -98,7 +98,10 @@ def _target(
             if line[:1].isdigit()
         ][:4],
         extensions=pack["isa_manifest"]["extensions"],
-        doc=read_doc(target_id, doc_topic or "INDEX"),
+        doc=read_doc(
+            target_id,
+            doc_topic or ("soc" if "soc_profile" in pack["hardware_spec"] else "INDEX"),
+        ),
     )
 
 
@@ -239,6 +242,26 @@ def _eval(
                 summary[field] = asm[field]
         stage = "functional"
         check = asdict(sim.verify_functional(build.elf_path, spec))
+        profile = pack["hardware_spec"].get("soc_profile")
+        if check["passed"] and profile and profile["prepacked"]:
+            # Force one hart past a 32-row Ztt block. With the normal 16
+            # tiles on four harts an erroneous second address is never used.
+            edge = 8 * profile["active_hart_limit"] + 1
+            folder = root / "next_block"
+            check = asdict(
+                sim._simulate(
+                    build.elf_path, dict(spec, shapes=[edge]), folder, 60, seed=113
+                )
+            )
+            summary["next_block_check"] = dict(
+                tiles=edge,
+                passed=check["passed"],
+                input_sha256=digest(folder / "input.bin"),
+            )
+            if not check["passed"]:
+                summary["reason"] = (
+                    "Ztt next-block failure: step 8 advances the tile index itself. Check per-tile byte offsets."
+                )
         check["pass"] = check.pop("passed")
         summary["correctness"] = check
         if check["pass"]:
@@ -311,10 +334,19 @@ def _eval(
                     wall_seconds=round(sim_run.wall_seconds, 4),
                 ),
             )
+            if "soc" in metrics.memory:
+                summary["soc_counters"] = metrics.memory["soc"]
             if parent:
                 summary.update(feedback(summary, prior, parent, pack["hardware_spec"]))
             else:
-                summary["workload_profile"] = perf_shape_profile(suite)
+                shape = summary["workload_profile"] = perf_shape_profile(suite)
+                if "soc" in metrics.memory and workload_id == "ame_matmul":
+                    from backends.cmodel.soc.backend import partition
+
+                    limit = pack["hardware_spec"]["soc_profile"]["active_hart_limit"]
+                    shape["tiles_by_hart"] = [
+                        hi - lo for lo, hi in partition(shape["tiles"], limit)
+                    ]
             summary.update(
                 profiler_service.comparison(
                     root, summary, asdict(metrics), parent, baseline

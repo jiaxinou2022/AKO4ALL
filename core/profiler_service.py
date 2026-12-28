@@ -10,6 +10,7 @@ from core.target_loader import workload_target
 from evaluation.benchmark.suite import Suite
 
 ACTIONS = {
+    "get_hart_counters",
     "get_isa_mix",
     "get_memory_hierarchy",
     "get_stall_breakdown",
@@ -146,6 +147,8 @@ def comparison(root, summary, data, parent, baseline):
                 },
             },
         )
+        if "soc" in data.get("memory", {}):
+            result["soc_counters"] = data["memory"]["soc"]
         return result
     if parent and result["vs_direct_parent"]["cycles_delta"] > 0:
         fetch = result["causal_counters"]["fetch_bytes"]["delta"]
@@ -232,7 +235,7 @@ def query(task_id, request_json):
                 model_steps_delta=change["roi_cycles"],
                 guest_retired_delta=change["instructions"],
             )
-    elif action in ("get_hotspot_pcs", "get_pipeline_window"):
+    elif action in ("get_hotspot_pcs", "get_hart_counters", "get_pipeline_window"):
         if pack != workload_target(summary["target_id"], summary["workload_id"]) or (
             read(root / "workload_spec.json") != Suite(summary["workload_id"]).spec
         ):

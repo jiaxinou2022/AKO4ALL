@@ -1,0 +1,206 @@
+{
+  "workload": "ame_matmul",
+  "baseline": 730,
+  "best": 444,
+  "best_run": "20261228T061444276899-91815ca8",
+  "ranking": "accepted_best",
+  "validation": "passed",
+  "validation_reason": "released",
+  "boundary_rejected": [
+    "20261228T061522981324-99371647"
+  ],
+  "best_source_sha256": {
+    "matmul.mlir": "14d906f8624478b2e1c979dfdc87dd67fa4103c651c62f3c46237c4b31f8f08b"
+  },
+  "speedup": 1.6441441441441442,
+  "evaluations": 3,
+  "compile_rate": 1.0,
+  "audit_rate": 1.0,
+  "functional_rate": 1.0,
+  "acceptance_rate": 0.6666666666666666,
+  "acceptance_checks": 3,
+  "profile_rate": 1.0,
+  "model_profile_rate": 0.6666666666666666,
+  "model_actions": {
+    "get_hart_counters": 1,
+    "get_hotspot_pcs": 2,
+    "diff_runs": 2
+  },
+  "model_rounds": 3,
+  "backend": "cmodel",
+  "timing_unit": "model_steps",
+  "actions": {
+    "get_hart_counters": 1,
+    "get_hotspot_pcs": 2,
+    "diff_runs": 2
+  },
+  "invalid_request_rate": 0.0,
+  "saved_timing_runs": 0,
+  "hypothesis_hit_rate": 1.0,
+  "tagged_trials": 2,
+  "clients": [
+    "qoder"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "mcp"
+  ],
+  "history": [
+    {
+      "run_id": "20261228T061225433040-fd47558a",
+      "parent_run_id": null,
+      "origin": "model",
+      "hypothesis": "baseline",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 730,
+      "target_decreased": null,
+      "instructions": 659,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      }
+    },
+    {
+      "run_id": "20261228T061444276899-91815ca8",
+      "parent_run_id": "20261228T061225433040-fd47558a",
+      "origin": "model",
+      "hypothesis": "[model_steps] ako_ztt per-call prologue (sd s3,0x8(sp) ~60 steps, addi sp ~39 steps per call, 16 calls) dominates; batching 4 tiles per hart into one rows=16 call cuts calls 16->4 and removes 12 prologues: model_steps 730-><=540 (-25%), guest_retired 659-><=420, per-hart ztt_load 12-><=6. Risk: rows>4 internal row layout may not match tile-contiguous layout; oracle decides.",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 444,
+      "target_decreased": true,
+      "instructions": 399,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      },
+      "before": 730,
+      "after": 444
+    },
+    {
+      "run_id": "20261228T061522981324-99371647",
+      "parent_run_id": "20261228T061444276899-91815ca8",
+      "origin": "model",
+      "hypothesis": "[guest_retired] Replace divsi/remsi plus a second tail loop with a single scf.for of constant step 8 using rem=tiles-i and rows=minsi(rem,8)*4. Saves one ~9-cycle division and one loop setup per hart: guest_retired 399-><=365, model_steps 444-><=428 (~-3%). Per-call rows unchanged (16 for 4 local tiles).",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 429,
+      "target_decreased": true,
+      "instructions": 355,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      },
+      "before": 399,
+      "after": 355
+    }
+  ],
+  "delta_effective_compute_util": null,
+  "delta_roofline_efficiency": null,
+  "noop_eval_count": 0,
+  "auto_parent_diff_coverage": 1.0,
+  "regression_hints": 0,
+  "regression_responses": 0,
+  "regression_response_rate": null,
+  "effective_eval_count": 3,
+  "precheck_calls": 7,
+  "precheck_caught_errors": 4,
+  "ame_register_transfer_count": 0,
+  "codegen_warning_count": 0,
+  "syntax_retry_count": 4,
+  "compile_fail_rate": 0.0,
+  "compile_fail_count": 0,
+  "source_audit_rejections": 0,
+  "functional_fail_count": 0,
+  "time_spent_on_syntax_vs_perf": {
+    "syntax_s": 0.848,
+    "evaluation_s": 1.929
+  },
+  "autonomy_check": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 21,
+    "logged_calls": 21,
+    "agent_prechecks": 7,
+    "agent_profiles": 5,
+    "agent_restores": 3,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 1.0,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

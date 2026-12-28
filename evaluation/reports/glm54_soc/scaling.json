@@ -1,0 +1,240 @@
+[
+  {
+    "task": "glm54-soc-ztt-c",
+    "run": "20261228T061225433040-fd47558a",
+    "elf_sha256": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+    "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "runner_sha256": "6d5f2eafd0a4757889e102cb6321714b591f2908bffae8584ffcc657d7746c55",
+    "timing_unit": "model_steps",
+    "profiles": {
+      "1": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 525,
+            "halt_step": 2443,
+            "ppmu_awake": 2443,
+            "rvv": 0,
+            "ztt_load": 48,
+            "ztt_mma": 16,
+            "ztt_store": 16
+          }
+        ],
+        "spm_transport": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 2443,
+        "guest_retired": 525
+      },
+      "2": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 285,
+            "halt_step": 1261,
+            "ppmu_awake": 1261,
+            "rvv": 0,
+            "ztt_load": 24,
+            "ztt_mma": 8,
+            "ztt_store": 8
+          },
+          {
+            "hart": 1,
+            "retired": 285,
+            "halt_step": 1250,
+            "ppmu_awake": 1250,
+            "rvv": 0,
+            "ztt_load": 24,
+            "ztt_mma": 8,
+            "ztt_store": 8
+          }
+        ],
+        "spm_transport": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 1261,
+        "guest_retired": 570
+      },
+      "4": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 165,
+            "halt_step": 672,
+            "ppmu_awake": 672,
+            "rvv": 0,
+            "ztt_load": 12,
+            "ztt_mma": 4,
+            "ztt_store": 4
+          },
+          {
+            "hart": 1,
+            "retired": 165,
+            "halt_step": 694,
+            "ppmu_awake": 694,
+            "rvv": 0,
+            "ztt_load": 12,
+            "ztt_mma": 4,
+            "ztt_store": 4
+          },
+          {
+            "hart": 2,
+            "retired": 165,
+            "halt_step": 730,
+            "ppmu_awake": 730,
+            "rvv": 0,
+            "ztt_load": 12,
+            "ztt_mma": 4,
+            "ztt_store": 4
+          },
+          {
+            "hart": 3,
+            "retired": 164,
+            "halt_step": 657,
+            "ppmu_awake": 657,
+            "rvv": 0,
+            "ztt_load": 12,
+            "ztt_mma": 4,
+            "ztt_store": 4
+          }
+        ],
+        "spm_transport": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 730,
+        "guest_retired": 659
+      }
+    }
+  },
+  {
+    "task": "glm54-soc-ztt-d",
+    "run": "20261228T061551356288-7949b05e",
+    "elf_sha256": "017f37b34c5b4cb3668c47adf008357339986afd7c24f4ff300a75ffbf066981",
+    "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+    "runner_sha256": "6d5f2eafd0a4757889e102cb6321714b591f2908bffae8584ffcc657d7746c55",
+    "timing_unit": "model_steps",
+    "profiles": {
+      "1": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 124,
+            "halt_step": 632,
+            "ppmu_awake": 632,
+            "rvv": 0,
+            "ztt_load": 6,
+            "ztt_mma": 2,
+            "ztt_store": 2
+          }
+        ],
+        "spm_transport": {
+          "requests": 146,
+          "physical_reads": 146,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 632,
+        "guest_retired": 124
+      },
+      "2": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 88,
+            "halt_step": 450,
+            "ppmu_awake": 450,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          },
+          {
+            "hart": 1,
+            "retired": 88,
+            "halt_step": 465,
+            "ppmu_awake": 465,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          }
+        ],
+        "spm_transport": {
+          "requests": 146,
+          "physical_reads": 146,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 465,
+        "guest_retired": 176
+      },
+      "4": {
+        "harts": [
+          {
+            "hart": 0,
+            "retired": 86,
+            "halt_step": 378,
+            "ppmu_awake": 378,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          },
+          {
+            "hart": 1,
+            "retired": 86,
+            "halt_step": 422,
+            "ppmu_awake": 422,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          },
+          {
+            "hart": 2,
+            "retired": 86,
+            "halt_step": 427,
+            "ppmu_awake": 427,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          },
+          {
+            "hart": 3,
+            "retired": 85,
+            "halt_step": 364,
+            "ppmu_awake": 364,
+            "rvv": 0,
+            "ztt_load": 3,
+            "ztt_mma": 1,
+            "ztt_store": 1
+          }
+        ],
+        "spm_transport": {
+          "requests": 148,
+          "physical_reads": 148,
+          "physical_writes": 64
+        },
+        "ppmu_spm_slot172": null,
+        "ppmu_rvm_slot64": null,
+        "model_steps": 427,
+        "guest_retired": 343
+      }
+    }
+  }
+]

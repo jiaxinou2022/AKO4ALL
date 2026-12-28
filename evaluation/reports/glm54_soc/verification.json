@@ -1,0 +1,492 @@
+{
+  "ztt-c": {
+    "baseline": {
+      "run": "20261228T061225433040-fd47558a",
+      "checks": {
+        "acceptance": 19,
+        "release": 19
+      },
+      "elf_sha256": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 165,
+          "halt_step": 672,
+          "ppmu_awake": 672,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 1,
+          "retired": 165,
+          "halt_step": 694,
+          "ppmu_awake": 694,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 2,
+          "retired": 165,
+          "halt_step": 730,
+          "ppmu_awake": 730,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 3,
+          "retired": 164,
+          "halt_step": 657,
+          "ppmu_awake": 657,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        }
+      ],
+      "spm_transport": {
+        "requests": 160,
+        "physical_reads": 160,
+        "physical_writes": 64
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 730,
+      "guest_retired": 659
+    },
+    "candidate": {
+      "run": "20261228T061444276899-91815ca8",
+      "checks": {
+        "acceptance": 19,
+        "release": 19
+      },
+      "elf_sha256": "a6f8883082b8b4f5f9b1a0d5d074a8e70d739447331233ef4fef91393fbeabf6",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 100,
+          "halt_step": 395,
+          "ppmu_awake": 395,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 1,
+          "retired": 100,
+          "halt_step": 439,
+          "ppmu_awake": 439,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 2,
+          "retired": 100,
+          "halt_step": 444,
+          "ppmu_awake": 444,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 3,
+          "retired": 99,
+          "halt_step": 381,
+          "ppmu_awake": 381,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        }
+      ],
+      "spm_transport": {
+        "requests": 148,
+        "physical_reads": 148,
+        "physical_writes": 64
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 444,
+      "guest_retired": 399
+    },
+    "boundary": {
+      "tiles_17_random": [
+        801,
+        452
+      ],
+      "tiles_17_diagonal": [
+        801,
+        452
+      ],
+      "tiles_1_random": [
+        208,
+        236
+      ],
+      "tiles_1_diagonal": [
+        208,
+        236
+      ],
+      "tiles_8_random": [
+        406,
+        307
+      ],
+      "tiles_8_diagonal": [
+        406,
+        307
+      ],
+      "tiles_9_random": [
+        503,
+        327
+      ],
+      "tiles_9_diagonal": [
+        503,
+        327
+      ],
+      "tiles_7_random": [
+        384,
+        293
+      ],
+      "tiles_7_diagonal": [
+        384,
+        293
+      ],
+      "tiles_15_random": [
+        704,
+        410
+      ],
+      "tiles_15_diagonal": [
+        704,
+        410
+      ],
+      "tiles_256_random": [
+        9839,
+        3622
+      ],
+      "tiles_256_diagonal": [
+        9839,
+        3622
+      ]
+    }
+  },
+  "ztt-d": {
+    "baseline": {
+      "run": "20261228T061252196191-3458c730",
+      "checks": {
+        "acceptance": 19,
+        "release": 19
+      },
+      "elf_sha256": "b4c8f5426c14de4ec5dd05a870c71b678a79052f6776a96230e61a1496f54dfa",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 165,
+          "halt_step": 672,
+          "ppmu_awake": 672,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 1,
+          "retired": 165,
+          "halt_step": 694,
+          "ppmu_awake": 694,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 2,
+          "retired": 165,
+          "halt_step": 730,
+          "ppmu_awake": 730,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        },
+        {
+          "hart": 3,
+          "retired": 164,
+          "halt_step": 657,
+          "ppmu_awake": 657,
+          "rvv": 0,
+          "ztt_load": 12,
+          "ztt_mma": 4,
+          "ztt_store": 4
+        }
+      ],
+      "spm_transport": {
+        "requests": 160,
+        "physical_reads": 160,
+        "physical_writes": 64
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 730,
+      "guest_retired": 659
+    },
+    "candidate": {
+      "run": "20261228T061551356288-7949b05e",
+      "checks": {
+        "acceptance": 19,
+        "release": 19
+      },
+      "elf_sha256": "017f37b34c5b4cb3668c47adf008357339986afd7c24f4ff300a75ffbf066981",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 86,
+          "halt_step": 378,
+          "ppmu_awake": 378,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 1,
+          "retired": 86,
+          "halt_step": 422,
+          "ppmu_awake": 422,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 2,
+          "retired": 86,
+          "halt_step": 427,
+          "ppmu_awake": 427,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        },
+        {
+          "hart": 3,
+          "retired": 85,
+          "halt_step": 364,
+          "ppmu_awake": 364,
+          "rvv": 0,
+          "ztt_load": 3,
+          "ztt_mma": 1,
+          "ztt_store": 1
+        }
+      ],
+      "spm_transport": {
+        "requests": 148,
+        "physical_reads": 148,
+        "physical_writes": 64
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 427,
+      "guest_retired": 343
+    },
+    "boundary": {
+      "tiles_17_random": [
+        801,
+        447
+      ],
+      "tiles_17_diagonal": [
+        801,
+        447
+      ],
+      "tiles_1_random": [
+        208,
+        227
+      ],
+      "tiles_1_diagonal": [
+        208,
+        227
+      ],
+      "tiles_8_random": [
+        406,
+        298
+      ],
+      "tiles_8_diagonal": [
+        406,
+        298
+      ],
+      "tiles_9_random": [
+        503,
+        318
+      ],
+      "tiles_9_diagonal": [
+        503,
+        318
+      ],
+      "tiles_7_random": [
+        384,
+        284
+      ],
+      "tiles_7_diagonal": [
+        384,
+        284
+      ],
+      "tiles_15_random": [
+        704,
+        401
+      ],
+      "tiles_15_diagonal": [
+        704,
+        401
+      ],
+      "tiles_256_random": [
+        9839,
+        3809
+      ],
+      "tiles_256_diagonal": [
+        9839,
+        3809
+      ]
+    }
+  },
+  "expand": {
+    "baseline": {
+      "run": "20261228T061608432884-7c46a852",
+      "checks": {
+        "acceptance": 25,
+        "release": 25
+      },
+      "elf_sha256": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 1181,
+          "halt_step": 2942,
+          "ppmu_awake": 2942,
+          "rvv": 47,
+          "ztt_load": 0,
+          "ztt_mma": 0,
+          "ztt_store": 0
+        }
+      ],
+      "spm_transport": {
+        "requests": 51,
+        "physical_reads": 51,
+        "physical_writes": 31
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 2942,
+      "guest_retired": 1181
+    },
+    "candidate": {
+      "run": "20261228T061855430157-5246209b",
+      "checks": {
+        "acceptance": 25,
+        "release": 25
+      },
+      "elf_sha256": "6d1862ba3e4c17bce655f916fd9756051b64924f6924e7b5cf0892358f3bdca1",
+      "harts": [
+        {
+          "hart": 0,
+          "retired": 346,
+          "halt_step": 1250,
+          "ppmu_awake": 1250,
+          "rvv": 52,
+          "ztt_load": 0,
+          "ztt_mma": 0,
+          "ztt_store": 0
+        }
+      ],
+      "spm_transport": {
+        "requests": 36,
+        "physical_reads": 36,
+        "physical_writes": 22
+      },
+      "ppmu_spm_slot172": null,
+      "ppmu_rvm_slot64": null,
+      "model_steps": 1250,
+      "guest_retired": 346
+    },
+    "boundary": {
+      "width_7_sequential": [
+        965,
+        1088
+      ],
+      "width_7_shuffled": [
+        965,
+        1088
+      ],
+      "width_7_front_pad": [
+        965,
+        1088
+      ],
+      "width_67_sequential": [
+        2228,
+        1773
+      ],
+      "width_67_shuffled": [
+        2228,
+        1773
+      ],
+      "width_67_front_pad": [
+        2228,
+        1773
+      ],
+      "width_65_sequential": [
+        2042,
+        1773
+      ],
+      "width_65_shuffled": [
+        2042,
+        1773
+      ],
+      "width_65_front_pad": [
+        2042,
+        1773
+      ],
+      "width_64_sequential": [
+        1883,
+        1577
+      ],
+      "width_64_shuffled": [
+        1883,
+        1577
+      ],
+      "width_64_front_pad": [
+        1883,
+        1577
+      ],
+      "width_63_sequential": [
+        2942,
+        1250
+      ],
+      "width_63_shuffled": [
+        2942,
+        1250
+      ],
+      "width_63_front_pad": [
+        2942,
+        1250
+      ],
+      "width_1_sequential": [
+        407,
+        566
+      ],
+      "width_1_shuffled": [
+        407,
+        566
+      ],
+      "width_1_front_pad": [
+        407,
+        566
+      ]
+    }
+  }
+}

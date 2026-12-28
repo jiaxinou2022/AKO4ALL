@@ -274,6 +274,8 @@ def public_trace(root, path):
                         guest_retired=perf["instructions"],
                     )
                 for k in (
+                    "next_block_check",
+                    "soc_counters",
                     "vs_direct_parent",
                     "vs_initial_baseline",
                     "causal_counters",

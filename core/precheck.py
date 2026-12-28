@@ -38,6 +38,21 @@ HINTS = {
 }
 
 
+def hint(kind, line, message):
+    """Small parser hints derived from raw Buddy failures, never evaluated as input."""
+    if "scf.while" in line and ("type" in message or "->" in message):
+        return "Use scf.while (%iv = %z) : (i64) -> i64 { ... } do { ... }"
+    if "iter_args" in line and "expected" in message:
+        return "Use iter_args(%v = %z) -> (i64) : i64 for i64 state and IV."
+    if "scf.for" in line and "expects different" in message:
+        return "For an i64 IV put : i64 after the result types. Default is index."
+    if "arith.cmpi" in line and "expected ','" in message:
+        return "Put a comma after the predicate: arith.cmpi sgt, %x, %y : i64"
+    if "alignment" in message and ("llvm.load" in line or "llvm.store" in line):
+        return "Use <alignment = 1> for byte rows, before the type colon."
+    return HINTS[kind]
+
+
 def classify(message):
     s = message.lower()
     if s.startswith("unclosed "):
@@ -91,7 +106,9 @@ def check(source_path, pack, archive=None):
                 snippet_3lines=[
                     line.strip()[:72] for line in lines[max(0, n - 2) : n + 1]
                 ],
-                quick_fix_hint=HINTS[kind],
+                quick_fix_hint=hint(
+                    kind, "\n".join(lines[max(0, n - 2) : n]), message
+                ),
             )
             if not errors and note:
                 err["note"] = dict(

@@ -1,5 +1,7 @@
 # 在 AKO4ALL 上运行 RA CModel
 
+下文为默认 runtime 模式。原生 Ztt、PPMU 与四核协同请见 [SoC 模式](RA_SOC.md)。
+
 `ra_cmodel` 目标使用发行包 v1.0.0 的 `ra_cmodel/model/operator_testing.md` 裸机接口。
 `KmhSoc` 使用默认 StandardV1 配置，启动单个 hart，执行 RV64 ELF。
 这个入口可在缺少 `soc` 子模块的源代码包上独立构建。没有运行整机 RTL、Linux/QEMU 或另附的 SystemC Fast 演示程序。

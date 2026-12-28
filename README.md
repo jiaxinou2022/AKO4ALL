@@ -2,6 +2,7 @@
 
 本分支在原 GPU 工作流旁新增可审计的算子模拟评测。入口见 [AGENTS.md](AGENTS.md) 和 [优化流程](skills/ako-sim-opt/SKILL.md)。
 
+- [原生 Ztt、PPMU 与多核运行指南](docs/RA_SOC.md) · [GLM-5.4 多轮实验与陷阱](evaluation/reports/glm54_soc/README.md)
 - [RA CModel 接入与计量](docs/RA_CMODEL.md) · [Windows Qoder GLM-5.4 自主实验](evaluation/reports/glm54_cmodel/README.md)
 - [GLM-5.4 自主优化 v3 与 v2 对比](evaluation/reports/glm54_v3/README.md) · [v3 框架验收](evaluation/reports/optimizer_v3/README.md)
 - [优化器 v2 实验报告](evaluation/reports/glm54_post_benchmark_review.md) · [固定布局对照](docs/baseline_inventory.md) · [MinorCPU 周期统计与补丁](docs/minor_counters.md)

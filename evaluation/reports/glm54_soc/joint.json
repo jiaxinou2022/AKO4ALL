@@ -1,0 +1,57 @@
+{
+  "synthetic": {
+    "items": [
+      {
+        "workload": "expand_tail",
+        "target": "ra_cmodel",
+        "backend": "cmodel",
+        "timing_unit": "model_steps",
+        "task": "glm54-soc-expand",
+        "run": "20261228T061855430157-5246209b",
+        "baseline_run": "20261228T061608432884-7c46a852",
+        "source": "12550201d3a4b08f0a448a1f2d8317840ec9e49bb9e6391028065bb7f7b87745",
+        "source_files": {
+          "source/expand_to_fused.mlir": "4d1a69e9d5ef0c3150ec1dd6c7fac0060fb85c713bb8e5278b4e0001044fff5f"
+        },
+        "input": {
+          "adapter": "moe_expand_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+        "baseline": 2942,
+        "cycles": 1250,
+        "abi_source": "33531f0f8f674b46435c72f1eb934e026dd0ae8e1b7f2b7e5f45cd90cc0b38ce"
+      },
+      {
+        "workload": "ame_matmul",
+        "target": "ra_cmodel",
+        "backend": "cmodel",
+        "timing_unit": "model_steps",
+        "task": "glm54-soc-ztt-d",
+        "run": "20261228T061551356288-7949b05e",
+        "baseline_run": "20261228T061252196191-3458c730",
+        "source": "12550201d3a4b08f0a448a1f2d8317840ec9e49bb9e6391028065bb7f7b87745",
+        "source_files": {
+          "source/matmul.mlir": "ea54293d5c1c724b40c8c701e8c234aaaab8aa85865c23676e33f5f19ea58250"
+        },
+        "input": {
+          "adapter": "ame_matmul_v1",
+          "origin": "synthetic",
+          "slice_policy": null,
+          "version": 1,
+          "conversion_version": 1
+        },
+        "input_sha256": "e14cfd01f0d6cf7bdbd05eeb2c80027bef386051697df0d6dde3b69805919ef5",
+        "baseline": 730,
+        "cycles": 427,
+        "abi_source": "f1e567e5d58408c8247ddb8c99d89f2c0d05924f1ad6567ab2c2777444b27370"
+      }
+    ],
+    "geomean": 2.0059209778939535,
+    "regression_limit": 0.02,
+    "passed": true
+  }
+}

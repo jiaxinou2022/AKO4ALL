@@ -88,3 +88,9 @@ Status values: improved / no-change / regression / failed.
 - 独立搜索每项 3 次有效计时。展开用 RVV 复制和清零，6,109 → 3,670 → 2,935 步。两版搜索结果的字节对齐声明不完整，补一次 GLM 修正复测后仍为 2,935 步，验收只采用修正版。
 - 矩阵乘提升共享 B、展开行列，14,263 → 2,973 → 2,700 步。向量广播两次预检失败后恢复，采用标量方案。
 - 联合发布复测通过。展开短行 1 和 7 字节各增加 57 步，后续优先检查短行分支。计量限于 KmhSoc 启动至空闲的模型步。[实验报告](evaluation/reports/glm54_cmodel/README.md)
+
+## 2026-12-28 · KmhSoc 原生 Ztt、PPMU 与多核实验
+
+- 两次预实验定位 A 行距错误。修复后 Windows Qoder 的 GLM-5.4 在两个独立会话完成 3 项任务、9 次计时。矩阵 C 的 429 步版本验收失败，回退到 444 步并增加 8H+1 块检查。
+- 矩阵 D 四核 730 → 431 → 427 步。同 ELF 单核、双核、四核分别为 632、465、427 步。单核展开 2,942 → 1,997 → 1,250 步，但 16 字节短行退化 70.8%。保留独立候选。
+- [实验及复验数据](evaluation/reports/glm54_soc/README.md) · [经验与陷阱](targets/ra_cmodel/docs/experience.md) · [运行指南](docs/RA_SOC.md)

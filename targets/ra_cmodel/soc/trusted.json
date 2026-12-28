@@ -1,0 +1,10 @@
+{
+  "backends/cmodel/soc/attach.cmake": "d9aeab446f5ce3c8fc56e6b2289e6dd32002a01e1faa7f5024f2f338bd8681d9",
+  "backends/cmodel/soc/backend.py": "6267ef13a4aac50e523cdaa00a9f9906a61f1dfe9db138cfc89598612fd6b1ea",
+  "backends/cmodel/soc/build.sh": "0685e98624c19759a3249086551758aa3b870cfea9a790c612b5e0967b5f5335",
+  "backends/cmodel/soc/build_runner.sh": "f53f2a92d1843d96e624d8f82ef83e111f0f04d50a93cc2c9822b080d570589a",
+  "backends/cmodel/soc/driver.S": "aa70b62289638fa8bbde80c823f101ed495b2d78b5b81ef279dea5c8b83d6f65",
+  "backends/cmodel/soc/link.ld": "d827373fc8cc437184f0f5179e2e686b882722b93a5369123d14d8e4050a320e",
+  "backends/cmodel/soc/runner.cpp": "c5255e601513afe426d09991b57c408060478f6d59d25854d90915ca1e51baa3",
+  "backends/cmodel/soc/ztt.S": "c6312d2d3bfc756cf1214525691b4e096a119fd239507f7dcdd375df7503ba93"
+}

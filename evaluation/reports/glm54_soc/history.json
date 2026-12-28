@@ -1,0 +1,341 @@
+[
+  {
+    "task": "glm54-soc-ztt-a",
+    "tool_calls": {
+      "get_target_info": 3,
+      "precheck_kernel": 2,
+      "eval_kernel": 2,
+      "query_profile": 2
+    },
+    "failures": {
+      "functional_fail": 1
+    },
+    "trials": [
+      {
+        "run": "20261228T060913677134-d0612677",
+        "parent": null,
+        "workload": "ame_matmul",
+        "config": "8f20a595f94775ac27307df8de53951b6f724639bb6e492db9be8a902ef86daf",
+        "verdict": "unverified",
+        "outcome": "changed build, configuration or suite",
+        "model_steps": 697,
+        "retired": 643,
+        "awake": [
+          651,
+          686,
+          697,
+          636
+        ],
+        "rvv": 0,
+        "mma": 16,
+        "spm": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061022627255-42e7653f",
+        "parent": "20261228T060913677134-d0612677",
+        "workload": "ame_matmul",
+        "config": "8f20a595f94775ac27307df8de53951b6f724639bb6e492db9be8a902ef86daf",
+        "verdict": "failed",
+        "outcome": "functional",
+        "first_byte": 64
+      }
+    ]
+  },
+  {
+    "task": "glm54-soc-ztt-b",
+    "tool_calls": {
+      "get_target_info": 2,
+      "precheck_kernel": 2,
+      "eval_kernel": 2,
+      "query_profile": 2,
+      "restore_run": 1
+    },
+    "failures": {
+      "functional_fail": 1
+    },
+    "trials": [
+      {
+        "run": "20261228T060953443916-02061a0f",
+        "parent": null,
+        "workload": "ame_matmul",
+        "config": "8f20a595f94775ac27307df8de53951b6f724639bb6e492db9be8a902ef86daf",
+        "verdict": "unverified",
+        "outcome": "changed build, configuration or suite",
+        "model_steps": 697,
+        "retired": 643,
+        "awake": [
+          651,
+          686,
+          697,
+          636
+        ],
+        "rvv": 0,
+        "mma": 16,
+        "spm": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061041291469-54da521b",
+        "parent": "20261228T060953443916-02061a0f",
+        "workload": "ame_matmul",
+        "config": "8f20a595f94775ac27307df8de53951b6f724639bb6e492db9be8a902ef86daf",
+        "verdict": "failed",
+        "outcome": "functional",
+        "first_byte": 64
+      }
+    ]
+  },
+  {
+    "task": "glm54-soc-ztt-c",
+    "tool_calls": {
+      "get_target_info": 3,
+      "precheck_kernel": 7,
+      "eval_kernel": 3,
+      "query_profile": 5,
+      "restore_run": 3
+    },
+    "failures": {
+      "while_signature": 2,
+      "cmpi_comma": 2
+    },
+    "trials": [
+      {
+        "run": "20261228T061225433040-fd47558a",
+        "parent": null,
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 730,
+        "retired": 659,
+        "awake": [
+          672,
+          694,
+          730,
+          657
+        ],
+        "rvv": 0,
+        "mma": 16,
+        "spm": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061444276899-91815ca8",
+        "parent": "20261228T061225433040-fd47558a",
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 444,
+        "retired": 399,
+        "awake": [
+          395,
+          439,
+          444,
+          381
+        ],
+        "rvv": 0,
+        "mma": 4,
+        "spm": {
+          "requests": 148,
+          "physical_reads": 148,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061522981324-99371647",
+        "parent": "20261228T061444276899-91815ca8",
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "failed",
+        "outcome": "acceptance",
+        "model_steps": 429,
+        "retired": 355,
+        "awake": [
+          380,
+          424,
+          429,
+          366
+        ],
+        "rvv": 0,
+        "mma": 4,
+        "spm": {
+          "requests": 148,
+          "physical_reads": 148,
+          "physical_writes": 64
+        }
+      }
+    ]
+  },
+  {
+    "task": "glm54-soc-ztt-d",
+    "tool_calls": {
+      "get_target_info": 3,
+      "precheck_kernel": 4,
+      "eval_kernel": 3,
+      "query_profile": 5,
+      "restore_run": 1
+    },
+    "failures": {
+      "while_signature": 1
+    },
+    "trials": [
+      {
+        "run": "20261228T061252196191-3458c730",
+        "parent": null,
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 730,
+        "retired": 659,
+        "awake": [
+          672,
+          694,
+          730,
+          657
+        ],
+        "rvv": 0,
+        "mma": 16,
+        "spm": {
+          "requests": 160,
+          "physical_reads": 160,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061344920801-6ab0a9c1",
+        "parent": "20261228T061252196191-3458c730",
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "unverified",
+        "outcome": "pending acceptance",
+        "model_steps": 431,
+        "retired": 375,
+        "awake": [
+          382,
+          426,
+          431,
+          368
+        ],
+        "rvv": 0,
+        "mma": 4,
+        "spm": {
+          "requests": 148,
+          "physical_reads": 148,
+          "physical_writes": 64
+        }
+      },
+      {
+        "run": "20261228T061551356288-7949b05e",
+        "parent": "20261228T061344920801-6ab0a9c1",
+        "workload": "ame_matmul",
+        "config": "507752764a470fd8683c771416834e9cebb5036b8a5e3e64bba03f9f07a204ec",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 427,
+        "retired": 343,
+        "awake": [
+          378,
+          422,
+          427,
+          364
+        ],
+        "rvv": 0,
+        "mma": 4,
+        "spm": {
+          "requests": 148,
+          "physical_reads": 148,
+          "physical_writes": 64
+        }
+      }
+    ]
+  },
+  {
+    "task": "glm54-soc-expand",
+    "tool_calls": {
+      "get_target_info": 2,
+      "precheck_kernel": 7,
+      "eval_kernel": 3,
+      "query_profile": 6,
+      "restore_run": 3
+    },
+    "failures": {
+      "iter_args_syntax": 1,
+      "induction_type": 3,
+      "missing_scf_topic": 1
+    },
+    "trials": [
+      {
+        "run": "20261228T061608432884-7c46a852",
+        "parent": null,
+        "workload": "expand_tail",
+        "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 2942,
+        "retired": 1181,
+        "awake": [
+          2942
+        ],
+        "rvv": 47,
+        "mma": 0,
+        "spm": {
+          "requests": 51,
+          "physical_reads": 51,
+          "physical_writes": 31
+        }
+      },
+      {
+        "run": "20261228T061721438916-c045830f",
+        "parent": "20261228T061608432884-7c46a852",
+        "workload": "expand_tail",
+        "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+        "verdict": "unverified",
+        "outcome": "pending acceptance",
+        "model_steps": 1997,
+        "retired": 428,
+        "awake": [
+          1997
+        ],
+        "rvv": 62,
+        "mma": 0,
+        "spm": {
+          "requests": 66,
+          "physical_reads": 66,
+          "physical_writes": 40
+        }
+      },
+      {
+        "run": "20261228T061855430157-5246209b",
+        "parent": "20261228T061721438916-c045830f",
+        "workload": "expand_tail",
+        "config": "3588c11b376c34c1459efd00538e66d00b4daa7a374a618486d893c2fbf4d81a",
+        "verdict": "passed",
+        "outcome": "released",
+        "model_steps": 1250,
+        "retired": 346,
+        "awake": [
+          1250
+        ],
+        "rvv": 52,
+        "mma": 0,
+        "spm": {
+          "requests": 36,
+          "physical_reads": 36,
+          "physical_writes": 22
+        }
+      }
+    ]
+  }
+]

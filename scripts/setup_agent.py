@@ -40,6 +40,8 @@ def server_config(client, windows=None, model=None):
     cmd = interpreter()
     args = [str(ROOT / "interfaces/mcp_server.py")]
     env = {"AKO_CLIENT": client}
+    if os.getenv("AKO_RA_PROFILE"):
+        env["AKO_RA_PROFILE"]=os.environ["AKO_RA_PROFILE"]
     if model:
         env.update(
             AKO_MODEL=model,

@@ -15,4 +15,8 @@ def get_backend(name, pack):
         and "guard_trace_end_tick" in pack["toolchain"]["simulators"][name]
     ):
         return LongTraceGem5(pack)
+    if name == "cmodel" and pack.get("hardware_spec", {}).get("soc_profile"):
+        from backends.cmodel.soc.backend import SocBackend
+
+        return SocBackend(pack)
     return BACKENDS[name](pack)
