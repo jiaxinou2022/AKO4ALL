@@ -1,0 +1,174 @@
+{
+  "glm54-rag-2": {
+    "trials": [
+      {
+        "run": "20261228T073017659737-bcf87927",
+        "steps": {
+          "primary": 2942,
+          "short_lt16": 965,
+          "short_16_31": 1414,
+          "mid_32_63": 1481,
+          "long_ge64": 1883
+        },
+        "gate_status": "passed",
+        "promoted_to_best": true
+      },
+      {
+        "run": "20261228T073139171334-ebb874a7",
+        "steps": {
+          "primary": 1981,
+          "short_lt16": 1003,
+          "short_16_31": 1132,
+          "mid_32_63": 1885,
+          "long_ge64": 2275
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      },
+      {
+        "run": "20261228T073227172369-8b6f4d14",
+        "steps": {
+          "primary": 1229,
+          "short_lt16": 1070,
+          "short_16_31": null,
+          "mid_32_63": 1183,
+          "long_ge64": 1535
+        },
+        "gate_status": "incorrect_output",
+        "promoted_to_best": false
+      }
+    ],
+    "original_selected": "20261228T073227172369-8b6f4d14",
+    "after_scan": "20261228T073139171334-ebb874a7",
+    "simulated_best": "20261228T073017659737-bcf87927"
+  },
+  "glm54-rag-4": {
+    "trials": [
+      {
+        "run": "20261228T073103755563-fd703a66",
+        "steps": {
+          "primary": 2942,
+          "short_lt16": 965,
+          "short_16_31": 1414,
+          "mid_32_63": 1481,
+          "long_ge64": 1883
+        },
+        "gate_status": "passed",
+        "promoted_to_best": true
+      },
+      {
+        "run": "20261228T073209770655-e12bc88f",
+        "steps": {
+          "primary": 1183,
+          "short_lt16": 949,
+          "short_16_31": 2530,
+          "mid_32_63": 1137,
+          "long_ge64": 1087
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      },
+      {
+        "run": "20261228T073459569401-5f9edb97",
+        "steps": {
+          "primary": 1144,
+          "short_lt16": 913,
+          "short_16_31": 2494,
+          "mid_32_63": 1098,
+          "long_ge64": 1048
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      }
+    ],
+    "original_selected": "20261228T073459569401-5f9edb97",
+    "after_scan": "20261228T073459569401-5f9edb97",
+    "simulated_best": "20261228T073103755563-fd703a66"
+  },
+  "glm54-rag-6": {
+    "trials": [
+      {
+        "run": "20261228T073128453668-def9b5fc",
+        "steps": {
+          "primary": 2942,
+          "short_lt16": 965,
+          "short_16_31": 1414,
+          "mid_32_63": 1481,
+          "long_ge64": 1883
+        },
+        "gate_status": "passed",
+        "promoted_to_best": true
+      },
+      {
+        "run": "20261228T073232402702-06972cff",
+        "steps": {
+          "primary": 1975,
+          "short_lt16": 979,
+          "short_16_31": 1102,
+          "mid_32_63": 1879,
+          "long_ge64": 2281
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      },
+      {
+        "run": "20261228T073349111009-29d2a9e6",
+        "steps": {
+          "primary": 1236,
+          "short_lt16": 1086,
+          "short_16_31": 1182,
+          "mid_32_63": 1190,
+          "long_ge64": 1563
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      }
+    ],
+    "original_selected": "20261228T073349111009-29d2a9e6",
+    "after_scan": "20261228T073349111009-29d2a9e6",
+    "simulated_best": "20261228T073128453668-def9b5fc"
+  },
+  "glm54-rag-8": {
+    "trials": [
+      {
+        "run": "20261228T073153032122-efed2d88",
+        "steps": {
+          "primary": 2942,
+          "short_lt16": 965,
+          "short_16_31": 1414,
+          "mid_32_63": 1481,
+          "long_ge64": 1883
+        },
+        "gate_status": "passed",
+        "promoted_to_best": true
+      },
+      {
+        "run": "20261228T073242499264-9e1836c6",
+        "steps": {
+          "primary": 1183,
+          "short_lt16": 949,
+          "short_16_31": 2530,
+          "mid_32_63": 1137,
+          "long_ge64": 1087
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      },
+      {
+        "run": "20261228T073418930130-34a740ae",
+        "steps": {
+          "primary": 1215,
+          "short_lt16": 849,
+          "short_16_31": 2022,
+          "mid_32_63": 1169,
+          "long_ge64": 1119
+        },
+        "gate_status": "rejected_by_guard_bucket",
+        "promoted_to_best": false
+      }
+    ],
+    "original_selected": "20261228T073242499264-9e1836c6",
+    "after_scan": "20261228T073242499264-9e1836c6",
+    "simulated_best": "20261228T073153032122-efed2d88"
+  }
+}

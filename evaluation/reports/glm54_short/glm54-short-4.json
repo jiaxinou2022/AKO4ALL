@@ -1,0 +1,263 @@
+{
+  "task": "glm54-short-4",
+  "calls": 16,
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 16,
+    "logged_calls": 16,
+    "agent_prechecks": 4,
+    "agent_profiles": 2,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 1.0,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  },
+  "first_cards": [
+    "rvv_overlap",
+    "rvv_short"
+  ],
+  "precheck": {
+    "prechecks": 4,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "search": [
+    {
+      "step": 2,
+      "query": "tilekernels.moe.expand_to_fused_kernel expand_tail",
+      "kind": "all",
+      "mode": "bm25",
+      "ids": [
+        "rvv_short",
+        "rvv_overlap",
+        "bdl_rvv_width"
+      ]
+    },
+    {
+      "step": 6,
+      "query": "llvm.load",
+      "kind": "all",
+      "mode": "exact_op",
+      "ids": [
+        "llvm.load"
+      ]
+    }
+  ],
+  "issues": [
+    [
+      9,
+      "eval_kernel",
+      "functional_fail",
+      "original_w67: output mismatch"
+    ]
+  ],
+  "attempts": [
+    {
+      "run_id": "20261228T085455926358-b8a62706",
+      "status": "ok",
+      "gate_status": "passed",
+      "promoted_to_best": true,
+      "elf": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "steps": {
+        "primary": 2942,
+        "short_lt16": 965,
+        "short_16_31": 1414,
+        "mid_32_63": 1481,
+        "long_ge64": 1883
+      },
+      "triggered": [],
+      "boundaries": {
+        "width_7_shuffled": 965,
+        "width_67_shuffled": 2228,
+        "width_65_shuffled": 2042,
+        "width_64_shuffled": 1883,
+        "width_63_shuffled": 2942,
+        "width_1_shuffled": 407,
+        "width_15_shuffled": 1709,
+        "width_16_shuffled": 677,
+        "width_17_shuffled": 763,
+        "width_24_shuffled": 1414,
+        "width_31_shuffled": 2092,
+        "width_32_shuffled": 1079,
+        "width_33_shuffled": 1192,
+        "width_48_shuffled": 1481
+      }
+    },
+    {
+      "run_id": "20261228T085607087396-e89c1988",
+      "parent_run_id": "20261228T085455926358-b8a62706",
+      "status": "failed",
+      "failed_stage": "functional"
+    },
+    {
+      "run_id": "20261228T085637703980-528b7154",
+      "parent_run_id": "20261228T085455926358-b8a62706",
+      "status": "ok",
+      "gate_status": "rejected_by_guard_bucket",
+      "promoted_to_best": false,
+      "elf": "9da2794bafff968aa15b348340eda109a074d4b21d31cf7a58ab328b5f8d158d",
+      "steps": {
+        "primary": 1186,
+        "short_lt16": 1024,
+        "short_16_31": 1166,
+        "mid_32_63": 1140,
+        "long_ge64": 1090
+      },
+      "triggered": [
+        "short_lt16"
+      ],
+      "boundaries": {
+        "width_7_shuffled": 1024,
+        "width_67_shuffled": 1703,
+        "width_65_shuffled": 1703,
+        "width_64_shuffled": 1090,
+        "width_63_shuffled": 1186,
+        "width_1_shuffled": 466,
+        "width_15_shuffled": 1768,
+        "width_16_shuffled": 773,
+        "width_17_shuffled": 1185,
+        "width_24_shuffled": 1166,
+        "width_31_shuffled": 1189,
+        "width_32_shuffled": 739,
+        "width_33_shuffled": 1190,
+        "width_48_shuffled": 1140
+      }
+    },
+    {
+      "run_id": "20261228T085727232597-f287a5be",
+      "parent_run_id": "20261228T085637703980-528b7154",
+      "status": "ok",
+      "gate_status": "passed",
+      "promoted_to_best": true,
+      "elf": "e0fd013a29dc8d8cd7c20e1a00464f05565cdcff7aedb4dafe0747c34d12eedb",
+      "steps": {
+        "primary": 1180,
+        "short_lt16": 920,
+        "short_16_31": 1105,
+        "mid_32_63": 1134,
+        "long_ge64": 1084
+      },
+      "triggered": [],
+      "boundaries": {
+        "width_7_shuffled": 920,
+        "width_67_shuffled": 1688,
+        "width_65_shuffled": 1688,
+        "width_64_shuffled": 1084,
+        "width_63_shuffled": 1180,
+        "width_1_shuffled": 362,
+        "width_15_shuffled": 1664,
+        "width_16_shuffled": 703,
+        "width_17_shuffled": 1124,
+        "width_24_shuffled": 1105,
+        "width_31_shuffled": 1128,
+        "width_32_shuffled": 703,
+        "width_33_shuffled": 1184,
+        "width_48_shuffled": 1134
+      }
+    }
+  ],
+  "release": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-short-4",
+    "run": "20261228T085727232597-f287a5be",
+    "baseline_run": "20261228T085455926358-b8a62706",
+    "source": "26898b2a5d5a7dd83d0e3830c3ff5a976b446c3dcaa13a5620a6543ee89dd8ad",
+    "source_files": {
+      "source/expand_to_fused.mlir": "7e2f610ba32b5b61f2e71cfebddaa136bb1155e17a2c184603797da92552cd1e"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1180
+  },
+  "restored": true,
+  "checks": {
+    "acceptance": 49,
+    "release": 49
+  },
+  "width_scan": {
+    "1": 362,
+    "2": 455,
+    "3": 548,
+    "4": 641,
+    "5": 734,
+    "6": 827,
+    "7": 920,
+    "8": 1013,
+    "9": 1106,
+    "10": 1199,
+    "11": 1292,
+    "12": 1385,
+    "13": 1478,
+    "14": 1571,
+    "15": 1664,
+    "16": 703,
+    "17": 1124,
+    "18": 1124,
+    "19": 1124,
+    "20": 1101,
+    "21": 1101,
+    "22": 1124,
+    "23": 1147,
+    "24": 1101,
+    "25": 1147,
+    "26": 1147,
+    "27": 1124,
+    "28": 1124,
+    "29": 1124,
+    "30": 1124,
+    "31": 1124,
+    "32": 703,
+    "33": 1188,
+    "34": 1188,
+    "35": 1188,
+    "36": 1165,
+    "37": 1165,
+    "38": 1188,
+    "39": 1188,
+    "40": 1165,
+    "41": 1165,
+    "42": 1142,
+    "43": 1165,
+    "44": 1165,
+    "45": 1211,
+    "46": 1211,
+    "47": 1188,
+    "48": 1136,
+    "49": 1182,
+    "50": 1182,
+    "51": 1205,
+    "52": 1182,
+    "53": 1182,
+    "54": 1159,
+    "55": 1159,
+    "56": 1159,
+    "57": 1205,
+    "58": 1182,
+    "59": 1205,
+    "60": 1182,
+    "61": 1182,
+    "62": 1182,
+    "63": 1182,
+    "64": 1084,
+    "65": 1705,
+    "66": 1705,
+    "67": 1705,
+    "4096": 52492
+  }
+}

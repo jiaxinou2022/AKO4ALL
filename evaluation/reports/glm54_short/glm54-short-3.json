@@ -1,0 +1,263 @@
+{
+  "task": "glm54-short-3",
+  "calls": 19,
+  "audit": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 19,
+    "logged_calls": 19,
+    "agent_prechecks": 3,
+    "agent_profiles": 4,
+    "agent_restores": 1,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 0.5,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  },
+  "first_cards": [
+    "rvv_overlap",
+    "rvv_short"
+  ],
+  "precheck": {
+    "prechecks": 3,
+    "syntax": 0,
+    "repeated": 0,
+    "non_parser_failures": [],
+    "errors": []
+  },
+  "search": [
+    {
+      "step": 2,
+      "query": "expand_to_fused_kernel expand_tail",
+      "kind": "all",
+      "mode": "bm25",
+      "ids": [
+        "rvv_short",
+        "rvv_overlap",
+        "bdl_rvv_width",
+        "bdl_rvv_io"
+      ]
+    },
+    {
+      "step": 8,
+      "query": "llvm.load vector<32xi8> alignment",
+      "kind": "syntax",
+      "mode": "exact_op",
+      "ids": [
+        "llvm.load"
+      ]
+    },
+    {
+      "step": 10,
+      "query": "vector<32xi8> vle8.v byte element 32 bytes overlap",
+      "kind": "hardware",
+      "mode": "bm25",
+      "ids": [
+        "bdl_rvv_width",
+        "bdl_rvv_io",
+        "bdl_ppmu"
+      ]
+    }
+  ],
+  "issues": [],
+  "attempts": [
+    {
+      "run_id": "20261228T085451927597-a665610b",
+      "status": "ok",
+      "gate_status": "passed",
+      "promoted_to_best": true,
+      "elf": "a868cf3c5a72b7bc9d47f89ecebe13fe83f4f42aba3f62f36a45f027c95f2930",
+      "steps": {
+        "primary": 2942,
+        "short_lt16": 965,
+        "short_16_31": 1414,
+        "mid_32_63": 1481,
+        "long_ge64": 1883
+      },
+      "triggered": [],
+      "boundaries": {
+        "width_7_shuffled": 965,
+        "width_67_shuffled": 2228,
+        "width_65_shuffled": 2042,
+        "width_64_shuffled": 1883,
+        "width_63_shuffled": 2942,
+        "width_1_shuffled": 407,
+        "width_15_shuffled": 1709,
+        "width_16_shuffled": 677,
+        "width_17_shuffled": 763,
+        "width_24_shuffled": 1414,
+        "width_31_shuffled": 2092,
+        "width_32_shuffled": 1079,
+        "width_33_shuffled": 1192,
+        "width_48_shuffled": 1481
+      }
+    },
+    {
+      "run_id": "20261228T085628828395-c2f43fca",
+      "parent_run_id": "20261228T085451927597-a665610b",
+      "status": "ok",
+      "gate_status": "passed",
+      "promoted_to_best": true,
+      "elf": "61c385c20f0a9e20d8653e1a7dded0fe59c26c9d3e4a9edb6474eecfd76a4bbf",
+      "steps": {
+        "primary": 1292,
+        "short_lt16": 983,
+        "short_16_31": 1178,
+        "mid_32_63": 1246,
+        "long_ge64": 1196
+      },
+      "triggered": [],
+      "boundaries": {
+        "width_7_shuffled": 983,
+        "width_67_shuffled": 1806,
+        "width_65_shuffled": 1806,
+        "width_64_shuffled": 1196,
+        "width_63_shuffled": 1292,
+        "width_1_shuffled": 425,
+        "width_15_shuffled": 1727,
+        "width_16_shuffled": 806,
+        "width_17_shuffled": 1197,
+        "width_24_shuffled": 1178,
+        "width_31_shuffled": 1201,
+        "width_32_shuffled": 854,
+        "width_33_shuffled": 1296,
+        "width_48_shuffled": 1246
+      }
+    },
+    {
+      "run_id": "20261228T085903528649-c360d4e5",
+      "parent_run_id": "20261228T085628828395-c2f43fca",
+      "status": "ok",
+      "gate_status": "rejected_by_guard_bucket",
+      "promoted_to_best": false,
+      "elf": "93aaa3ad27b382b456bcba0587bbcb4d563bdbcc6108434b62f957949de8ea60",
+      "steps": {
+        "primary": 1293,
+        "short_lt16": 1098,
+        "short_16_31": 1293,
+        "mid_32_63": 1247,
+        "long_ge64": 1242
+      },
+      "triggered": [
+        "short_lt16",
+        "short_16_31"
+      ],
+      "boundaries": {
+        "width_7_shuffled": 1098,
+        "width_67_shuffled": 1840,
+        "width_65_shuffled": 1840,
+        "width_64_shuffled": 1242,
+        "width_63_shuffled": 1293,
+        "width_1_shuffled": 576,
+        "width_15_shuffled": 1794,
+        "width_16_shuffled": 906,
+        "width_17_shuffled": 1312,
+        "width_24_shuffled": 1293,
+        "width_31_shuffled": 1316,
+        "width_32_shuffled": 867,
+        "width_33_shuffled": 1297,
+        "width_48_shuffled": 1247
+      }
+    }
+  ],
+  "release": {
+    "workload": "expand_tail",
+    "target": "ra_cmodel",
+    "backend": "cmodel",
+    "timing_unit": "model_steps",
+    "task": "glm54-short-3",
+    "run": "20261228T085628828395-c2f43fca",
+    "baseline_run": "20261228T085451927597-a665610b",
+    "source": "d66f9bc2128a8e293636b7f124ee743674b0e686cd79273f72db691df675147d",
+    "source_files": {
+      "source/expand_to_fused.mlir": "589af0e4ee2372b469715e5f534c0a0e5b77fd49217dd0538ec31a6e264e2124"
+    },
+    "input": {
+      "adapter": "moe_expand_v1",
+      "origin": "synthetic",
+      "slice_policy": null,
+      "version": 1,
+      "conversion_version": 1
+    },
+    "input_sha256": "7dead8e7fe4c5f9de3cdffd487afbab32a8d176dfc1294888e904011cd2a44ea",
+    "baseline": 2942,
+    "cycles": 1292
+  },
+  "restored": true,
+  "checks": {
+    "acceptance": 49,
+    "release": 49
+  },
+  "width_scan": {
+    "1": 425,
+    "2": 518,
+    "3": 611,
+    "4": 704,
+    "5": 797,
+    "6": 890,
+    "7": 983,
+    "8": 1076,
+    "9": 1169,
+    "10": 1262,
+    "11": 1355,
+    "12": 1448,
+    "13": 1541,
+    "14": 1634,
+    "15": 1727,
+    "16": 806,
+    "17": 1197,
+    "18": 1197,
+    "19": 1197,
+    "20": 1174,
+    "21": 1174,
+    "22": 1197,
+    "23": 1220,
+    "24": 1174,
+    "25": 1220,
+    "26": 1220,
+    "27": 1197,
+    "28": 1197,
+    "29": 1197,
+    "30": 1197,
+    "31": 1197,
+    "32": 854,
+    "33": 1300,
+    "34": 1300,
+    "35": 1300,
+    "36": 1277,
+    "37": 1277,
+    "38": 1300,
+    "39": 1300,
+    "40": 1277,
+    "41": 1277,
+    "42": 1254,
+    "43": 1277,
+    "44": 1277,
+    "45": 1323,
+    "46": 1323,
+    "47": 1300,
+    "48": 1248,
+    "49": 1294,
+    "50": 1294,
+    "51": 1317,
+    "52": 1294,
+    "53": 1294,
+    "54": 1271,
+    "55": 1271,
+    "56": 1271,
+    "57": 1317,
+    "58": 1294,
+    "59": 1317,
+    "60": 1294,
+    "61": 1294,
+    "62": 1294,
+    "63": 1294,
+    "64": 1196,
+    "65": 1823,
+    "66": 1823,
+    "67": 1823,
+    "4096": 53360
+  }
+}

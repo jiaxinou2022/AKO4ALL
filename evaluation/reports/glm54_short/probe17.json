@@ -1,0 +1,103 @@
+{
+  "seed": 42,
+  "shapes": [
+    3,
+    2,
+    17
+  ],
+  "input_sha256": "9530118f0b0dc4f7b57fbcca8ee5c4a98b83c460438c25f3a214bbeff1e526e7",
+  "trials": {
+    "glm54-short-1": [
+      {
+        "run": "20261228T085411498461-a557fe55",
+        "steps": 763,
+        "guest_retired": 317,
+        "rvv_reqs": 17,
+        "spm_reqs": 16
+      },
+      {
+        "run": "20261228T085506504429-0de94851",
+        "steps": 1146,
+        "guest_retired": 268,
+        "rvv_reqs": 43,
+        "spm_reqs": 32
+      },
+      {
+        "run": "20261228T085603003861-55f56f11",
+        "steps": 1148,
+        "guest_retired": 267,
+        "rvv_reqs": 43,
+        "spm_reqs": 32
+      }
+    ],
+    "glm54-short-2": [
+      {
+        "run": "20261228T085433354916-ec9bdfe1",
+        "steps": 763,
+        "guest_retired": 317,
+        "rvv_reqs": 17,
+        "spm_reqs": 16
+      },
+      {
+        "run": "20261228T085530522084-a2fac2b3",
+        "steps": 849,
+        "guest_retired": 344,
+        "rvv_reqs": 28,
+        "spm_reqs": 16
+      },
+      {
+        "run": "20261228T085624849761-260b47a1",
+        "steps": 1164,
+        "guest_retired": 268,
+        "rvv_reqs": 43,
+        "spm_reqs": 32
+      }
+    ],
+    "glm54-short-3": [
+      {
+        "run": "20261228T085451927597-a665610b",
+        "steps": 763,
+        "guest_retired": 317,
+        "rvv_reqs": 17,
+        "spm_reqs": 16
+      },
+      {
+        "run": "20261228T085628828395-c2f43fca",
+        "steps": 1197,
+        "guest_retired": 338,
+        "rvv_reqs": 52,
+        "spm_reqs": 32
+      },
+      {
+        "run": "20261228T085903528649-c360d4e5",
+        "steps": 1312,
+        "guest_retired": 386,
+        "rvv_reqs": 52,
+        "spm_reqs": 32
+      }
+    ],
+    "glm54-short-4": [
+      {
+        "run": "20261228T085455926358-b8a62706",
+        "steps": 763,
+        "guest_retired": 317,
+        "rvv_reqs": 17,
+        "spm_reqs": 16
+      },
+      {
+        "run": "20261228T085637703980-528b7154",
+        "steps": 1185,
+        "guest_retired": 331,
+        "rvv_reqs": 52,
+        "spm_reqs": 32
+      },
+      {
+        "run": "20261228T085727232597-f287a5be",
+        "steps": 1124,
+        "guest_retired": 290,
+        "rvv_reqs": 32,
+        "spm_reqs": 32
+      }
+    ]
+  }
+}

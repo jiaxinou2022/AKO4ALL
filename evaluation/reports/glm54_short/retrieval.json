@@ -1,0 +1,148 @@
+[
+  {
+    "task": "glm54-short-1",
+    "step": 2,
+    "params": {
+      "kind": "hardware",
+      "query": "expand_tail expand_to_fused row copy padding"
+    },
+    "current": [
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "mode": "bm25",
+    "historical": {
+      "mode": "fallback",
+      "ids": [
+        "bdl_ztt_load",
+        "bdl_ztt_tiles",
+        "bdl_matrix_tlb"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-2",
+    "step": 2,
+    "params": {
+      "kind": "hardware",
+      "query": "expand_to_fused expand_tail RVV vector copy tail"
+    },
+    "current": [
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "mode": "bm25",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "bdl_rvv_width",
+        "bdl_rvv_io"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-3",
+    "step": 2,
+    "params": {
+      "query": "expand_to_fused_kernel expand_tail",
+      "top_k": 5
+    },
+    "current": [
+      "rvv_short",
+      "rvv_overlap",
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "mode": "bm25",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "rvv_runtime",
+        "rvv_short",
+        "rvv_overlap"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-3",
+    "step": 8,
+    "params": {
+      "kind": "syntax",
+      "query": "llvm.load vector<32xi8> alignment"
+    },
+    "current": [
+      "llvm.load"
+    ],
+    "mode": "exact_op",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "alignment",
+        "llvm.load",
+        "llvm.select"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-3",
+    "step": 10,
+    "params": {
+      "kind": "hardware",
+      "query": "vector<32xi8> vle8.v byte element 32 bytes overlap"
+    },
+    "current": [
+      "bdl_rvv_width",
+      "bdl_rvv_io",
+      "bdl_ppmu"
+    ],
+    "mode": "bm25",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "bdl_rvv_width",
+        "bdl_rvv_io",
+        "bdl_ztt_load"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-4",
+    "step": 2,
+    "params": {
+      "query": "tilekernels.moe.expand_to_fused_kernel expand_tail"
+    },
+    "current": [
+      "rvv_short",
+      "rvv_overlap",
+      "bdl_rvv_width"
+    ],
+    "mode": "bm25",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "rvv_runtime",
+        "rvv_short",
+        "rvv_overlap"
+      ]
+    }
+  },
+  {
+    "task": "glm54-short-4",
+    "step": 6,
+    "params": {
+      "query": "llvm.load"
+    },
+    "current": [
+      "llvm.load"
+    ],
+    "mode": "exact_op",
+    "historical": {
+      "mode": "bm25",
+      "ids": [
+        "llvm.load",
+        "alignment",
+        "bdl_rvv_io"
+      ]
+    }
+  }
+]
