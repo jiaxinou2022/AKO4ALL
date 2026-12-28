@@ -94,3 +94,8 @@ Status values: improved / no-change / regression / failed.
 - 两次预实验定位 A 行距错误。修复后 Windows Qoder 的 GLM-5.4 在两个独立会话完成 3 项任务、9 次计时。矩阵 C 的 429 步版本验收失败，回退到 444 步并增加 8H+1 块检查。
 - 矩阵 D 四核 730 → 431 → 427 步。同 ELF 单核、双核、四核分别为 632、465、427 步。单核展开 2,942 → 1,997 → 1,250 步，但 16 字节短行退化 70.8%。保留独立候选。
 - [实验及复验数据](evaluation/reports/glm54_soc/README.md) · [经验与陷阱](targets/ra_cmodel/docs/experience.md) · [运行指南](docs/RA_SOC.md)
+
+## 2026-12-28 · RA Target Pack 经验检索
+
+- 为 get_target_info 增加按 workload 和 profile 筛选的经验及关键词查询。预检报错时返回匹配的 Buddy 示例。保留卡片 ID 用于后续复盘。
+- [回放与用法](docs/RA_SOC.md#target-pack-经验检索)记录了 9 条已知语法失败的匹配情况。尚未通过新 GLM 会话测量重试率变化。

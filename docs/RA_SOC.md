@@ -58,3 +58,20 @@ MCP 调用 `query_profile` 时传入 `{"action":"get_hart_counters","run_id":"<I
 ## 实测与复盘
 
 [GLM-5.4 实验报告](../evaluation/reports/glm54_soc/README.md)包含同 ELF 核数对照、展开短行测试和失败案例。通过 get_target_info 查询 experience、scf_idioms 或 mlir_idioms，可读取[历史经验](../targets/ra_cmodel/docs/experience.md)和本机验证过的循环语法。
+
+## Target Pack 经验检索
+
+RA 的经验来自 [cards.yaml](../targets/ra_cmodel/cards.yaml)，由人工复核的历史观测、失败反例和 Buddy 示例组成。工具只读取仓库内的卡片和文档，运行时不读取原始轨迹，不调用外部检索服务。模型仍需重新测量。经验更新不改变硬件配置哈希、计分或验收规则。
+
+- 首次 get_target_info 指定 workload_id，retrieved_cards 返回当前算子与 profile 的前两条历史经验。显式请求 doc_topic=experience 可取最多三条。未指定算子时，该主题仍提供完整的分组笔记。
+- 需要具体示例时，向同一工具传 query。英文按操作名或完整关键词匹配，中文按关键词匹配。按命中词数排序，同分保持卡片顺序，最多两条。没有匹配则返回空列表。query 限 160 字符。
+- precheck_kernel 和 eval_kernel 的 MLIR 预检失败时，按首个诊断和邻近代码匹配一条示例，放入 diagnostic.injected_cards。未匹配仍保留原始提示。先对照类型、标点与操作数，再决定如何修改。
+- 本地轨迹记录调用参数和返回的卡片 ID。公开轨迹保留 retrieved_card_ids 和诊断卡片，省略自由查询文本。新增经验时记录适用算子、配置、条件、反例及证据路径。语法示例需要通过本机 Buddy 验证。
+
+```bash
+export AKO_RA_PROFILE=soc4
+python3 -m interfaces.cli target-info --target ra_cmodel --workload ame_matmul --query 步长
+python3 -m interfaces.cli target-info --target ra_cmodel --workload expand_tail --query scf.for
+```
+
+旧版 SoC 轨迹回放覆盖 9 条已知错误。scf.while 签名 3 条、arith.cmpi 逗号 2 条、scf.for 状态和归纳变量 4 条。样本同时用于制定匹配规则，只说明覆盖了这些案例。后续对照实验应使用独立会话、相同起点与计时预算，比较首次预检通过率、同类连续失败次数、恢复到通过所需调用数和最终验收结果。

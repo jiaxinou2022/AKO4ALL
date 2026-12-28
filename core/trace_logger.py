@@ -60,6 +60,8 @@ def record(task, mode, tool, args, result, duration):
         code_diff=None,
         metrics_delta=None,
     )
+    if tool == "get_target_info" and "retrieved_cards" in result:
+        row["retrieved_card_ids"] = [card["id"] for card in result["retrieved_cards"]]
     if not isinstance(row["hypothesis"], str):
         row["hypothesis"] = None
     if tool == "eval_kernel" and result.get("run_id"):

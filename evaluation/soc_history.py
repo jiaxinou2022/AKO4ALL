@@ -5,6 +5,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from core.target_guidance import syntax_issue
 from core.run_store import read, save, task_dir
 from evaluation.benchmark.gate import status
 
@@ -17,14 +18,8 @@ def issue(row):
         return "missing_scf_topic"
     if errors:
         snippet = " ".join(errors[0].get("snippet_3lines", []))
-        if "iter_args" in snippet and "expected" in msg:
-            return "iter_args_syntax"
-        if "scf.for" in snippet and "expects different" in msg:
-            return "induction_type"
-        if "scf.while" in snippet:
-            return "while_signature"
-        if "arith.cmpi" in snippet and "expected ','" in msg:
-            return "cmpi_comma"
+        if label := errors[0].get("syntax_issue") or syntax_issue(snippet, msg):
+            return label
     for needle, label in (
         ("alignment", "alignment"),
         ("scf.while", "while_signature"),

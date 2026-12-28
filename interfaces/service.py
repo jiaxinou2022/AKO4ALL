@@ -30,6 +30,7 @@ from core.target_loader import (
 from evaluation.benchmark import gate
 from evaluation.benchmark.suite import Suite, public, public_catalog
 from core.target_loader import workload_target
+from core.target_guidance import retrieve, syntax_cards
 from core.trace_logger import record
 from core.utilization import utilization
 
@@ -57,10 +58,23 @@ def survival(workload):
 
 
 def _target(
-    target_id="ame_current", doc_topic=None, task_id="global", workload_id=None
+    target_id="ame_current",
+    doc_topic=None,
+    task_id="global",
+    workload_id=None,
+    query=None,
 ):
-    """Read hardware and pitfalls first. Pass your task_id to log this step."""
+    """Read target rules first. For ra_cmodel pass workload_id for lessons or query an operation such as scf.for."""
     pack = workload_target(target_id, workload_id)
+    if query is not None and target_id != "ra_cmodel":
+        raise ValueError("query is supported only for ra_cmodel")
+    guidance = {}
+    topic = doc_topic or ("soc" if "soc_profile" in pack["hardware_spec"] else "INDEX")
+    scoped = target_id == "ra_cmodel" and topic == "experience" and workload_id
+    if target_id == "ra_cmodel" and (query is not None or scoped or not doc_topic):
+        guidance["retrieved_cards"] = retrieve(
+            pack, workload_id, query=query, history=bool(scoped)
+        )
     if target_id == "ame_current":
         hw = pack["hardware_spec"]
         hw["memory_hierarchy"].pop("SPM", None)
@@ -98,10 +112,10 @@ def _target(
             if line[:1].isdigit()
         ][:4],
         extensions=pack["isa_manifest"]["extensions"],
-        doc=read_doc(
-            target_id,
-            doc_topic or ("soc" if "soc_profile" in pack["hardware_spec"] else "INDEX"),
-        ),
+        doc="See retrieved_cards for this workload and profile."
+        if scoped
+        else read_doc(target_id, topic),
+        **guidance,
     )
 
 
@@ -384,6 +398,10 @@ def _eval(
     if summary["status"] != "ok":
         diagnostic = diagnostics.failure(root, summary)
         if diagnostic:
+            if stage == "precheck":
+                diagnostic["injected_cards"] = syntax_cards(
+                    pack, workload_id, summary.get("precheck", {})
+                )
             summary["diagnostic"] = diagnostic
             if diagnostic["kind"] == "ame_register_transfer":
                 summary["attempt_kind"] = "ame_register_transfer"
@@ -484,7 +502,9 @@ def _precheck(
         if not data["pass"]:
             kind = "syntax_retry"
             data["diagnostic"] = dict(
-                kind="mlir_syntax", failed_stage=data["stage"], injected_cards=[]
+                kind="mlir_syntax",
+                failed_stage=data["stage"],
+                injected_cards=syntax_cards(pack, workload, data),
             )
         else:
             try:
@@ -827,7 +847,11 @@ def restore_run(task_id, run_id, dest_path):
 
 
 def get_target_info(
-    target_id="ame_current", doc_topic=None, task_id="global", workload_id=None
+    target_id="ame_current",
+    doc_topic=None,
+    task_id="global",
+    workload_id=None,
+    query=None,
 ):
     return invoke("get_target_info", locals())
 

@@ -33,6 +33,7 @@ def main():
         if cmd == "target-info":
             sub.add_argument("--workload", dest="workload_id")
             sub.add_argument("--topic", dest="doc_topic")
+            sub.add_argument("--query", help="RA lesson keyword or MLIR operation")
         elif cmd == "restore":
             sub.add_argument("--run", dest="run_id")
             sub.add_argument("--dest", dest="dest_path")

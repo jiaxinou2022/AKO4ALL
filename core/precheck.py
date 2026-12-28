@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from core.target_loader import dependencies
+from core.target_guidance import syntax_issue
 
 
 def structure(code):
@@ -40,15 +41,16 @@ HINTS = {
 
 def hint(kind, line, message):
     """Small parser hints derived from raw Buddy failures, never evaluated as input."""
-    if "scf.while" in line and ("type" in message or "->" in message):
+    issue = syntax_issue(line, message)
+    if issue == "while_signature":
         return "Use scf.while (%iv = %z) : (i64) -> i64 { ... } do { ... }"
-    if "iter_args" in line and "expected" in message:
+    if issue == "iter_args_syntax":
         return "Use iter_args(%v = %z) -> (i64) : i64 for i64 state and IV."
-    if "scf.for" in line and "expects different" in message:
+    if issue == "induction_type":
         return "For an i64 IV put : i64 after the result types. Default is index."
-    if "arith.cmpi" in line and "expected ','" in message:
+    if issue == "cmpi_comma":
         return "Put a comma after the predicate: arith.cmpi sgt, %x, %y : i64"
-    if "alignment" in message and ("llvm.load" in line or "llvm.store" in line):
+    if issue == "alignment":
         return "Use <alignment = 1> for byte rows, before the type colon."
     return HINTS[kind]
 
@@ -97,6 +99,7 @@ def check(source_path, pack, archive=None):
             if (n, kind) in seen:
                 continue
             seen.add((n, kind))
+            context = "\n".join(lines[max(0, n - 2) : n])
             err = dict(
                 file=name,
                 line=n,
@@ -106,10 +109,11 @@ def check(source_path, pack, archive=None):
                 snippet_3lines=[
                     line.strip()[:72] for line in lines[max(0, n - 2) : n + 1]
                 ],
-                quick_fix_hint=hint(
-                    kind, "\n".join(lines[max(0, n - 2) : n]), message
-                ),
+                quick_fix_hint=hint(kind, context, message),
             )
+            # Preserve the first match before the transport truncates snippets.
+            if not errors and pack["target_id"] == "ra_cmodel":
+                err["syntax_issue"] = syntax_issue(context, message)
             if not errors and note:
                 err["note"] = dict(
                     line=int(note[1]), col=int(note[2]), message=note[3][:65]
