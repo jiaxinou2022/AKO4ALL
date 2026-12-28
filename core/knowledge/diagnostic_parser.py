@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import yaml
 
+from core.knowledge.context import vector_op
 from core.knowledge.index_store import active, registry, search_knowledge
 from core.target_guidance import syntax_issue
 
@@ -113,6 +114,7 @@ def route(parsed, target):
         entry
         and entry.minimal_examples
         and (entry.dialect != "ame" or target == "gem5_minor")
+        and (not vector_op(name) or target == "cmodel")
     ):
         result["template"] = entry.minimal_examples[0]["code"]
         if not got:

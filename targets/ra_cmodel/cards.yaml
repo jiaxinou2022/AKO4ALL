@@ -1,41 +1,69 @@
 # Curated guidance only. Evidence names refer to evaluation/reports or Buddy examples.
 - id: ztt_batch
+  execution_modes: [soc]
+  required_units: [ztt]
+  actionable_in_current_ir: true
+  workload_aliases: [ame_matmul, matmul]
   workload: ame_matmul
   profiles: [soc1, soc2, soc4]
   keys: [ztt, mma, batch, tiles, 分块, 合并]
   evidence: glm54_soc/ztt-d.md
   rule: "Batch up to 8 LOCAL tiles per call. Use M=4*min(remaining,8). On soc4 with 16 total tiles, M=16 cut MMA requests from 16 to 4. Recheck uneven tails."
 - id: ztt_stride
+  execution_modes: [soc]
+  required_units: [ztt]
+  actionable_in_current_ir: true
+  workload_aliases: [ame_matmul, matmul]
   workload: ame_matmul
   profiles: [soc1, soc2, soc4]
   keys: [stride, offsets, gep, llvm.getelementptr, 步长, 偏移, 越界]
   evidence: glm54_soc/ztt-c.md
   rule: "A row stride is 32 bytes. A step-8 tile index already counts tiles. Scale by 128 for A and 512 for output. Double scaling passed timing but failed acceptance. Check 8H+1 tiles."
 - id: hart_scaling
+  execution_modes: [soc]
+  required_units: [ztt, multicore]
+  actionable_in_current_ir: true
+  workload_aliases: [ame_matmul, matmul]
   workload: ame_matmul
   profiles: [soc1, soc2, soc4]
   keys: [hart, harts, ppmu, scaling, 并行, 多核]
   evidence: glm54_soc/scaling.json
   rule: "Same ELF on 16 tiles took 632/465/427 steps on 1/2/4 harts. Compare the slowest halt. PPMU awake includes waits. Total retired can increase."
 - id: scalar_b
+  execution_modes: [runtime]
+  required_units: [scalar]
+  actionable_in_current_ir: true
+  workload_aliases: [ame_matmul, matmul]
   workload: ame_matmul
   profiles: [runtime]
   keys: [scalar, reuse, unroll, 复用, 展开]
   evidence: glm54_cmodel/README.md
   rule: "Keep i32 inputs. Hoist shared B outside the tile loop and reuse across four columns. Test register pressure and singleton tiles."
 - id: rvv_overlap
+  execution_modes: [soc]
+  required_units: [rvv]
+  actionable_in_current_ir: true
+  workload_aliases: [expand, expand_tail, 展开, 向量访存]
   workload: expand_tail
   profiles: [soc1, soc2, soc4]
   keys: [tail, rvv, overlap, 向量, 尾部, 重叠]
   evidence: glm54_soc/expand.md
   rule: "At width 63 the 32-byte overlapping tail path took 1250 steps vs 2942. Require width >= V before copying or clearing at width-V. Preserve arbitrary mappings and byte alignment."
 - id: rvv_short
+  execution_modes: [soc]
+  required_units: [rvv]
+  actionable_in_current_ir: true
+  workload_aliases: [expand, expand_tail, 展开, 向量访存]
   workload: expand_tail
   profiles: [soc1, soc2, soc4]
   keys: [short, width, multiple, edge, 短行, 整倍数, 边界]
   evidence: glm54_soc/extra_widths.json
   rule: "Width 16 regressed 677 -> 1156. Avoid repeating the last vector on exact multiples. Measure V-1, V, V+1 and scalar paths separately."
 - id: rvv_runtime
+  execution_modes: [runtime]
+  required_units: [rvv]
+  actionable_in_current_ir: true
+  workload_aliases: [expand, expand_tail, 展开, 向量访存]
   workload: expand_tail
   profiles: [runtime]
   keys: [short, width, tail, rvv, 短行, 尾部]

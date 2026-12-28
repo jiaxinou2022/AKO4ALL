@@ -6,11 +6,13 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from evaluation.benchmark.gate import status, validate
+from evaluation.benchmark.gate import binding, status, trusted, validate
+from evaluation.benchmark.suite import Suite
 from core.run_store import attempt
 from core.auditor import audit_source, digest
 from core.run_store import read, save, task_dir
@@ -238,6 +240,8 @@ def public_trace(root, path):
             event = json.loads(line)
             event["attempt_kind"] = attempt(event, root)
             row = {key: event.get(key) for key in fields}
+            if "knowledge_mode" in event:
+                row["knowledge_mode"] = event["knowledge_mode"]
             if "knowledge_ids" in event:
                 row["knowledge_ids"] = event["knowledge_ids"]
             if "retrieved_card_ids" in event:
@@ -278,6 +282,10 @@ def public_trace(root, path):
                         guest_retired=perf["instructions"],
                     )
                 for k in (
+                    "gate_status",
+                    "shape_buckets",
+                    "promoted_to_best",
+                    "skipped_buckets",
                     "next_block_check",
                     "soc_counters",
                     "vs_direct_parent",
@@ -306,6 +314,34 @@ def public_trace(root, path):
             )
 
 
+def archived_trial(folder, row):
+    """Previous suites are read-only statistics, never eligible for adoption."""
+    if "gate_status" in row or not (folder / "suite.json").is_file():
+        return False
+    old = read(folder / "suite.json")
+    if old["fingerprint"] == Suite(row["workload_id"]).fingerprint:
+        return False
+    frozen = SimpleNamespace(
+        spec=read(folder / "workload_spec.json"),
+        fingerprint=old["fingerprint"],
+        manifest=lambda: old,
+        inputs={c["id"]: c["input_sha256"] for c in old["cases"]},
+    )
+    receipt = trusted(folder, "trial")
+    if not receipt or not receipt["passed"] or read(folder / "trial.json") != receipt:
+        return False
+    try:
+        if binding(folder, row, frozen) != receipt["binding"]:
+            return False
+    except (OSError, ValueError):
+        return False
+    for phase in ("acceptance", "release"):
+        proof = trusted(folder, phase)
+        if proof and (not proof["passed"] or proof["binding"] != receipt["binding"]):
+            return False
+    return True
+
+
 def analyze(root, accept=False, final_source=None, check_boundaries=False):
     rows = [
         json.loads(line)
@@ -319,6 +355,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
     formal = accept or check_boundaries or final_source is not None
     if formal and not validate(root / first["run_id"], first["summary"]):
         raise ValueError("no verified baseline")
+    archived = False
     for best in sorted(
         successes, key=lambda r: r["summary"]["performance"]["roi_cycles"]
     ):
@@ -327,6 +364,14 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
             validate(folder, best["summary"])
         search, verdict, reason = status(folder, best["summary"])
         if verdict == "passed" or (not formal and search):
+            break
+        if (
+            not formal
+            and verdict == "unverified"
+            and archived_trial(folder, best["summary"])
+        ):
+            archived = True
+            reason = "historical evidence only; current suite requires a new evaluation"
             break
     else:
         raise ValueError("no eligible candidate after independent checks")
@@ -351,7 +396,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
     checks = []
     for trial in successes:
         outcome = status(root / trial["run_id"], trial["summary"])[1]
-        if outcome != "unverified":
+        if outcome not in ("unverified", "rejected"):
             checks.append(outcome == "passed")
     actions = Counter()
     invalid = 0
@@ -390,6 +435,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
             hypothesis=row["hypothesis"],
             status=row["status"],
             failed_stage=failure_stage(root, row),
+            gate_status=row["summary"].get("gate_status"),
             cycles=None,
             target_decreased=None,
         )
@@ -436,9 +482,20 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
         baseline=p["roi_cycles"],
         best=q["roi_cycles"],
         best_run=best["run_id"],
-        ranking="accepted_best" if formal else "trial_best",
+        ranking="archived_trial"
+        if archived
+        else "accepted_best"
+        if formal
+        else "trial_best",
         validation=verdict,
         validation_reason=reason,
+        shape_bucket_rejected=[
+            r["run_id"]
+            for r in successes
+            if r["summary"].get("gate_status", "passed") != "passed"
+        ],
+        shape_buckets=best["summary"].get("shape_buckets"),
+        gate_status=best["summary"].get("gate_status"),
         boundary_rejected=[
             r["run_id"]
             for r in successes
@@ -495,14 +552,14 @@ def markdown(r):
         "",
         f"Auto parent coverage {r['auto_parent_diff_coverage']} · no-op {r['noop_eval_count']} · regression responses {r['regression_responses']}/{r['regression_hints']}",
         "",
-        f"| Run | Hypothesis | {unit} | Target fell |",
-        "|---|---|---:|---|",
+        f"| Run | Hypothesis | {unit} | Target fell | Gate |",
+        "|---|---|---:|---|---|",
     ]
     for item in r["history"]:
         h = item["hypothesis"].replace("|", "/").replace("\n", " ")
         flag = {True: "yes", False: "no", None: "—"}[item["target_decreased"]]
         lines.append(
-            f"| {item['run_id']} | {h} | {item['cycles'] or item['status']} | {flag} |"
+            f"| {item['run_id']} | {h} | {item['cycles'] or item['status']} | {flag} | {item.get('gate_status') or '—'} |"
         )
     lines.extend(["", "## Metrics", "", "| Metric | Value |", "|---|---:|"])
     for key, value in r.items():

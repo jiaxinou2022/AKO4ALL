@@ -2078,7 +2078,13 @@
     "result_constraints": [
       "LLVM_Type:$res"
     ],
-    "minimal_examples": []
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v: vector<8xi32>, %i: i32) {\n  %r = llvm.extractelement %v[%i : i32] : vector<8xi32>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.extractelement",
+        "verified": true
+      }
+    ]
   },
   "llvm.extractvalue": {
     "op_name": "llvm.extractvalue",
@@ -2512,7 +2518,13 @@
     "result_constraints": [
       "LLVM_AnyVector:$res"
     ],
-    "minimal_examples": []
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v: vector<8xi32>, %i: i32, %x: i32) {\n  %r = llvm.insertelement %x, %v[%i : i32] : vector<8xi32>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td#llvm.insertelement",
+        "verified": true
+      }
+    ]
   },
   "llvm.insertvalue": {
     "op_name": "llvm.insertvalue",
@@ -4094,6 +4106,124 @@
       {
         "code": "func.func @probe(%n: i64, %z: i64, %one: i64) {\n%result = scf.while (%iv = %z) : (i64) -> i64 {\n  %go = arith.cmpi slt, %iv, %n : i64\n  scf.condition(%go) %iv : i64 } do { ^bb0(%i: i64):\n  %next = arith.addi %i, %one : i64\n  scf.yield %next : i64\n}\nreturn }",
         "source_ref": "targets/ra_cmodel/docs/mlir_idioms.md",
+        "verified": true
+      }
+    ]
+  },
+  "vector.bitcast": {
+    "op_name": "vector.bitcast",
+    "dialect": "vector",
+    "assembly_format": "$source attr-dict `:` type($source) `to` type($result)",
+    "operand_constraints": [
+      "AnyVectorOfNonI0Elem:$source"
+    ],
+    "result_constraints": [
+      "AnyVectorOfNonI0Elem:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v: vector<8xi32>) {\n  %r = vector.bitcast %v : vector<8xi32> to vector<32xi8>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.bitcast",
+        "verified": true
+      }
+    ]
+  },
+  "vector.broadcast": {
+    "op_name": "vector.broadcast",
+    "dialect": "vector",
+    "assembly_format": "$source attr-dict `:` type($source) `to` type($vector)",
+    "operand_constraints": [
+      "AnyType:$source"
+    ],
+    "result_constraints": [
+      "AnyVectorOfAnyRank:$vector"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%x: i32) {\n  %r = vector.broadcast %x : i32 to vector<8xi32>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.broadcast",
+        "verified": true
+      }
+    ]
+  },
+  "vector.extract": {
+    "op_name": "vector.extract",
+    "dialect": "vector",
+    "assembly_format": "$source `` custom<DynamicIndexList>($dynamic_position, $static_position) attr-dict `:` type($result) `from` type($source)",
+    "operand_constraints": [
+      "AnyVectorOfAnyRank:$source",
+      "variadic of index:$dynamic_position",
+      "DenseI64ArrayAttr:$static_position"
+    ],
+    "result_constraints": [
+      "AnyType:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v: vector<8xi32>, %i: index) {\n  %r = vector.extract %v[%i] : i32 from vector<8xi32>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.extract",
+        "verified": true
+      }
+    ]
+  },
+  "vector.insert": {
+    "op_name": "vector.insert",
+    "dialect": "vector",
+    "assembly_format": "$valueToStore `,` $dest custom<DynamicIndexList>($dynamic_position, $static_position) attr-dict `:` type($valueToStore) `into` type($dest)",
+    "operand_constraints": [
+      "AnyType:$valueToStore",
+      "AnyVectorOfAnyRank:$dest",
+      "variadic of index:$dynamic_position",
+      "DenseI64ArrayAttr:$static_position"
+    ],
+    "result_constraints": [
+      "AnyVectorOfAnyRank:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%v: vector<8xi32>, %i: index, %x: i32) {\n  %r = vector.insert %x, %v[%i] : i32 into vector<8xi32>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.insert",
+        "verified": true
+      }
+    ]
+  },
+  "vector.load": {
+    "op_name": "vector.load",
+    "dialect": "vector",
+    "assembly_format": "$base `[` $indices `]` oilist( `alignment` `=` $alignment | `nontemporal` `=` custom<BoolAttr>($nontemporal) ) attr-dict `:` type($base) `,` type($result)",
+    "operand_constraints": [
+      "the reference to load from:$base",
+      "variadic of index:$indices",
+      "bool attribute:$nontemporal",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [
+      "AnyVectorOfAnyRank:$result"
+    ],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%a: memref<32xi8>, %i: index) {\n  %r = vector.load %a[%i] : memref<32xi8>, vector<16xi8>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.load",
+        "verified": true
+      }
+    ]
+  },
+  "vector.store": {
+    "op_name": "vector.store",
+    "dialect": "vector",
+    "assembly_format": "$valueToStore `,` $base `[` $indices `]` oilist( `alignment` `=` $alignment | `nontemporal` `=` custom<BoolAttr>($nontemporal) ) attr-dict `:` type($base) `,` type($valueToStore)",
+    "operand_constraints": [
+      "AnyVectorOfAnyRank:$valueToStore",
+      "the reference to store to:$base",
+      "variadic of index:$indices",
+      "bool attribute:$nontemporal",
+      "64-bit signless integer attribute whose value is positive and whose value is a power of two > 0:$alignment"
+    ],
+    "result_constraints": [],
+    "minimal_examples": [
+      {
+        "code": "func.func @example(%a: memref<32xi8>, %i: index, %v: vector<16xi8>) {\n  vector.store %v, %a[%i] : memref<32xi8>, vector<16xi8>\n  return\n}",
+        "source_ref": "llvm-project/mlir/include/mlir/Dialect/Vector/IR/VectorOps.td#vector.store",
         "verified": true
       }
     ]

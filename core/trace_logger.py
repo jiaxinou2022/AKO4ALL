@@ -65,11 +65,20 @@ def record(task, mode, tool, args, result, duration):
     if tool in ("get_target_info", "search_knowledge"):
         lookup = result.get("knowledge", result)
         if "matches" in lookup:
+            row["knowledge_mode"] = lookup["mode"]
             row["knowledge_ids"] = [c["id"] for c in lookup["matches"]]
     if not isinstance(row["hypothesis"], str):
         row["hypothesis"] = None
     if tool == "eval_kernel" and result.get("run_id"):
         row["summary"] = result
+        for k in (
+            "gate_status",
+            "promoted_to_best",
+            "shape_buckets",
+            "skipped_buckets",
+        ):
+            if k in result:
+                row[k] = result[k]
         prev = next(
             (
                 r

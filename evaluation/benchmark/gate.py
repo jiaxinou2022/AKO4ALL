@@ -208,6 +208,10 @@ def status(root, row):
             )
         ):
             return False, "unverified", "stale trial"
+        if row.get("gate_status", "passed") != "passed":
+            # The trial above is authentic and reproducible. It may be edited
+            # again by explicit ID, but must never enter any best ranking.
+            return False, "rejected", row["gate_status"]
         for phase in ("acceptance", "release"):
             proof = trusted(root, phase)
             if proof is None:

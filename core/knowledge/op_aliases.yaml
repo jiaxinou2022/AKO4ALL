@@ -1,0 +1,4 @@
+vector.extractelt:
+  status: invalid_or_deprecated_op_name
+  suggest_ops: [vector.extract, llvm.extractelement]
+  note: 当前 Buddy 不识别 vector.extractelt。请按所在方言使用 vector.extract 或 llvm.extractelement。

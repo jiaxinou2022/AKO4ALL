@@ -14,6 +14,7 @@ from pathlib import Path
 from backends.registry import get_backend
 from core import diagnostics, profiler_service, run_store
 from core.knowledge import diagnostic_parser, index_store
+from core.knowledge.context import TaskRetrievalContext
 from backends.gem5.codegen import assembly
 from evaluation.ame_codegen_probe import diagnose
 from core.asm_analyzer import analyze_ame
@@ -28,7 +29,7 @@ from core.target_loader import (
     load_workload,
     read_doc,
 )
-from evaluation.benchmark import gate
+from evaluation.benchmark import buckets, gate
 from evaluation.benchmark.suite import Suite, public, public_catalog
 from core.target_loader import workload_target
 from core.target_guidance import dialect_rules, retrieve, syntax_cards
@@ -59,18 +60,90 @@ def survival(workload):
     )
 
 
+def _resolve_task(task, tool, args):
+    """Pin the first complete target/workload pair under the task lock.
+    Existing evaluations take precedence, including pre-upgrade tasks.
+    """
+    if task == "global" or tool not in (
+        "get_target_info",
+        "search_knowledge",
+        "precheck_kernel",
+        "eval_kernel",
+    ):
+        return args, None
+    root = run_store.task_dir(task)
+    path = root / "retrieval.json"
+    stored = run_store.read(path) if path.exists() else None
+    previous = next(run_store.runs(task), None)
+    if previous:
+        pack = run_store.read(root / previous["run_id"] / "target.json")
+        stored = dict(
+            target_id=previous["target_id"],
+            workload_id=previous["workload_id"],
+            profile=pack["hardware_spec"].get("soc_profile"),
+        )
+    if stored:
+        args = dict(args)
+        for key in ("target_id", "workload_id"):
+            if not stored.get(key):
+                continue
+            if args.get(key) is not None and args[key] != stored[key]:
+                raise ValueError(
+                    "task configuration differs (target or workload); use a separate task"
+                )
+            args[key] = stored[key]
+    target = args.get("target_id") or "ame_current"
+    workload = args.get("workload_id")
+    if target == "ra_cmodel" and not workload and tool == "search_knowledge":
+        # Older clients sometimes omitted workload on the first target call.
+        # Only an unambiguous, canonical name may initialise an unbound task.
+        name = args.get("query")
+        if isinstance(name, str) and name.strip().lower() in public_catalog():
+            workload = name.strip().lower()
+            args = dict(args, workload_id=workload)
+    if target != "ra_cmodel":
+        return args, None
+    if not workload:
+        return args, None if stored else dict(target_id=target)
+    pack = workload_target(target, workload)
+    info = dict(
+        target_id=target,
+        workload_id=workload,
+        profile=pack["hardware_spec"].get("soc_profile"),
+    )
+    if stored and stored.get("workload_id") and stored != info:
+        raise ValueError(
+            "task configuration differs (execution profile); use a separate task"
+        )
+    return args, None if stored == info else info
+
+
 def _search(
     query,
     kind="all",
     top_k=3,
-    target_id="ame_current",
+    target_id=None,
     scope=None,
     dialect=None,
     task_id="global",
+    workload_id=None,
+    include_background=False,
 ):
-    """Search local Buddy syntax or target hardware. Set target_id explicitly. Fuzzy results are suggestions."""
+    """Search Buddy syntax or scoped hardware. Pass the task_id. include_background allows explanations only."""
+    target_id = target_id or "ame_current"
+    context = None
+    if target_id == "ra_cmodel" and workload_id:
+        pack = workload_target(target_id, workload_id)
+        context = TaskRetrievalContext.from_pack(pack, workload_id)
     return index_store.search_knowledge(
-        query, kind, top_k, target=target_id, scope=scope, dialect=dialect
+        query,
+        kind,
+        top_k,
+        target=target_id,
+        scope=scope,
+        dialect=dialect,
+        context=context,
+        include_background=include_background,
     )
 
 
@@ -78,23 +151,27 @@ def search_knowledge(
     query,
     kind="all",
     top_k=3,
-    target_id="ame_current",
+    target_id=None,
     scope=None,
     dialect=None,
     task_id="global",
+    workload_id=None,
+    include_background=False,
 ):
     return invoke("search_knowledge", locals())
 
 
 def _target(
-    target_id="ame_current",
+    target_id=None,
     doc_topic=None,
     task_id="global",
     workload_id=None,
     query=None,
     source_path=None,
+    include_background=False,
 ):
     """Read target rules first. For ra_cmodel pass workload_id for lessons or query an operation such as scf.for."""
+    target_id = target_id or "ame_current"
     pack = workload_target(target_id, workload_id)
     guidance = {}
     dialects = dialect_rules(pack, source_path, workload_id)
@@ -110,7 +187,13 @@ def _target(
         lookup = query or doc_topic
         if scoped and not query:
             lookup = " ".join(c["id"] for c in guidance["retrieved_cards"]) or topic
-        result = _search(lookup, target_id=target_id)
+        result = _search(
+            lookup,
+            target_id=target_id,
+            task_id=task_id,
+            workload_id=workload_id,
+            include_background=include_background,
+        )
         if scoped and not query:
             ids = {c["id"] for c in guidance["retrieved_cards"]}
             result["matches"] = [c for c in result["matches"] if c["id"] in ids]
@@ -169,6 +252,10 @@ def _target(
         doc=doc,
         **guidance,
     )
+    if target_id == "ra_cmodel" and workload_id:
+        plan = buckets.config(Suite(workload_id), "cmodel")
+        if plan:
+            info["shape_bucket_policy"] = plan
     if not doc_topic and not query:
         # Default context has a fixed budget. Explicit searches are separate.
         def size():
@@ -217,6 +304,7 @@ def _eval(
     if not isinstance(source_path, str) or not source_path.strip():
         raise ValueError("source_path required")
     suite = Suite(workload_id)
+    bucket_plan = buckets.config(suite, backend)
     pack, spec = workload_target(target_id, workload_id), suite.spec
     cm = target_id == "ra_cmodel"
     if cm and backend != "cmodel":
@@ -284,7 +372,17 @@ def _eval(
         else (prior[-1] if prior else None)
     )
     if requested and not parent:
-        raise ValueError("invalid or unverified parent")
+        if not bucket_plan or not prior:
+            raise ValueError("invalid or unverified parent")
+        parent = run_store.repair_parent(task_id, requested)
+        if not run_store.comparable(summary, parent):
+            raise ValueError("different parent configuration")
+    if (
+        bucket_plan
+        and not prior
+        and any(r["status"] == "ok" for r in run_store.runs(task_id))
+    ):
+        raise ValueError("no eligible baseline in existing task")
     if parent:
         summary["parent_run_id"] = parent["run_id"]
     stage = "build"
@@ -362,6 +460,11 @@ def _eval(
                 gate.run_cases(
                     sim, build.elf_path, suite, suite.ids("regression"), records
                 )
+            if bucket_plan:
+                summary["spot_checks"] = suite.ids("boundary")
+                gate.run_cases(
+                    sim, build.elf_path, suite, summary["spot_checks"], records
+                )
             stage = "performance"
             sim_run = sim.run_perf(build.elf_path, spec)
             metrics = sim.parse_summary_metrics(sim_run, pack)
@@ -400,7 +503,11 @@ def _eval(
                     inst_counts=counts, traffic_breakdown=metrics.traffic_breakdown
                 )
             cycles = metrics.roi_cycles
-            if managed:
+            if bucket_plan:
+                gate_result = buckets.evaluate(
+                    bucket_plan, sim, build.elf_path, suite, parent, prior
+                )
+            if managed and not bucket_plan:
                 stage = "spot_check"
                 summary["spot_checks"] = gate.spot_ids(suite, prior, cycles)
                 gate.run_cases(
@@ -445,6 +552,10 @@ def _eval(
                     root, summary, asdict(metrics), parent, baseline
                 )
             )
+            if bucket_plan:
+                summary.update(gate_result)
+                if gate_result["gate_status"] == "rejected_by_guard_bucket":
+                    summary.pop("restore_target", None)
             if summary.get("diagnostic", {}).get("kind") == "perf_regression":
                 summary.update(
                     decision_hint="regressed_consider_restore",
@@ -519,6 +630,7 @@ def _runs(task_id, limit=10):
                 status=r["status"],
                 validation=validation,
                 trial_eligible=search,
+                **{k: r[k] for k in ("gate_status", "promoted_to_best") if k in r},
                 verification_reason=reason,
                 workload_id=r["workload_id"],
                 roi_cycles=p.get("roi_cycles"),
@@ -691,7 +803,7 @@ def _precheck(
 
 
 def _restore(task_id, run_id, dest_path):
-    """Restore accepted_best for adoption. best and trial_best are search-only. Also accepts baseline or an eligible run ID."""
+    """Restore accepted_best for adoption. A guard rejection is editable only by explicit run ID."""
     formal = run_id == "accepted_best"
     rows = list(run_store.eligible(task_id, formal))
     if run_id in ("baseline", "best", "trial_best", "accepted_best"):
@@ -705,7 +817,7 @@ def _restore(task_id, run_id, dest_path):
     else:
         row = next((r for r in rows if r["run_id"] == run_id), None)
         if not row:
-            raise ValueError("unverified run")
+            row = run_store.repair_parent(task_id, run_id)
     root = run_store.task_dir(task_id) / row["run_id"]
     pack = workload_target(row["target_id"], row["workload_id"])
     names = pack["toolchain"]["source_files"]
@@ -736,7 +848,11 @@ def _restore(task_id, run_id, dest_path):
         Path(stream.name).replace(dest / name)
     return dict(
         status="ok",
-        validation="accepted_best" if formal else "trial",
+        validation="accepted_best"
+        if formal
+        else "repair_only"
+        if row.get("gate_status") == "rejected_by_guard_bucket"
+        else "trial",
         run_id=row["run_id"],
         restored=names,
         attempt_kind="restored",
@@ -756,6 +872,8 @@ TOOLS = {
 
 def invoke(tool, args, mode="api"):
     if isinstance(args, dict) and tool in (
+        "get_target_info",
+        "search_knowledge",
         "precheck_kernel",
         "eval_kernel",
         "restore_run",
@@ -791,7 +909,10 @@ def _invoke(tool, args, mode):
                 and status["effective_evals_used"] >= status["effective_evals_limit"]
             ):
                 raise ValueError("effective evaluation budget exhausted")
+        args, binding = _resolve_task(task, tool, args)
         result = TOOLS[tool](**args)
+        if binding and result.get("status") != "error":
+            run_store.save(run_store.task_dir(task) / "retrieval.json", binding)
     except Exception as exc:
         result = {"status": "error", "reason": str(exc)[:500]}
         if tool in ("eval_kernel", "precheck_kernel") and status is not None:
@@ -950,12 +1071,13 @@ def restore_run(task_id, run_id, dest_path):
 
 
 def get_target_info(
-    target_id="ame_current",
+    target_id=None,
     doc_topic=None,
     task_id="global",
     workload_id=None,
     query=None,
     source_path=None,
+    include_background=False,
 ):
     return invoke("get_target_info", locals())
 

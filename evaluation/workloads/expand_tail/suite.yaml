@@ -48,6 +48,19 @@ base:
   tokens: 3
   topk: 2
   width: 63
+shape_buckets:
+  run_policy: on_primary_competitive
+  default_max_regression_vs_parent_pct: 5.0
+  default_max_regression_vs_baseline_pct: 10.0
+  default_min_abs_delta_steps: 10
+  diagnostic_cards: [rvv_short]
+  repair_hint: 保留 32 B 主路径，按长度局部分派。16–31 B 可单独使用 16 B 向量，复制与补零都要覆盖行首和尾部。
+  buckets:
+    - {id: primary, role: primary, row_bytes: 63}
+    - {id: short_lt16, role: guard, row_bytes: 7}
+    - {id: short_16_31, role: guard, row_bytes: 24, max_regression_vs_baseline_pct: 8.0}
+    - {id: mid_32_63, role: guard, row_bytes: 48}
+    - {id: long_ge64, role: guard, row_bytes: 64}
 suites:
   fast:
   - seed: 42
@@ -68,6 +81,14 @@ suites:
     values:
     - 1
     - 7
+    - 15
+    - 16
+    - 17
+    - 24
+    - 31
+    - 32
+    - 33
+    - 48
     - 63
     - 64
     - 65
@@ -83,6 +104,14 @@ suites:
     - 64
     - 63
     - 1
+    - 15
+    - 16
+    - 17
+    - 24
+    - 31
+    - 32
+    - 33
+    - 48
   holdout:
     manifest: expand_tail_private_v1
 checks:

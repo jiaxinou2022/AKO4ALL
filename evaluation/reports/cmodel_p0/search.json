@@ -1,0 +1,124 @@
+[
+  {
+    "task": "glm54-rag-1",
+    "step": 2,
+    "query": "ame_matmul",
+    "kind": "hardware",
+    "before": [
+      "bdl_matrix_tlb",
+      "bdl_dma",
+      "bdl_ppmu"
+    ],
+    "after": [
+      "hart_scaling",
+      "ztt_batch",
+      "ztt_stride"
+    ],
+    "mode": "bm25",
+    "status": "ok"
+  },
+  {
+    "task": "glm54-rag-4",
+    "step": 3,
+    "query": "expand_to_fused_kernel expand_tail vector copy width stride alignment",
+    "kind": "hardware",
+    "before": [
+      "bdl_ztt_load",
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "after": [
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "mode": "bm25",
+    "status": "ok"
+  },
+  {
+    "task": "glm54-rag-4",
+    "step": 9,
+    "query": "vector<32xi8> llvm.load alignment byte row",
+    "kind": "syntax",
+    "before": [
+      "alignment",
+      "llvm.load",
+      "memref.prefetch"
+    ],
+    "after": [
+      "llvm.load"
+    ],
+    "mode": "exact_op",
+    "status": "ok"
+  },
+  {
+    "task": "glm54-rag-4",
+    "step": 13,
+    "query": "vector.extractelt vector<8xi32> dynamic index",
+    "kind": "syntax",
+    "before": [
+      "alignment",
+      "memref.extract_strided_metadata",
+      "memref.extract_aligned_pointer_as_index"
+    ],
+    "after": [
+      "vector.extract",
+      "llvm.extractelement"
+    ],
+    "mode": "op_alias",
+    "status": "invalid_or_deprecated_op_name"
+  },
+  {
+    "task": "glm54-rag-4",
+    "step": 14,
+    "query": "RVV integer subset approved vector operations extract element i32 load vle32",
+    "kind": "hardware",
+    "before": [
+      "bdl_rvv_io",
+      "bdl_rvv_width",
+      "bdl_ztt_load"
+    ],
+    "after": [
+      "bdl_rvv_io",
+      "bdl_rvv_width",
+      "bdl_scalar"
+    ],
+    "mode": "bm25",
+    "status": "ok"
+  },
+  {
+    "task": "glm54-rag-5",
+    "step": 2,
+    "query": "ame_matmul",
+    "kind": "all",
+    "before": [
+      "scalar_b",
+      "hart_scaling",
+      "ztt_batch",
+      "ztt_stride"
+    ],
+    "after": [
+      "hart_scaling",
+      "ztt_batch",
+      "ztt_stride",
+      "bdl_ztt_tiles"
+    ],
+    "mode": "bm25",
+    "status": "ok"
+  },
+  {
+    "task": "glm54-rag-8",
+    "step": 2,
+    "query": "moe expand_to_fused expand_tail vector copy tail padding",
+    "kind": "hardware",
+    "before": [
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "after": [
+      "bdl_rvv_width",
+      "bdl_rvv_io"
+    ],
+    "mode": "bm25",
+    "status": "ok"
+  }
+]

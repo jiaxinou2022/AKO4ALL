@@ -142,6 +142,10 @@ def test_incremental_and_isolated(tmp_path):
     path = folder / "probe.json"
     card = dict(
         id="only_chip_zz",
+        execution_modes=["common"],
+        required_units=[],
+        actionable_in_current_ir=True,
+        workload_aliases=[],
         title="uniquephrase",
         body="SPM",
         kind="hardware",
@@ -175,7 +179,8 @@ def test_incremental_and_isolated(tmp_path):
     )["matches"]
 
 
-def test_mcp_and_first_turn(tmp_path):
+def test_mcp_and_first_turn(tmp_path, monkeypatch):
+    monkeypatch.setenv("AKO_RA_PROFILE", "soc4")
     result = handle(
         dict(
             id=5,

@@ -117,6 +117,17 @@ def budget(task, kind=None):
     )
 
 
+def repair_parent(task, run_id):
+    """Permit a fully sampled guard rejection only as an explicit edit parent."""
+    from evaluation.benchmark.gate import status
+
+    folder = task_dir(task) / identifier(run_id)
+    row = read(folder / "summary.json")
+    if status(folder, row)[1:] == ("rejected", "rejected_by_guard_bucket"):
+        return row
+    raise ValueError("invalid or unverified parent")
+
+
 def eligible(task, formal=False):
     from evaluation.benchmark.gate import status
 

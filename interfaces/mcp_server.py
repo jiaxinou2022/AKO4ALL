@@ -16,6 +16,7 @@ def describe(name, fn):
     params = inspect.signature(fn).parameters
     kinds = {
         "codegen": "boolean",
+        "include_background": "boolean",
         "limit": "integer",
         "top_k": "integer",
         "request_json": "object",

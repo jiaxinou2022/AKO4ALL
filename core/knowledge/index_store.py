@@ -12,6 +12,13 @@ from typing import Callable, Optional
 
 import yaml
 
+from core.knowledge.context import (
+    BACKGROUND,
+    NOTICE,
+    TaskRetrievalContext,
+    metadata,
+    vector_op,
+)
 from core.knowledge.schema import Card, OpEntry, KINDS, SCOPES
 from core.target_loader import ROOT, TARGETS
 from tools.doc_pipeline.lint_cards import isolation_errors
@@ -68,6 +75,7 @@ def curated(path):
                 if op
                 else "evaluation/reports/" + row["evidence"],
                 "buddy-opt" if op else "trace_verified",
+                **(metadata(row) if not op else {}),
                 details={}
                 if op
                 else {
@@ -102,7 +110,11 @@ def read_cards(path):
             yield Card(
                 op,
                 "syntax",
-                "gem5_minor" if e.dialect == "ame" else "common",
+                "gem5_minor"
+                if e.dialect == "ame"
+                else "cmodel"
+                if vector_op(op)
+                else "common",
                 "compiler_lowering",
                 [e.dialect],
                 [],
@@ -113,6 +125,7 @@ def read_cards(path):
                 "",
                 ex["source_ref"],
                 "buddy-opt",
+                required_units=["rvv"] if vector_op(op) else [],
             )
     elif path.name == "cards.yaml" and path.parent.name in ("ame_current", "ra_cmodel"):
         yield from curated(path)
@@ -177,9 +190,13 @@ def rebuild(db=DB, root=TARGETS, *, force=False):
     """A source file and all its postings change in the same transaction."""
     with closing(connect(db)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("PRAGMA user_version").fetchone()[0] != 2:
+            for table in ("ft", "cards", "sources"):
+                conn.execute(f"DROP TABLE IF EXISTS {table}")
+            conn.execute("PRAGMA user_version=2")
         conn.execute("CREATE TABLE IF NOT EXISTS sources(path PRIMARY KEY, stamp)")
         conn.execute(
-            "CREATE TABLE IF NOT EXISTS cards(id TEXT PRIMARY KEY,target,kind,scope,dialects,src,data)"
+            "CREATE TABLE IF NOT EXISTS cards(id TEXT PRIMARY KEY,target,kind,scope,dialects,src,data,execution_modes,required_units,actionable_in_current_ir,workload_aliases)"
         )
         conn.execute(
             "CREATE VIRTUAL TABLE IF NOT EXISTS ft USING fts5(names,keywords,body)"
@@ -188,6 +205,7 @@ def rebuild(db=DB, root=TARGETS, *, force=False):
         policy = [
             Path(__file__),
             HERE / "schema.py",
+            HERE / "context.py",
             ROOT / "tools/doc_pipeline/lint_cards.py",
             *TARGETS.glob("*/isa_manifest.yaml"),
             *TARGETS.glob("*/hardware_spec.yaml"),
@@ -215,7 +233,7 @@ def rebuild(db=DB, root=TARGETS, *, force=False):
                 if errors:
                     raise ValueError(f"{card.id}: {errors}")
                 rowid = conn.execute(
-                    "INSERT INTO cards VALUES(?,?,?,?,?,?,?)",
+                    "INSERT INTO cards VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                     (
                         card.id,
                         card.target,
@@ -224,11 +242,15 @@ def rebuild(db=DB, root=TARGETS, *, force=False):
                         "|".join(card.dialects),
                         src,
                         json.dumps(card.to_dict(), ensure_ascii=False),
+                        json.dumps(card.execution_modes),
+                        json.dumps(card.required_units),
+                        card.actionable_in_current_ir,
+                        json.dumps(card.workload_aliases, ensure_ascii=False),
                     ),
                 ).lastrowid
                 fields = (
                     " ".join([card.id, *card.ops]),
-                    " ".join([card.title, *card.aliases]),
+                    " ".join([card.title, *card.aliases, *card.workload_aliases]),
                     card.search_text,
                 )
                 conn.execute(
@@ -242,12 +264,63 @@ def rebuild(db=DB, root=TARGETS, *, force=False):
         )
 
 
+OP_TOKEN = re.compile(r"\b[a-z][a-z0-9_]*\.[a-z0-9_.]+\b")
+
+
+def lookup_op(conn, token, where, params, top_k):
+    prefix = token.split(".", 1)[0]
+    alias = yaml.safe_load((HERE / "op_aliases.yaml").read_text()).get(token)
+    entries = registry()
+    allowed = {prefix}
+    if alias:
+        allowed.update(op.split(".")[0] for op in alias["suggest_ops"])
+    cards = {}
+    for row in conn.execute(
+        f"SELECT id,data FROM cards c WHERE {where} AND c.kind='syntax'", params
+    ):
+        name = row["id"]
+        entry = entries.get(name)
+        if entry and entry.dialect in allowed and entry.minimal_examples:
+            cards[name] = dict(
+                json.loads(row["data"]),
+                assembly_format=entry.assembly_format,
+                minimal_example=entry.minimal_examples[0]["code"],
+            )
+    result = dict(
+        target=params["active_target"],
+        op=token,
+        status="ok",
+        mode="exact_op",
+        suggested_terms=[],
+    )
+    if token in cards:
+        return dict(result, matches=[cards[token]])
+    suggestions = [op for op in alias["suggest_ops"] if op in cards] if alias else []
+    if suggestions:
+        result.update(
+            mode="op_alias",
+            status=alias["status"],
+            note=alias["note"],
+            suggest_ops=suggestions,
+        )
+    else:
+        names = [op for op in cards if op.startswith(prefix + ".")]
+        suggestions = difflib.get_close_matches(token, names, n=3, cutoff=0)
+        result.update(mode="op_not_found", status="op_not_found_in_dialect")
+    result.update(
+        matches=[cards[op] for op in suggestions[:top_k]], suggested_terms=suggestions
+    )
+    return result
+
+
 def search_knowledge(
     query,
     kind="all",
     top_k=3,
     *,
     target="ame_current",
+    context: TaskRetrievalContext | None = None,
+    include_background=False,
     scope=None,
     dialect=None,
     rerank_fn: Optional[Callable] = None,
@@ -256,7 +329,9 @@ def search_knowledge(
     aliases_path=HERE / "aliases.yaml",
 ):
     """Returns only common + selected target. Filters also apply to fuzzy fallback."""
-    target = active(target)
+    target = active(context.target if context else target)
+    if type(include_background) is not bool:
+        raise ValueError("include_background must be boolean")
     if not isinstance(query, str) or not query.strip() or len(query) > 256:
         raise ValueError("expected query of 1..256 characters")
     if (
@@ -275,13 +350,34 @@ def search_knowledge(
             keys.extend(values)
     where = "c.target IN ('common', :active_target)"
     params = {"active_target": target, "kind": kind, "scope": scope, "dialect": dialect}
-    if kind != "all":
+    token = OP_TOKEN.fullmatch(query) or (
+        OP_TOKEN.search(query) if kind == "syntax" else None
+    )
+    if target == "cmodel" and context is None:
+        context = TaskRetrievalContext.unbound(keys)
+    if context:
+        params.update(
+            mode=context.execution_mode,
+            units=json.dumps(sorted(context.available_units)),
+        )
+        where += """ AND EXISTS (SELECT 1 FROM json_each(c.execution_modes) WHERE value IN ('common',:mode))
+          AND NOT EXISTS (SELECT 1 FROM json_each(c.required_units)
+                          WHERE value NOT IN (SELECT value FROM json_each(:units)))"""
+    if not (include_background or BACKGROUND.search(query)):
+        where += " AND c.actionable_in_current_ir=1"
+    if not token and kind == "hardware":
+        # A workload name asks for applied hardware advice, including measured recipes.
+        params["query"] = query
+        where += " AND (c.kind=:kind OR (c.kind IN ('recipe','pitfall') AND :query IN (SELECT value FROM json_each(c.workload_aliases))))"
+    elif not token and kind != "all":
         where += " AND c.kind=:kind"
     if scope:
         where += " AND c.scope=:scope"
     if dialect:
         where += " AND instr('|'||c.dialects||'|', '|'||:dialect||'|')>0"
     with closing(connect(db)) as conn:
+        if token:
+            return lookup_op(conn, token.group(), where, params, top_k)
 
         def run(words, prefix=False):
             expr = " OR ".join(
@@ -322,11 +418,19 @@ def search_knowledge(
 
         def ranking(pair):
             card, score = pair
+            anchors = card["workload_aliases"]
+            anchored = any(
+                a in keys or (not a.isascii() and a in query) for a in anchors
+            )
+            scoped = context and context.workload_name in anchors
             return (
                 card["id"] != query,
+                not anchored,
+                not scoped if context else False,
+                not (anchored and card["kind"] in ("recipe", "pitfall")),
                 card["id"] not in keys,
                 not bool(set(card["ops"]) & set(keys)),
-                score,
+                score * (1.15 if card["kind"] in ("recipe", "pitfall") else 1),
             )
 
         matches = [card for card, _ in sorted(hits, key=ranking)]
@@ -344,10 +448,20 @@ def search_knowledge(
                         "verified_by",
                         "dialects",
                         "scope",
+                        "required_units",
+                        "execution_modes",
+                        "actionable_in_current_ir",
+                        "workload_aliases",
                     )
                 }
                 for c in matches
             ]
+        for card in matches:
+            if not card["actionable_in_current_ir"]:
+                card.update(
+                    background="[BACKGROUND_ONLY]",
+                    body=NOTICE + " " + card.get("body", card["title"]),
+                )
         if rerank_fn:
             valid = {x["id"]: x for x in matches}
             order = rerank_fn(query, matches)

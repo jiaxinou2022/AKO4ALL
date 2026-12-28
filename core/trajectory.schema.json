@@ -122,6 +122,9 @@
       ]
     },
     "source_sha256": {"type": ["object","null"]},
+    "gate_status": {"enum":["passed","rejected_by_guard_bucket","rejected_by_primary"]},
+    "promoted_to_best": {"type":"boolean"},
+    "shape_buckets": {"type":"object","additionalProperties":{"type":"object","required":["bucket","role","steps","row_bytes","status"],"properties":{"status":{"enum":["ok","improved","regressed"]},"steps":{"type":"integer","minimum":1}}}},
     "diagnostic": {
       "type": ["object", "null"],
       "required": ["kind"],
@@ -136,7 +139,7 @@
         }
       },
       "properties": {
-        "kind": {"enum": ["mlir_syntax", "source_audit", "ame_register_transfer", "functional_mismatch", "perf_regression"]}
+        "kind": {"enum": ["mlir_syntax", "source_audit", "ame_register_transfer", "functional_mismatch", "perf_regression", "shape_bucket_regression"]}
       }
     },
     "budget_status": {

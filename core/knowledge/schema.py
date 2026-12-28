@@ -3,6 +3,8 @@
 import re
 from dataclasses import asdict, dataclass, field
 
+from core.knowledge.context import MODES, UNITS, metadata
+
 TARGETS = {"common", "gem5_minor", "cmodel", "unimplemented_archive"}
 KINDS = {"hardware", "syntax", "pitfall", "recipe"}
 SCOPES = {
@@ -40,6 +42,11 @@ class Card:
     parent_id: str | None = None
     details: dict[str, str] = field(default_factory=dict)
 
+    execution_modes: list[str] = field(default_factory=lambda: ["common"])
+    required_units: list[str] = field(default_factory=list)
+    actionable_in_current_ir: bool = True
+    workload_aliases: list[str] = field(default_factory=list)
+
     def __post_init__(self):
         for key, allowed in (
             ("kind", KINDS),
@@ -52,11 +59,26 @@ class Card:
         for value in (self.id, self.title, self.body, self.source_ref):
             if not isinstance(value, str) or not value.strip() or "\0" in value:
                 raise ValueError(f"invalid required string on {self.id}")
-        for group in (self.dialects, self.isa_exts, self.ops, self.aliases):
+        for group in (
+            self.dialects,
+            self.isa_exts,
+            self.ops,
+            self.aliases,
+            self.execution_modes,
+            self.required_units,
+            self.workload_aliases,
+        ):
             if not isinstance(group, list) or not all(
                 isinstance(s, str) and s.strip() for s in group
             ):
                 raise ValueError(f"invalid list on {self.id}")
+        if (
+            not self.execution_modes
+            or not set(self.execution_modes) <= MODES
+            or not set(self.required_units) <= UNITS
+            or type(self.actionable_in_current_ir) is not bool
+        ):
+            raise ValueError(f"invalid retrieval metadata on {self.id}")
         if not isinstance(self.wrong_right_snippet, str) or (
             self.parent_id is not None
             and (not isinstance(self.parent_id, str) or not self.parent_id.strip())
@@ -74,13 +96,19 @@ class Card:
 
     @classmethod
     def from_dict(cls, row):
+        if isinstance(row, dict) and row.get("target") != "unimplemented_archive":
+            metadata(row)
         try:
             return cls(**row)
         except TypeError as exc:
             raise ValueError(f"invalid card: {exc}") from exc
 
     def to_dict(self):
-        return asdict(self)
+        row = asdict(self)
+        if self.target == "unimplemented_archive":
+            for key in metadata(row):
+                row.pop(key)
+        return row
 
     @property
     def search_text(self):

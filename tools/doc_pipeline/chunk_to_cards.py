@@ -21,6 +21,7 @@ if __package__ in (None, ""):
 
 from core.knowledge.schema import Card, count_tokens
 from core.target_loader import ROOT
+from tools.doc_pipeline.dispatch import dispatch
 
 DOC = "new/BDLv1-mini-硬件与编程手册.pdf"
 ARCHIVE = "unimplemented_archive"
@@ -724,6 +725,7 @@ def extract(entity, blocks, sigs, manifests, leaf_opcodes):
     elif entity.key == "rvv_width":
         extensions = ["RVV-integer-subset"]
     aliases = list(dict.fromkeys(names + entity.aliases.split()))
+
     card = Card(
         id="bdl_" + entity.key,
         kind="hardware",
@@ -742,6 +744,7 @@ def extract(entity, blocks, sigs, manifests, leaf_opcodes):
             "bdl_" + entity.parent if entity.parent and target == "cmodel" else None
         ),
         details=details,
+        **(dispatch(entity.key) if target != ARCHIVE else {}),
     )
     return card, dict(
         id=card.id,

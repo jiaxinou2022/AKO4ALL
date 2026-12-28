@@ -22,12 +22,48 @@ FILES = {
     "func": "Func/IR/FuncOps.td",
     "memref": "MemRef/IR/MemRefOps.td",
     "llvm": "LLVMIR/LLVMOps.td",
+    "vector": "Vector/IR/VectorOps.td",
 }
-OP = re.compile(r"(?<![!%#@\w.])(?:arith|func|scf|memref|llvm|ame)\.[\w.]+")
+OP = re.compile(r"(?<![!%#@\w.])(?:arith|func|scf|memref|llvm|ame|vector)\.[\w.]+")
 # The compiler may accept instructions outside the guest execution policy.
 UNSAFE = re.compile(
     r"memref\.dma_|inline_asm|inttoptr|ptrtoint|call_intrinsic|llvm\.intr\.|vector<|!llvm\.vec|!llvm\.struct|llvm\.mlir\.global|llvm\.atomic|llvm\.fence|llvm\.trap|llvm\.unreachable|unregistered|\b(?:gpu|math|cf|tensor|vector|affine|test|complex|linalg|ub|index)\."
 )
+
+
+# Keep vector examples scoped to the integer subset. The generic miner still
+# excludes vector operands so they cannot leak into shared scalar templates.
+VECTOR_EXAMPLES = {
+    "vector.extract": (
+        "%v: vector<8xi32>, %i: index",
+        "%r = vector.extract %v[%i] : i32 from vector<8xi32>",
+    ),
+    "vector.insert": (
+        "%v: vector<8xi32>, %i: index, %x: i32",
+        "%r = vector.insert %x, %v[%i] : i32 into vector<8xi32>",
+    ),
+    "vector.load": (
+        "%a: memref<32xi8>, %i: index",
+        "%r = vector.load %a[%i] : memref<32xi8>, vector<16xi8>",
+    ),
+    "vector.store": (
+        "%a: memref<32xi8>, %i: index, %v: vector<16xi8>",
+        "vector.store %v, %a[%i] : memref<32xi8>, vector<16xi8>",
+    ),
+    "vector.broadcast": ("%x: i32", "%r = vector.broadcast %x : i32 to vector<8xi32>"),
+    "vector.bitcast": (
+        "%v: vector<8xi32>",
+        "%r = vector.bitcast %v : vector<8xi32> to vector<32xi8>",
+    ),
+    "llvm.extractelement": (
+        "%v: vector<8xi32>, %i: i32",
+        "%r = llvm.extractelement %v[%i : i32] : vector<8xi32>",
+    ),
+    "llvm.insertelement": (
+        "%v: vector<8xi32>, %i: i32, %x: i32",
+        "%r = llvm.insertelement %x, %v[%i : i32] : vector<8xi32>",
+    ),
+}
 
 
 def definitions(source, buddy, toolchain, manifest):
@@ -58,7 +94,9 @@ def definitions(source, buddy, toolchain, manifest):
                 re.fullmatch(p, x) for p in allowed for x in (op, row["opName"])
             ):
                 continue
-            if UNSAFE.search(op):
+            if dialect == "vector" and op not in VECTOR_EXAMPLES:
+                continue
+            if op not in VECTOR_EXAMPLES and UNSAFE.search(op):
                 continue
 
             def types(field):
@@ -211,6 +249,11 @@ def main():
     cases = defaultdict(dict)
     for op, e in entries.items():
         ref = "llvm-project/mlir/include/mlir/Dialect/" + FILES.get(e.dialect, "")
+        if op in VECTOR_EXAMPLES:
+            argspec, statement = VECTOR_EXAMPLES[op]
+            cases[op][
+                f"func.func @example({argspec}) {{\n  {statement}\n  return\n}}"
+            ] = ref + "#" + op
         fmt = e.assembly_format
         if e.dialect in ("llvm", "arith") and fmt.startswith("$lhs "):
             for t in ("i64", "f32"):
@@ -270,6 +313,13 @@ def main():
                 )
                 if len(e.minimal_examples) == 2:
                     break
+    missing = [
+        op
+        for op in VECTOR_EXAMPLES
+        if op not in entries or not entries[op].minimal_examples
+    ]
+    if missing:
+        raise ValueError(f"unverified vector examples: {missing}")
     cache.write_text(json.dumps(checked))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(

@@ -27,7 +27,10 @@ def test_scoped_history(monkeypatch):
     for mode in ("soc1", "soc2", "soc4"):
         monkeypatch.setenv("AKO_RA_PROFILE", mode)
         assert ids("ame_matmul") == ["ztt_batch", "ztt_stride"]
-        assert ids("ame_matmul", doc_topic="experience")[-1] == "hart_scaling"
+        assert ids("ame_matmul", doc_topic="experience") == [
+            "ztt_batch",
+            "ztt_stride",
+        ] + ([] if mode == "soc1" else ["hart_scaling"])
         assert ids("expand_tail") == ["rvv_overlap", "rvv_short"]
         assert ids("expand_tail", query="短行退化") == ["rvv_short"]
         assert ids("expand_tail", query="ztt") == []

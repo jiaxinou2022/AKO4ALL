@@ -28,12 +28,17 @@ def retrieve(pack, workload, *, query=None, issue=None, history=False):
         not isinstance(query, str) or not query.strip() or len(query) > 160
     ):
         raise ValueError("query must contain 1..160 characters")
+    from core.knowledge.context import TaskRetrievalContext
+
+    context = TaskRetrievalContext.from_pack(pack, workload)
     mode = pack["hardware_spec"].get("soc_profile", {}).get("mode", "runtime")
     rows = yaml.safe_load((TARGETS / "ra_cmodel/cards.yaml").read_text())
     wanted = "for_state" if issue in ("iter_args_syntax", "induction_type") else issue
     words = set(re.findall(r"[a-z0-9_.]+", (query or "").lower()))
     ranked = []
     for row in rows:
+        if "evidence" in row and not context.allows(row, query):
+            continue
         if row.get("workload", workload) != workload:
             continue
         if mode not in row.get("profiles", [mode]):
@@ -43,7 +48,7 @@ def retrieve(pack, workload, *, query=None, issue=None, history=False):
         elif query:
             score = sum(
                 key in words or (not key.isascii() and key in query)
-                for key in row["keys"]
+                for key in row["keys"] + row.get("workload_aliases", [])
             )
         else:
             score = int("evidence" in row)
@@ -56,7 +61,17 @@ def retrieve(pack, workload, *, query=None, issue=None, history=False):
         card = {
             k: v
             for k, v in row.items()
-            if k not in ("keys", "profiles", "workload", "block")
+            if k
+            not in (
+                "keys",
+                "profiles",
+                "workload",
+                "block",
+                "execution_modes",
+                "required_units",
+                "actionable_in_current_ir",
+                "workload_aliases",
+            )
         }
         if row.get("block"):
             doc = read_doc("ra_cmodel", row["topic"])

@@ -31,8 +31,10 @@ def main():
         sub.add_argument("--task", "--task-id", dest="task_id")
         if cmd in ("target-info", "eval", "precheck", "search-knowledge"):
             sub.add_argument("--target", "--target-id", dest="target_id")
-        if cmd == "target-info":
+        if cmd in ("target-info", "search-knowledge"):
             sub.add_argument("--workload", dest="workload_id")
+            sub.add_argument("--include-background", action="store_true")
+        if cmd == "target-info":
             sub.add_argument("--topic", dest="doc_topic")
             sub.add_argument("--src", dest="source_path")
             sub.add_argument("--query", help="RA lesson keyword or MLIR operation")
