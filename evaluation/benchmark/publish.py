@@ -92,6 +92,7 @@ def measure(task, run):
         workload=row["workload_id"],
         target=row["target_id"],
         backend=row["backend"],
+        timing_unit=row["performance"].get("timing_unit", "roi_cycles"),
         task=task,
         run=run,
         baseline_run=baseline["run_id"],

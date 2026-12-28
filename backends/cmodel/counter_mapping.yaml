@@ -1,5 +1,6 @@
 roi_cycles: null
-instructions: null
+instructions: guest_retired
+model_steps: model_steps
 memory_bytes: null
 active_cycles: null
 overlap_cycles: null

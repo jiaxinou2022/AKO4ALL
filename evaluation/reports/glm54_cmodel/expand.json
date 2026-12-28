@@ -1,0 +1,242 @@
+{
+  "workload": "expand_tail",
+  "baseline": 6109,
+  "best": 2935,
+  "best_run": "20261228T045904252745-a603f27d",
+  "ranking": "accepted_best",
+  "validation": "passed",
+  "validation_reason": "released",
+  "boundary_rejected": [],
+  "best_source_sha256": {
+    "expand_to_fused.mlir": "71b389d4e67b45785251ddeef35f8de40860a464795a45e8b8d1c5525e310fbf"
+  },
+  "speedup": 2.0814310051107325,
+  "evaluations": 4,
+  "compile_rate": 1.0,
+  "audit_rate": 1.0,
+  "functional_rate": 1.0,
+  "acceptance_rate": 1.0,
+  "acceptance_checks": 2,
+  "profile_rate": 1.0,
+  "model_profile_rate": 0.75,
+  "model_actions": {
+    "get_hotspot_pcs": 2,
+    "diff_runs": 3
+  },
+  "model_rounds": 4,
+  "backend": "cmodel",
+  "timing_unit": "model_steps",
+  "actions": {
+    "get_hotspot_pcs": 2,
+    "diff_runs": 3
+  },
+  "invalid_request_rate": 0.0,
+  "saved_timing_runs": 0,
+  "hypothesis_hit_rate": 0.6666666666666666,
+  "tagged_trials": 3,
+  "clients": [
+    "qoder"
+  ],
+  "models": [
+    "glm-5.4"
+  ],
+  "interfaces": [
+    "mcp"
+  ],
+  "history": [
+    {
+      "run_id": "20261228T045128793388-ee39e907",
+      "parent_run_id": null,
+      "origin": "model",
+      "hypothesis": "baseline",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 6109,
+      "target_decreased": null,
+      "instructions": 3578,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      }
+    },
+    {
+      "run_id": "20261228T045309322689-44e8e880",
+      "parent_run_id": "20261228T045128793388-ee39e907",
+      "origin": "model",
+      "hypothesis": "[model_steps] width=63: copy loop 378 byte-iters -> 18 vector iters + 90 tail byte-iters, expected retired ~3578 -> ~1900 and model_steps 6109 -> ~4500 if vector load/store cost like scalar ops",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 3670,
+      "target_decreased": true,
+      "instructions": 1726,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      },
+      "before": 6109,
+      "after": 3670
+    },
+    {
+      "run_id": "20261228T045351939339-4b13726a",
+      "parent_run_id": "20261228T045309322689-44e8e880",
+      "origin": "model",
+      "hypothesis": "[model_steps] width=63: pad loop 189 byte stores -> 9 vector stores + 45 tail byte stores, expected retired 1726 -> ~1060 and model_steps 3670 -> ~2900",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 2935,
+      "target_decreased": true,
+      "instructions": 1176,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      },
+      "before": 3670,
+      "after": 2935
+    },
+    {
+      "run_id": "20261228T045904252745-a603f27d",
+      "parent_run_id": "20261228T045351939339-4b13726a",
+      "origin": "model",
+      "hypothesis": "[model_steps] add <alignment = 1> to the 3 vector load/store sites on byte rows (no algorithm change); addresses were already byte-aligned so generated RVV code should be identical, expected model_steps 2935 and retired 1176 unchanged",
+      "status": "ok",
+      "failed_stage": null,
+      "cycles": 2935,
+      "target_decreased": false,
+      "instructions": 1176,
+      "utilization": {
+        "effective_compute_util": null,
+        "mem_bw_util": null,
+        "roofline_efficiency": null,
+        "bound_type": null,
+        "unit_active_ratio": {
+          "transfer": null,
+          "matrix_ame": null,
+          "scalar": null,
+          "vector": null
+        },
+        "tile_efficiency": null,
+        "hybrid_overlap_ratio": null,
+        "missing_metrics": [
+          "effective_compute_util",
+          "mem_bw_util",
+          "roofline_efficiency",
+          "bound_type",
+          "tile_efficiency",
+          "hybrid_overlap_ratio",
+          "unit_active_ratio.transfer",
+          "unit_active_ratio.matrix_ame",
+          "unit_active_ratio.scalar",
+          "unit_active_ratio.vector"
+        ],
+        "roofline_basis": "theoretical_data_only"
+      },
+      "before": 2935,
+      "after": 2935
+    }
+  ],
+  "delta_effective_compute_util": null,
+  "delta_roofline_efficiency": null,
+  "noop_eval_count": 0,
+  "auto_parent_diff_coverage": 1.0,
+  "regression_hints": 0,
+  "regression_responses": 0,
+  "regression_response_rate": null,
+  "effective_eval_count": 4,
+  "precheck_calls": 7,
+  "precheck_caught_errors": 2,
+  "ame_register_transfer_count": 0,
+  "codegen_warning_count": 0,
+  "syntax_retry_count": 2,
+  "compile_fail_rate": 0.0,
+  "compile_fail_count": 0,
+  "source_audit_rejections": 0,
+  "functional_fail_count": 0,
+  "time_spent_on_syntax_vs_perf": {
+    "syntax_s": 0.835,
+    "evaluation_s": 3.282
+  },
+  "autonomy_check": {
+    "all_calls_autonomous": true,
+    "autonomous_calls": 21,
+    "logged_calls": 21,
+    "agent_prechecks": 7,
+    "agent_profiles": 5,
+    "agent_restores": 2,
+    "precheck_usage_rate": 1.0,
+    "parent_diff_rate": 1.0,
+    "hypothesis_profile_hit_rate": 0.6666666666666666,
+    "complete_loop": true,
+    "mcp_peers": [
+      "qoder-desktop-mcp-host"
+    ]
+  }
+}

@@ -63,6 +63,26 @@ def load_workload(workload_id):
 
 def workload_target(target_id, workload_id):
     pack = load_target(target_id)
+    if target_id == "ra_cmodel":
+        from core.auditor import digest
+
+        if workload_id not in (None, "ame_matmul", "expand_tail"):
+            raise ValueError("ra_cmodel supports expand_tail and ame_matmul")
+        tc = pack["toolchain"]
+        tc["project"] = ROOT.name
+        runner = (
+            Path(
+                os.environ.get("AKO_CMODEL_BUILD", ROOT / "runs/cmodel-build/build")
+            ).resolve()
+            / "ako-ra-runner"
+        )
+        tc["simulators"]["cmodel"].update(
+            runner=str(runner), sha256=digest(runner) if runner.is_file() else "missing"
+        )
+        if workload_id == "ame_matmul":
+            tc.update(source_files=["matmul.mlir"])
+            pack["isa_manifest"]["inputs"] = {"matmul.mlir": ["a", "b"]}
+        return pack
     if workload_id == "sf_row":
         from core.auditor import digest
 

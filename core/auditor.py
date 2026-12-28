@@ -71,6 +71,32 @@ def audit_source(folder, manifest):
 
 def audit_disassembly(disassembly, manifest):
     text = disassembly.read_text()
+    if manifest["kernel_symbol"] == "ako_kernel":
+        # The BDL mini vector ISA excludes 64-bit elements. Check vtype
+        # operands, since opcode whitelisting alone cannot enforce this.
+        if re.search(r"\bvseti?vli\b.*\be64\b", text):
+            raise ValueError("RA CModel forbids e64 vectors")
+        if "expand_to_fused.mlir" in manifest["inputs"]:
+            # Recheck at acceptance too. Odd row strides invalidate the
+            # natural alignment LLVM otherwise assigns to fixed vectors.
+            src = disassembly.parent / "source/expand_to_fused.mlir"
+            for line in src.read_text().splitlines():
+                op = line.partition("//")[0]
+                if re.search(
+                    r"\bllvm\.(?:load|store)\b.*vector<", op
+                ) and not re.search(r"\balignment\s*=\s*1\b", op):
+                    raise ValueError(
+                        "expand vectors require explicit <alignment = 1> on llvm.load/store"
+                    )
+            ir = (disassembly.parent / "build/kernel.ll").read_text()
+            for line in ir.splitlines():
+                if re.search(
+                    r"\b(?:load|store)\s+(?:volatile\s+)?<", line
+                ) and not re.search(r"\balign 1\b", line):
+                    raise ValueError(
+                        "expand vectors require explicit <alignment = 1> on llvm.load/store"
+                    )
+
     symbols = set(re.findall(r"^[\da-f]+ <([^>]+)>:", text, re.M))
     csr_names = set(re.findall(r"csrw (\w+),", " ".join(manifest["allowed_asm"])))
     instructions = []

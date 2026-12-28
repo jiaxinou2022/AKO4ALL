@@ -249,6 +249,8 @@ def public_trace(root, path):
                 for k in (
                     "task_id",
                     "workload_id",
+                    "target_id",
+                    "backend",
                     "doc_topic",
                     "parent_run_id",
                     "run_id",
@@ -263,7 +265,14 @@ def public_trace(root, path):
             data = event.get("summary", {})
             response = event.get("response", {})
             if data:
-                row["roi_cycles"] = (data.get("performance") or {}).get("roi_cycles")
+                perf = data.get("performance") or {}
+                row["roi_cycles"] = perf.get("roi_cycles")
+                if perf.get("timing_unit") == "model_steps":
+                    row.update(
+                        timing_unit="model_steps",
+                        model_steps=perf["model_steps"],
+                        guest_retired=perf["instructions"],
+                    )
                 for k in (
                     "vs_direct_parent",
                     "vs_initial_baseline",
@@ -394,6 +403,10 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
             **row["summary"].get("asm_summary", {}),
             **(metrics["stalls"] or {}),
         }
+        if row["summary"].get("target_id") == "ra_cmodel":
+            fields.update(
+                model_steps=metrics["roi_cycles"], guest_retired=metrics["instructions"]
+            )
         tag = re.match(r"\[([\w.]+)\]", row["hypothesis"])
         fields_by_run[row["run_id"]] = fields
         parent = (
@@ -440,6 +453,7 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
         model_actions=dict(model_actions),
         model_rounds=submitted,
         backend=first["summary"]["backend"],
+        timing_unit=p.get("timing_unit", "roi_cycles"),
         actions=dict(actions),
         invalid_request_rate=rate(invalid, sum(actions.values())),
         saved_timing_runs=sum(
@@ -461,16 +475,21 @@ def analyze(root, accept=False, final_source=None, check_boundaries=False):
 
 
 def markdown(r):
+    unit = (
+        "model steps (boot to idle)"
+        if r.get("timing_unit") == "model_steps"
+        else "ROI cycles"
+    )
     lines = [
         f"# AKO-Sim · {r['workload']} · {r['ranking']}",
         "",
-        f"**{r['baseline']:,} → {r['best']:,} ROI cycles** · {r['speedup']:.4f}×",
+        f"**{r['baseline']:,} → {r['best']:,} {unit}** · {r['speedup']:.4f}×",
         "",
         " | ".join(", ".join(r[k]) for k in ("clients", "models", "interfaces")),
         "",
         f"Auto parent coverage {r['auto_parent_diff_coverage']} · no-op {r['noop_eval_count']} · regression responses {r['regression_responses']}/{r['regression_hints']}",
         "",
-        "| Run | Hypothesis | Cycles | Target fell |",
+        f"| Run | Hypothesis | {unit} | Target fell |",
         "|---|---|---:|---|",
     ]
     for item in r["history"]:

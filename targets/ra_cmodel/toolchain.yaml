@@ -1,0 +1,22 @@
+dependencies: ..
+project: AKO4ALL
+source_dir: targets/ra_cmodel/kernels
+source_files: [expand_to_fused.mlir]
+build: [bash, backends/cmodel/build.sh]
+precheck: toolchains/buddy-0.1.7/bin/buddy-opt
+compiler: toolchains/llvm-24.0.0git-v0.1.7/bin/clang
+linker_script: backends/cmodel/link.ld
+roi_driver: backends/cmodel/driver.S
+roi_header: null
+objdump: [toolchains/llvm-24.0.0git-v0.1.7/bin/llvm-objdump, -d, '--mattr=+m,+v']
+elf: kernel.elf
+simulators:
+  cmodel: {config: AKO4ALL/backends/cmodel/attach.cmake, engine: KmhSoc}
+trusted_sha256:
+  backends/cmodel/attach.cmake: 7485434a7eb4b8dd10e1ed2a0c2b7c1a62a658188d24621db10e3109c9cac4b9
+  backends/cmodel/backend.py: a0729025cef91a2e1e8cc866e7d9f4fb167a687e8560f2f83e74f46c063ad35b
+  backends/cmodel/build.sh: d8160b7d3d98fd98bdac8754e4a9f4e9aefe1fbeeb576d0fec121576252df7a3
+  backends/cmodel/build_runner.sh: d4ebbbc4a32bd060ffbbf6243a922f1040c402c1cadaa25287d2cce473902856
+  backends/cmodel/driver.S: 4c7d97ea1831a00c4ea50ccebad07477240e18afd4775b8c5493c535bcba9304
+  backends/cmodel/link.ld: e69ddee3998ce9c59099421bcc0e9786e7545b76a0228c4588411e54e071ef15
+  backends/cmodel/runner.cpp: 0cbfc6ee7f3fdf61b696e3c3521b90f92e0d7a72953d01c69bf1c52c1877c3b1

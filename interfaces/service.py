@@ -73,7 +73,11 @@ def _target(
             else {}
         ),
         targets=list_targets(),
-        contracts=public_catalog(),
+        contracts={
+            k: v
+            for k, v in public_catalog().items()
+            if target_id != "ra_cmodel" or k in ("ame_matmul", "expand_tail")
+        },
         target_id=target_id,
         hardware_spec={
             k: v
@@ -118,7 +122,11 @@ def _eval(
         raise ValueError("source_path required")
     suite = Suite(workload_id)
     pack, spec = workload_target(target_id, workload_id), suite.spec
-    if workload_id in ("rmsnorm", "ame_matmul") and backend != "gem5":
+    cm = target_id == "ra_cmodel"
+    if cm and backend != "cmodel":
+        raise ValueError("ra_cmodel requires backend=cmodel")
+    managed = cm or backend in ("gem5", "legacy")
+    if not cm and workload_id in ("rmsnorm", "ame_matmul") and backend != "gem5":
         raise ValueError("standalone kernels require gem5")
     records = []
     sim = get_backend(backend, pack)
@@ -134,6 +142,13 @@ def _eval(
         or r["target_id"] != target_id
         or r["backend"] != backend
         or r.get("suite_sha256") != suite.fingerprint
+        or (
+            cm
+            and run_store.read(
+                run_store.task_dir(task_id) / r["run_id"] / "target.json"
+            )
+            != pack
+        )
         for r in run_store.runs(task_id)
     ):
         raise ValueError(
@@ -178,7 +193,7 @@ def _eval(
         summary["parent_run_id"] = parent["run_id"]
     stage = "build"
     try:
-        if backend in ("gem5", "legacy"):
+        if managed:
             stage = "audit_source"
             snapshot(
                 source_path,
@@ -227,7 +242,7 @@ def _eval(
         check["pass"] = check.pop("passed")
         summary["correctness"] = check
         if check["pass"]:
-            if backend in ("gem5", "legacy"):
+            if managed:
                 gate.run_cases(
                     sim, build.elf_path, suite, suite.ids("regression"), records
                 )
@@ -269,7 +284,7 @@ def _eval(
                     inst_counts=counts, traffic_breakdown=metrics.traffic_breakdown
                 )
             cycles = metrics.roi_cycles
-            if backend in ("gem5", "legacy"):
+            if managed:
                 stage = "spot_check"
                 summary["spot_checks"] = gate.spot_ids(suite, prior, cycles)
                 gate.run_cases(
@@ -278,6 +293,15 @@ def _eval(
             summary.update(
                 status="ok",
                 performance=dict(
+                    **(
+                        dict(
+                            model_steps=cycles,
+                            timing_unit="model_steps",
+                            scope="boot_to_idle",
+                        )
+                        if cm
+                        else {}
+                    ),
                     roi_cycles=cycles,
                     instructions=metrics.instructions,
                     utilization=util,
@@ -337,7 +361,7 @@ def _eval(
                 diagnostics.streak(task_id, diagnostic, summary["source_sha256"])
     summary["budget_status"] = run_store.budget(task_id, summary["attempt_kind"])
     run_store.save(root / "summary.json", summary)
-    if backend in ("gem5", "legacy"):
+    if managed:
         if summary["status"] == "ok":
             gate.freeze_trial(root, summary, suite, records)
         elif records:
@@ -444,6 +468,18 @@ def _precheck(
                     reason=str(exc),
                     diagnostic=diagnostics.source_error(str(exc), parent),
                 )
+            if data["pass"] and codegen and target_id == "ra_cmodel":
+                try:
+                    root = folder / "preflight"
+                    root.mkdir()
+                    build = get_backend("cmodel", pack).build(folder, pack, root)
+                    audit_disassembly(build.disassembly, manifest)
+                    data["codegen"] = {"pass": True}
+                except Exception as exc:
+                    kind = "audit_fail"
+                    data.update(
+                        {"pass": False, "stage": "codegen", "reason": str(exc)[-500:]}
+                    )
             if (
                 data["pass"]
                 and codegen

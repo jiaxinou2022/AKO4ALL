@@ -132,6 +132,21 @@ def comparison(root, summary, data, parent, baseline):
             for k, v in now.items()
         },
     )
+    if summary.get("target_id") == "ra_cmodel":
+        result.update(
+            timing_unit="model_steps",
+            causal_counters={
+                "model_steps": result["causal_counters"]["roi_cycles"],
+                "guest_retired": {
+                    "current": data["instructions"],
+                    "delta": data["instructions"]
+                    - parent["performance"]["instructions"]
+                    if parent
+                    else None,
+                },
+            },
+        )
+        return result
     if parent and result["vs_direct_parent"]["cycles_delta"] > 0:
         fetch = result["causal_counters"]["fetch_bytes"]["delta"]
         result["diagnostic"] = dict(
@@ -212,6 +227,11 @@ def query(task_id, request_json):
             ),
             asm_diff=asm_diff(asm(base_root), asm(root), req.get("top_k", 5)),
         )
+        if summary["target_id"] == "ra_cmodel":
+            result.update(
+                model_steps_delta=change["roi_cycles"],
+                guest_retired_delta=change["instructions"],
+            )
     elif action in ("get_hotspot_pcs", "get_pipeline_window"):
         if pack != workload_target(summary["target_id"], summary["workload_id"]) or (
             read(root / "workload_spec.json") != Suite(summary["workload_id"]).spec

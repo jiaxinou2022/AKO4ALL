@@ -1,0 +1,14 @@
+measurement_noise_floor_cycles: 0
+clock_hz: 500000000
+compute_units:
+  transfer: {peak_ops_per_cycle: null, work_unit: output bytes}
+  matrix_ame: {peak_ops_per_cycle: null, work_unit: i32 operations}
+  scalar: {peak_ops_per_cycle: null, work_unit: instructions}
+  vector: {peak_ops_per_cycle: null, work_unit: vector operations}
+memory_hierarchy:
+  SPM: {capacity_bytes: 2097152, peak_bytes_per_cycle: null}
+  TCM: {capacity_bytes: 1048576, peak_bytes_per_cycle: null}
+bandwidth_level: SPM
+TODO_CONFIRM:
+  - Clock is nominal from the BDLv1-mini manual. Model steps do not convert to seconds.
+  - StandardV1 KmhSoc model, no measured E6 peaks or cache counters.

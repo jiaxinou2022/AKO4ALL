@@ -1,0 +1,14 @@
+extensions: [RV64IM, RVV-integer-subset]
+allow:
+  - '(?:add|sub|mul|divu?|remu?|sll|srl|sra|neg|sext\.|zext\.)i?w?'
+  - '(?:and|or|xor|slt|sltu|sltiu?)i?|mulhu|mv|li|lui|auipc|not|nop|snez|seqz|s[lg]tz|[sz]ext\.[bhw]'
+  - 'b(?:eq|ne|ge|lt|le|gt)u?z?|j|jalr?|ret|l[bhwd]u?|s[bhwd]'
+  - 'vseti?vli|vl(?:e(?:8|16|32)|[1248]re(?:8|16|32))\.v|vs(?:e(?:8|16|32)|[1248]r)\.v'
+  - 'v(?:add|sub|mul|macc|and|or|xor|sll|srl|sra)\.v[vix]|vmv\.(?:v\.[ivx]|s\.x|x\.s|[1248]r\.v)'
+deny: ['(?:e(?:break|call)|wfi|unimp|fence.*|rd.*|.*ret[mu]|[ms]ret|csr.*)']
+kernel_symbol: ako_kernel
+roi_symbols: [ako_kernel]
+marker: [fence, nop]
+allowed_asm: []
+inputs:
+  expand_to_fused.mlir: [x, mapping, experts]

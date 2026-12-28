@@ -77,7 +77,9 @@ def binding(root, row, suite):
             manifest,
             objects,
             suite.fingerprint,
-            digest(dependencies(pack) / tc["simulators"]["gem5"]["config"]),
+            digest(Path(tc["simulators"]["cmodel"]["runner"]))
+            if row["target_id"] == "ra_cmodel"
+            else digest(dependencies(pack) / tc["simulators"]["gem5"]["config"]),
             digest(root / "metrics.json"),
             digest(root / "perf/output.bin"),
         ]
@@ -118,7 +120,11 @@ def run_cases(sim, elf, suite, keys, records, guard=False):
                     elf, spec, folder, 60, atomic=True, seed=seed, debug=debug
                 )
                 if guard:
-                    detail["access"] = memory.check(folder, len(spec["roi"]))
+                    detail["access"] = (
+                        "SPM input and canary integrity"
+                        if sim.pack["target_id"] == "ra_cmodel"
+                        else memory.check(folder, len(spec["roi"]))
+                    )
                 if digest(folder / "input.bin") != suite.inputs[key]:
                     raise ValueError("input changed")
                 detail.update(
@@ -292,7 +298,11 @@ def validate(root, row, *, release=False):
         run_cases(sim, guarded, suite, guard_ids(suite), checks, True)
         if record["binding"] != binding(root, row, suite):
             raise ValueError("build changed during verification")
-        record["access_trace"] = "guarded buffers only"
+        record["access_trace"] = (
+            "SPM final-state guards, no read trace"
+            if row["target_id"] == "ra_cmodel"
+            else "guarded buffers only"
+        )
         record["passed"] = True
     except Exception as exc:
         record["error"] = isinstance(exc, (TimeoutExpired, OSError)) or not checks

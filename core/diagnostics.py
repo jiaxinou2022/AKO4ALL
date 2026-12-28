@@ -176,6 +176,7 @@ def failure(root, summary):
             raw_error=reason or str(summary.get("correctness"))[:450],
             injected_cards=cards("card_unroll_single_factor")
             if summary["workload_id"] == "ame_matmul"
+            and summary.get("target_id") != "ra_cmodel"
             else [],
         )
     if stage in ("build", "audit"):
